@@ -2,9 +2,7 @@ package com.agentsystem.connector.service;
 
 import com.agentsystem.connector.service.impl.GoogleCalendarServiceImpl;
 
-import com.agentsystem.connector.ConnectorProperties;
 import com.agentsystem.connector.entity.ConnectorToken;
-import com.agentsystem.connector.repository.ConnectorTokenRepository;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -13,39 +11,35 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.web.client.RestClient;
 
-import java.lang.reflect.Method;
 import java.time.LocalDateTime;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 class GoogleCalendarServiceTest {
 
-    @Mock ConnectorTokenRepository tokenRepo;
+    @Mock ConnectorTokenStore      tokenStore;
     @Mock RestClient.Builder       restClientBuilder;
-
-    private final ConnectorProperties props = new ConnectorProperties(
-            new ConnectorProperties.Google("g-client-id", "g-secret"),
-            new ConnectorProperties.Figma("f-client-id",  "f-secret"),
-            null,
-            "https://app.example.com"
-    );
 
     GoogleCalendarServiceImpl service;
 
     @BeforeEach
     void setUp() {
-        service = new GoogleCalendarServiceImpl(tokenRepo, props, restClientBuilder);
+        service = new GoogleCalendarServiceImpl(tokenStore, restClientBuilder);
+        // Real reconnect-hint logic on top of the stubbed findValid()
+        lenient().when(tokenStore.requireGoogleAccessToken(any(), any())).thenCallRealMethod();
     }
 
     // ── isConnected ───────────────────────────────────────────────────────────
 
     @Test
     void isConnected_tokenPresent_returnsTrue() {
-        when(tokenRepo.findByOwnerUuidAndProviderAndOrgIdIsNull("user@test.com", "google"))
+        when(tokenStore.findValid("google", "user@test.com", null))
                 .thenReturn(Optional.of(ConnectorToken.builder().build()));
 
         assertThat(service.isConnected("user@test.com", null)).isTrue();
@@ -53,7 +47,7 @@ class GoogleCalendarServiceTest {
 
     @Test
     void isConnected_noToken_returnsFalse() {
-        when(tokenRepo.findByOwnerUuidAndProviderAndOrgIdIsNull("user@test.com", "google"))
+        when(tokenStore.findValid("google", "user@test.com", null))
                 .thenReturn(Optional.empty());
 
         assertThat(service.isConnected("user@test.com", null)).isFalse();
@@ -61,7 +55,7 @@ class GoogleCalendarServiceTest {
 
     @Test
     void isConnected_nullEmail_checksEmptyStringInRepo() {
-        when(tokenRepo.findByOwnerUuidAndProviderAndOrgIdIsNull("", "google"))
+        when(tokenStore.findValid("google", "", null))
                 .thenReturn(Optional.empty());
 
         assertThat(service.isConnected(null, null)).isFalse();
@@ -69,7 +63,7 @@ class GoogleCalendarServiceTest {
 
     @Test
     void isConnected_withOrgId_usesOrgScopedRepo() {
-        when(tokenRepo.findByOwnerUuidAndProviderAndOrgId("user@test.com", "google", "org-1"))
+        when(tokenStore.findValid("google", "user@test.com", "org-1"))
                 .thenReturn(Optional.of(ConnectorToken.builder().build()));
 
         assertThat(service.isConnected("user@test.com", "org-1")).isTrue();
@@ -77,7 +71,7 @@ class GoogleCalendarServiceTest {
 
     @Test
     void isConnected_withOrgId_noToken_returnsFalse() {
-        when(tokenRepo.findByOwnerUuidAndProviderAndOrgId("user@test.com", "google", "org-1"))
+        when(tokenStore.findValid("google", "user@test.com", "org-1"))
                 .thenReturn(Optional.empty());
 
         assertThat(service.isConnected("user@test.com", "org-1")).isFalse();
@@ -87,7 +81,7 @@ class GoogleCalendarServiceTest {
 
     @Test
     void listEvents_noToken_throwsIllegalState() {
-        when(tokenRepo.findByOwnerUuidAndProviderAndOrgIdIsNull("user@test.com", "google"))
+        when(tokenStore.findValid("google", "user@test.com", null))
                 .thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> service.listEvents("user@test.com", null, 10))
@@ -99,7 +93,7 @@ class GoogleCalendarServiceTest {
 
     @Test
     void createEvent_noToken_throwsIllegalState() {
-        when(tokenRepo.findByOwnerUuidAndProviderAndOrgIdIsNull("user@test.com", "google"))
+        when(tokenStore.findValid("google", "user@test.com", null))
                 .thenReturn(Optional.empty());
 
         assertThatThrownBy(() ->
@@ -119,7 +113,7 @@ class GoogleCalendarServiceTest {
                 .accessToken("valid-token")
                 .expiresAt(LocalDateTime.now().plusHours(1))
                 .build();
-        when(tokenRepo.findByOwnerUuidAndProviderAndOrgIdIsNull("user@test.com", "google"))
+        when(tokenStore.findValid("google", "user@test.com", null))
                 .thenReturn(Optional.of(token));
 
         // RestClient not set up — service will throw when attempting the HTTP call,
@@ -136,7 +130,7 @@ class GoogleCalendarServiceTest {
                 .accessToken("valid-token")
                 .expiresAt(LocalDateTime.now().plusHours(1))
                 .build();
-        when(tokenRepo.findByOwnerUuidAndProviderAndOrgIdIsNull("user@test.com", "google"))
+        when(tokenStore.findValid("google", "user@test.com", null))
                 .thenReturn(Optional.of(token));
 
         assertThatThrownBy(() ->
@@ -145,62 +139,6 @@ class GoogleCalendarServiceTest {
                 .isNotInstanceOf(IllegalStateException.class);
     }
 
-    // ── isExpiringSoon (via reflection) ───────────────────────────────────────
-
-    @Test
-    void isExpiringSoon_tokenExpiresInOneHour_returnsFalse() throws Exception {
-        ConnectorToken ct = ConnectorToken.builder()
-                .expiresAt(LocalDateTime.now().plusHours(1))
-                .build();
-        assertThat(callIsExpiringSoon(ct)).isFalse();
-    }
-
-    @Test
-    void isExpiringSoon_tokenAlreadyExpired_returnsTrue() throws Exception {
-        ConnectorToken ct = ConnectorToken.builder()
-                .expiresAt(LocalDateTime.now().minusMinutes(5))
-                .build();
-        assertThat(callIsExpiringSoon(ct)).isTrue();
-    }
-
-    @Test
-    void isExpiringSoon_tokenExpiresSoon_returnsTrue() throws Exception {
-        ConnectorToken ct = ConnectorToken.builder()
-                .expiresAt(LocalDateTime.now().plusSeconds(100))
-                .build();
-        assertThat(callIsExpiringSoon(ct)).isTrue();
-    }
-
-    @Test
-    void isExpiringSoon_nullExpiresAt_returnsFalse() throws Exception {
-        ConnectorToken ct = ConnectorToken.builder().build();
-        assertThat(callIsExpiringSoon(ct)).isFalse();
-    }
-
-    // ── refreshToken — no refresh token returns original ─────────────────────
-
-    @Test
-    void refreshToken_noRefreshToken_returnsOriginalToken() throws Exception {
-        ConnectorToken ct = ConnectorToken.builder()
-                .accessToken("access-token")
-                .build();
-
-        ConnectorToken result = callRefreshToken(ct);
-
-        assertThat(result).isSameAs(ct);
-    }
-
     // ── Helpers ───────────────────────────────────────────────────────────────
 
-    private boolean callIsExpiringSoon(ConnectorToken ct) throws Exception {
-        Method m = GoogleCalendarServiceImpl.class.getDeclaredMethod("isExpiringSoon", ConnectorToken.class);
-        m.setAccessible(true);
-        return (boolean) m.invoke(service, ct);
-    }
-
-    private ConnectorToken callRefreshToken(ConnectorToken ct) throws Exception {
-        Method m = GoogleCalendarServiceImpl.class.getDeclaredMethod("refreshToken", ConnectorToken.class);
-        m.setAccessible(true);
-        return (ConnectorToken) m.invoke(service, ct);
-    }
 }

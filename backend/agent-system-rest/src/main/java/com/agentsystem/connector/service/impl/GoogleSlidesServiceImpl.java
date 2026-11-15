@@ -2,9 +2,7 @@ package com.agentsystem.connector.service.impl;
 
 import com.agentsystem.connector.service.GoogleSlidesService;
 
-import com.agentsystem.connector.ConnectorProperties;
-import com.agentsystem.connector.entity.ConnectorToken;
-import com.agentsystem.connector.repository.ConnectorTokenRepository;
+import com.agentsystem.connector.service.ConnectorTokenStore;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -12,11 +10,8 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
-import org.springframework.util.LinkedMultiValueMap;
-import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.RestClient;
 
-import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -30,7 +25,7 @@ import java.util.UUID;
  * remaining lines become the body text.
  *
  * Flow:
- *  1. Load + refresh token.
+ *  1. Load the unexpired token (Redis → MySQL).
  *  2. POST https://slides.googleapis.com/v1/presentations  → presentationId.
  *  3. POST batchUpdate to add slides with title + body text boxes.
  *  4. Return the presentation URL.
@@ -41,11 +36,8 @@ import java.util.UUID;
 public class GoogleSlidesServiceImpl implements GoogleSlidesService {
 
     private static final String SLIDES_BASE  = "https://slides.googleapis.com/v1/presentations";
-    private static final String TOKEN_URL    = "https://oauth2.googleapis.com/token";
-    private static final int    REFRESH_SECS = 300;
 
-    private final ConnectorTokenRepository tokenRepo;
-    private final ConnectorProperties      props;
+    private final ConnectorTokenStore      tokenStore;
     private final RestClient.Builder       restClientBuilder;
 
     // ── Public API ────────────────────────────────────────────────────────────
@@ -158,7 +150,7 @@ public class GoogleSlidesServiceImpl implements GoogleSlidesService {
     @Override
     public boolean isConnected(String ownerUuid, String orgId) {
         String uuid = ownerUuid != null ? ownerUuid : "";
-        return findToken(uuid, orgId).isPresent();
+        return tokenStore.findValid("google", uuid, orgId).isPresent();
     }
 
     // ── Slide building ────────────────────────────────────────────────────────
@@ -264,47 +256,9 @@ public class GoogleSlidesServiceImpl implements GoogleSlidesService {
 
     // ── Token management ──────────────────────────────────────────────────────
 
+    /** Valid (unexpired) access token from Redis → MySQL; tokens are never refreshed. */
     private String resolveAccessToken(String uuid, String orgId) {
-        ConnectorToken ct = findToken(uuid, orgId)
-                .orElseThrow(() -> new IllegalStateException(
-                        "Google account not connected. Visit /mcp to connect."));
-        if (isExpiringSoon(ct)) ct = refreshToken(ct);
-        return ct.getAccessToken();
-    }
-
-    private java.util.Optional<ConnectorToken> findToken(String uuid, String orgId) {
-        return orgId != null
-                ? tokenRepo.findByOwnerUuidAndProviderAndOrgId(uuid, "google", orgId)
-                : tokenRepo.findByOwnerUuidAndProviderAndOrgIdIsNull(uuid, "google");
-    }
-
-    private boolean isExpiringSoon(ConnectorToken ct) {
-        return ct.getExpiresAt() != null
-                && ct.getExpiresAt().isBefore(LocalDateTime.now().plusSeconds(REFRESH_SECS));
-    }
-
-    private ConnectorToken refreshToken(ConnectorToken ct) {
-        if (ct.getRefreshToken() == null) return ct;
-        log.info("[GoogleSlidesService] Refreshing token for {}", ct.getOwnerUuid());
-
-        MultiValueMap<String, String> form = new LinkedMultiValueMap<>();
-        form.add("client_id",     props.google().clientId());
-        form.add("client_secret", props.google().clientSecret());
-        form.add("refresh_token", ct.getRefreshToken());
-        form.add("grant_type",    "refresh_token");
-
-        RefreshResponse refreshed = restClientBuilder.build()
-                .post().uri(TOKEN_URL)
-                .contentType(MediaType.APPLICATION_FORM_URLENCODED)
-                .body(form).retrieve().body(RefreshResponse.class);
-
-        if (refreshed == null || refreshed.accessToken() == null)
-            throw new IllegalStateException("Google token refresh failed");
-
-        ct.setAccessToken(refreshed.accessToken());
-        if (refreshed.expiresIn() != null)
-            ct.setExpiresAt(LocalDateTime.now().plusSeconds(refreshed.expiresIn()));
-        return tokenRepo.save(ct);
+        return tokenStore.requireGoogleAccessToken(uuid, orgId);
     }
 
     // ── DTOs ─────────────────────────────────────────────────────────────────
@@ -345,10 +299,4 @@ public class GoogleSlidesServiceImpl implements GoogleSlidesService {
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     record SlideRef(@JsonProperty("objectId") String objectId) {}
-
-    @JsonIgnoreProperties(ignoreUnknown = true)
-    record RefreshResponse(
-            @JsonProperty("access_token") String accessToken,
-            @JsonProperty("expires_in")   Long   expiresIn
-    ) {}
 }

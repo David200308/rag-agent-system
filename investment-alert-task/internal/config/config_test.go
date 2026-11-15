@@ -64,8 +64,8 @@ func TestParsePriceRule_MissingSymbolOrFeedID(t *testing.T) {
 	if _, err := ParsePriceRule(AlertRuleConfig{OwnerUuid: "o1", PriceFeedID: "f1", Threshold: 1, Direction: ">="}); err == nil {
 		t.Fatal("expected error for missing symbol")
 	}
-	if _, err := ParsePriceRule(AlertRuleConfig{OwnerUuid: "o1", Symbol: "BTC/USD", Threshold: 1, Direction: ">="}); err == nil {
-		t.Fatal("expected error for missing price_feed_id")
+	if _, err := ParsePriceRule(AlertRuleConfig{OwnerUuid: "o1", Symbol: "BTC/USD", Threshold: 1, Direction: ">="}); err != nil {
+		t.Fatalf("price_feed_id should be optional now, got %v", err)
 	}
 }
 

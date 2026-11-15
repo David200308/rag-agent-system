@@ -120,7 +120,7 @@
             <version>1.24.1</version>
         </dependency>
 
-        <!-- Caffeine — bounded local cache (PythFeedResolver: caps unbounded growth from user-supplied symbols) -->
+        <!-- Caffeine — bounded local cache (WebRiskServiceImpl) -->
         <dependency>
             <groupId>com.github.ben-manes.caffeine</groupId>
             <artifactId>caffeine</artifactId>

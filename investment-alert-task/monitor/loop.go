@@ -15,40 +15,40 @@ import (
 	"investment-alert-task/store"
 )
 
-// Prices continuously monitors crypto/stock prices via Pyth and fires alerts.
-func Prices(ctx context.Context, pythClient *price.PythClient, engine *core.DecisionEngine, notifier *notify.Client, st *store.Store, cfg *config.Config) {
-	ticker := time.NewTicker(time.Duration(cfg.CheckInterval) * time.Second)
+// Prices continuously monitors crypto/stock prices (CoinGecko/Finnhub/Yahoo) and fires alerts.
+// Runs on PriceCheckInterval (default 5 min) — slower than DeFi/predict loops on purpose,
+// since the free price APIs rate-limit and alerts tolerate a few minutes of delay.
+func Prices(ctx context.Context, client *price.MarketClient, engine *core.DecisionEngine, notifier *notify.Client, st *store.Store, cfg *config.Config) {
+	ticker := time.NewTicker(time.Duration(cfg.PriceCheckInterval) * time.Second)
 	defer ticker.Stop()
 
-	checkPrices(ctx, pythClient, engine, notifier, st)
+	checkPrices(ctx, client, engine, notifier, st)
 	for {
 		select {
 		case <-ctx.Done():
 			return
 		case <-ticker.C:
-			checkPrices(ctx, pythClient, engine, notifier, st)
+			checkPrices(ctx, client, engine, notifier, st)
 		}
 	}
 }
 
-func checkPrices(ctx context.Context, pythClient *price.PythClient, engine *core.DecisionEngine, notifier *notify.Client, st *store.Store) {
+func checkPrices(ctx context.Context, client *price.MarketClient, engine *core.DecisionEngine, notifier *notify.Client, st *store.Store) {
 	rules := engine.GetRules()
-	symbolToFeedID := make(map[string]string)
+	seen := make(map[string]bool)
+	reqs := make([]price.Request, 0, len(rules))
 	for _, rule := range rules {
-		if rule.Enabled {
-			symbolToFeedID[rule.Symbol] = rule.PriceFeedID
+		if rule.Enabled && !seen[rule.Symbol] {
+			seen[rule.Symbol] = true
+			reqs = append(reqs, price.Request{Symbol: rule.Symbol, AssetType: string(rule.AssetType)})
 		}
 	}
-	if len(symbolToFeedID) == 0 {
+	if len(reqs) == 0 {
 		return
 	}
 
-	log.Printf("🔍 Checking prices for %d symbol(s)...", len(symbolToFeedID))
-	prices, err := pythClient.GetMultiplePrices(ctx, symbolToFeedID)
-	if err != nil {
-		log.Printf("⚠️  Failed to fetch prices: %v", err)
-		return
-	}
+	log.Printf("🔍 Checking prices for %d symbol(s)...", len(reqs))
+	prices := client.GetPrices(ctx, reqs)
 
 	for symbol, priceData := range prices {
 		if err := priceData.Validate(); err != nil {

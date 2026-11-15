@@ -473,9 +473,12 @@ services:
       MYSQL_PASSWORD: ${MYSQL_PASSWORD:-ragagent}
       KAFKA_BOOTSTRAP_SERVERS: kafka:9092
       ALERT_SERVICE_KEY: ${ALERT_SERVICE_KEY:-alert-secret-key}
-      PYTH_API_URL: ${PYTH_API_URL:-https://hermes.pyth.network}
-      PYTH_API_KEY: ${PYTH_API_KEY:-}
+      # Price sources mirror finance-inner (CoinGecko / Finnhub / Yahoo); both keys optional.
+      FINNHUB_API_KEY: ${FINNHUB_API_KEY:-}
+      COINGECKO_API_KEY: ${COINGECKO_API_KEY:-}
       CHECK_INTERVAL: ${ALERT_CHECK_INTERVAL:-60}
+      PRICE_CHECK_INTERVAL: ${ALERT_PRICE_CHECK_INTERVAL:-300}
+      PRICE_CACHE_TTL: ${ALERT_PRICE_CACHE_TTL:-240}
       RULE_RELOAD_INTERVAL: ${ALERT_RULE_RELOAD_INTERVAL:-60}
     healthcheck:
       test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://localhost:8085/health || exit 1"]

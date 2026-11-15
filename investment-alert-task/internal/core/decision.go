@@ -36,7 +36,7 @@ type Frequency struct {
 }
 
 // AssetType distinguishes a crypto price feed from an equity (stock) price feed.
-// Both are fetched identically via Pyth — this is a display/filter label only.
+// CRYPTO is priced via CoinGecko, STOCK via Finnhub/Yahoo (see price.MarketClient).
 type AssetType string
 
 const (
@@ -44,7 +44,7 @@ const (
 	AssetTypeStock  AssetType = "STOCK"
 )
 
-// AlertRule defines a price alert rule (crypto or stock, both via Pyth).
+// AlertRule defines a price alert rule (crypto or stock).
 type AlertRule struct {
 	ID            string     `json:"id"` // UUID — used for hot-swap matching
 	OwnerUuid     string     `json:"ownerUuid"`

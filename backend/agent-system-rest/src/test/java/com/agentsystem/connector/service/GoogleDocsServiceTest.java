@@ -2,9 +2,7 @@ package com.agentsystem.connector.service;
 
 import com.agentsystem.connector.service.impl.GoogleDocsServiceImpl;
 
-import com.agentsystem.connector.ConnectorProperties;
 import com.agentsystem.connector.entity.ConnectorToken;
-import com.agentsystem.connector.repository.ConnectorTokenRepository;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -19,33 +17,30 @@ import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 class GoogleDocsServiceTest {
 
-    @Mock ConnectorTokenRepository tokenRepo;
+    @Mock ConnectorTokenStore      tokenStore;
     @Mock RestClient.Builder       restClientBuilder;
-
-    private final ConnectorProperties props = new ConnectorProperties(
-            new ConnectorProperties.Google("g-client-id", "g-secret"),
-            new ConnectorProperties.Figma("f-client-id",  "f-secret"),
-            null,
-            "https://app.example.com"
-    );
 
     GoogleDocsServiceImpl service;
 
     @BeforeEach
     void setUp() {
-        service = new GoogleDocsServiceImpl(tokenRepo, props, restClientBuilder);
+        service = new GoogleDocsServiceImpl(tokenStore, restClientBuilder);
+        // Real reconnect-hint logic on top of the stubbed findValid()
+        lenient().when(tokenStore.requireGoogleAccessToken(any(), any())).thenCallRealMethod();
     }
 
     // ── isConnected ───────────────────────────────────────────────────────────
 
     @Test
     void isConnected_tokenPresent_returnsTrue() {
-        when(tokenRepo.findByOwnerUuidAndProviderAndOrgIdIsNull("user@test.com", "google"))
+        when(tokenStore.findValid("google", "user@test.com", null))
                 .thenReturn(Optional.of(ConnectorToken.builder().build()));
 
         assertThat(service.isConnected("user@test.com", null)).isTrue();
@@ -53,7 +48,7 @@ class GoogleDocsServiceTest {
 
     @Test
     void isConnected_noToken_returnsFalse() {
-        when(tokenRepo.findByOwnerUuidAndProviderAndOrgIdIsNull("user@test.com", "google"))
+        when(tokenStore.findValid("google", "user@test.com", null))
                 .thenReturn(Optional.empty());
 
         assertThat(service.isConnected("user@test.com", null)).isFalse();
@@ -61,7 +56,7 @@ class GoogleDocsServiceTest {
 
     @Test
     void isConnected_nullEmail_checksEmptyStringInRepo() {
-        when(tokenRepo.findByOwnerUuidAndProviderAndOrgIdIsNull("", "google"))
+        when(tokenStore.findValid("google", "", null))
                 .thenReturn(Optional.empty());
 
         assertThat(service.isConnected(null, null)).isFalse();
@@ -71,7 +66,7 @@ class GoogleDocsServiceTest {
 
     @Test
     void createDocument_noToken_throwsIllegalState() {
-        when(tokenRepo.findByOwnerUuidAndProviderAndOrgIdIsNull("user@test.com", "google"))
+        when(tokenStore.findValid("google", "user@test.com", null))
                 .thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> service.createDocument("My Doc", "content", "user@test.com", null))
@@ -83,7 +78,7 @@ class GoogleDocsServiceTest {
 
     @Test
     void readDocument_noToken_throwsIllegalState() {
-        when(tokenRepo.findByOwnerUuidAndProviderAndOrgIdIsNull("user@test.com", "google"))
+        when(tokenStore.findValid("google", "user@test.com", null))
                 .thenReturn(Optional.empty());
 
         assertThatThrownBy(() ->
@@ -102,7 +97,7 @@ class GoogleDocsServiceTest {
                 .accessToken("valid-token")
                 .expiresAt(LocalDateTime.now().plusHours(1))
                 .build();
-        when(tokenRepo.findByOwnerUuidAndProviderAndOrgIdIsNull("user@test.com", "google"))
+        when(tokenStore.findValid("google", "user@test.com", null))
                 .thenReturn(Optional.of(token));
 
         // RestClient not set up — service will throw when attempting the HTTP call,
@@ -115,7 +110,7 @@ class GoogleDocsServiceTest {
 
     @Test
     void isConnected_withOrgId_usesOrgScopedRepo() {
-        when(tokenRepo.findByOwnerUuidAndProviderAndOrgId("user@test.com", "google", "org-1"))
+        when(tokenStore.findValid("google", "user@test.com", "org-1"))
                 .thenReturn(Optional.of(ConnectorToken.builder().build()));
 
         assertThat(service.isConnected("user@test.com", "org-1")).isTrue();
@@ -123,7 +118,7 @@ class GoogleDocsServiceTest {
 
     @Test
     void isConnected_withOrgId_noToken_returnsFalse() {
-        when(tokenRepo.findByOwnerUuidAndProviderAndOrgId("user@test.com", "google", "org-1"))
+        when(tokenStore.findValid("google", "user@test.com", "org-1"))
                 .thenReturn(Optional.empty());
 
         assertThat(service.isConnected("user@test.com", "org-1")).isFalse();
@@ -156,38 +151,6 @@ class GoogleDocsServiceTest {
         assertThat(id).isEqualTo("docId123");
     }
 
-    // ── isExpiringSoon via reflection ─────────────────────────────────────────
-
-    @Test
-    void isExpiringSoon_tokenExpiresInOneHour_returnsFalse() throws Exception {
-        ConnectorToken ct = ConnectorToken.builder()
-                .expiresAt(LocalDateTime.now().plusHours(1))
-                .build();
-        assertThat(callIsExpiringSoon(ct)).isFalse();
-    }
-
-    @Test
-    void isExpiringSoon_tokenAlreadyExpired_returnsTrue() throws Exception {
-        ConnectorToken ct = ConnectorToken.builder()
-                .expiresAt(LocalDateTime.now().minusMinutes(5))
-                .build();
-        assertThat(callIsExpiringSoon(ct)).isTrue();
-    }
-
-    @Test
-    void isExpiringSoon_tokenExpiresIn100Seconds_returnsTrue() throws Exception {
-        ConnectorToken ct = ConnectorToken.builder()
-                .expiresAt(LocalDateTime.now().plusSeconds(100))
-                .build();
-        assertThat(callIsExpiringSoon(ct)).isTrue();
-    }
-
-    @Test
-    void isExpiringSoon_nullExpiresAt_returnsFalse() throws Exception {
-        ConnectorToken ct = ConnectorToken.builder().expiresAt(null).build();
-        assertThat(callIsExpiringSoon(ct)).isFalse();
-    }
-
     // ── Reflection helpers ────────────────────────────────────────────────────
 
     private String callExtractDocId(String input) throws Exception {
@@ -196,9 +159,4 @@ class GoogleDocsServiceTest {
         return (String) m.invoke(service, input);
     }
 
-    private boolean callIsExpiringSoon(ConnectorToken ct) throws Exception {
-        Method m = GoogleDocsServiceImpl.class.getDeclaredMethod("isExpiringSoon", ConnectorToken.class);
-        m.setAccessible(true);
-        return (boolean) m.invoke(service, ct);
-    }
 }

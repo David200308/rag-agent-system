@@ -1,7 +1,6 @@
 package com.agentsystem.alert.controller;
 
 import com.agentsystem.alert.service.AlertRuleClient;
-import com.agentsystem.alert.service.PythFeedResolver;
 import com.agentsystem.org.OrgContext;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
@@ -32,22 +31,15 @@ import java.util.Map;
 public class AlertController {
 
     private final AlertRuleClient alertRuleClient;
-    private final PythFeedResolver pythFeedResolver;
 
     @PostMapping("/price")
     public ResponseEntity<?> createPriceRule(@RequestBody Map<String, Object> body, HttpServletRequest request) {
         OrgContext ctx = OrgContext.from(request);
         String symbol    = (String) body.get("symbol");
         String assetType = (String) body.get("assetType");
+        // Legacy/optional: investment-alert-task now prices by symbol (CoinGecko/Finnhub/Yahoo),
+        // so no Pyth feed lookup is needed. Kept only so older clients sending it still work.
         String priceFeedId = (String) body.get("priceFeedId");
-
-        if (priceFeedId == null || priceFeedId.isBlank()) {
-            priceFeedId = pythFeedResolver.resolveFeedId(symbol, assetType).orElse(null);
-            if (priceFeedId == null) {
-                return ResponseEntity.badRequest().body(Map.of(
-                        "error", "Could not find a Pyth price feed for " + symbol));
-            }
-        }
 
         try {
             var rule = alertRuleClient.createPriceRule(

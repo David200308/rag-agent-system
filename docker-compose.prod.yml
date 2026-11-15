@@ -474,6 +474,8 @@ services:
     secrets:
       - alert_service_key
       - mysql_password
+      - finnhub_api_key
+      - coingecko_api_key
     environment:
       PORT: 8085
       MYSQL_HOST: mysql
@@ -483,9 +485,12 @@ services:
       MYSQL_PASSWORD_FILE: /run/secrets/mysql_password
       KAFKA_BOOTSTRAP_SERVERS: kafka:9092
       ALERT_SERVICE_KEY_FILE: /run/secrets/alert_service_key
-      PYTH_API_URL: ${PYTH_API_URL:-https://hermes.pyth.network}
-      PYTH_API_KEY: ${PYTH_API_KEY:-}
+      # Price sources mirror finance-inner (CoinGecko / Finnhub / Yahoo); both keys optional.
+      FINNHUB_API_KEY_FILE: /run/secrets/finnhub_api_key
+      COINGECKO_API_KEY_FILE: /run/secrets/coingecko_api_key
       CHECK_INTERVAL: ${ALERT_CHECK_INTERVAL:-60}
+      PRICE_CHECK_INTERVAL: ${ALERT_PRICE_CHECK_INTERVAL:-300}
+      PRICE_CACHE_TTL: ${ALERT_PRICE_CACHE_TTL:-240}
       RULE_RELOAD_INTERVAL: ${ALERT_RULE_RELOAD_INTERVAL:-60}
     healthcheck:
       test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://localhost:8085/health || exit 1"]

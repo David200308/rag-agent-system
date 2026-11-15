@@ -26,7 +26,8 @@ func main() {
 		log.Fatalf("[investment-alert-task] cannot connect to MySQL: %v", err)
 	}
 
-	pythClient := price.NewPythClient(cfg.PythAPIURL, cfg.PythAPIKey)
+	marketClient := price.NewMarketClient(cfg.FinnhubAPIKey, cfg.CoinGeckoAPIKey,
+		time.Duration(cfg.PriceCacheTTL)*time.Second)
 	engine := core.NewDecisionEngine()
 	notifier := notify.NewClient(cfg, st)
 	defer notifier.Close()
@@ -62,7 +63,7 @@ func main() {
 	sigChan := make(chan os.Signal, 1)
 	signal.Notify(sigChan, os.Interrupt, syscall.SIGTERM)
 
-	go monitor.Prices(ctx, pythClient, engine, notifier, st, cfg)
+	go monitor.Prices(ctx, marketClient, engine, notifier, st, cfg)
 	go monitor.DeFi(ctx, engine, notifier, st, cfg)
 	go monitor.PredictMarkets(ctx, engine, notifier, st, cfg)
 	if cfg.RuleReloadInterval > 0 {
@@ -80,8 +81,8 @@ func main() {
 	mux.HandleFunc("DELETE /internal/alerts/{type}/{id}", h.Delete)
 
 	go func() {
-		log.Printf("🚀 investment-alert-task listening on :%s (check interval %ds, reload interval %ds)",
-			cfg.Port, cfg.CheckInterval, cfg.RuleReloadInterval)
+		log.Printf("🚀 investment-alert-task listening on :%s (price interval %ds, cache %ds, defi/predict interval %ds, reload interval %ds)",
+			cfg.Port, cfg.PriceCheckInterval, cfg.PriceCacheTTL, cfg.CheckInterval, cfg.RuleReloadInterval)
 		if err := http.ListenAndServe(":"+cfg.Port, mux); err != nil {
 			log.Fatalf("[investment-alert-task] server error: %v", err)
 		}

@@ -22,11 +22,14 @@ type Config struct {
 	// alerts are published directly to notifications.alert-triggered, see notify.Client.
 	KafkaBootstrapServers string
 
-	// Pyth Oracle Configuration (crypto AND equity feeds share the same API shape)
-	PythAPIURL string
-	PythAPIKey string
+	// Market data keys — same sources/secrets as finance-inner. Both optional:
+	// without FINNHUB_API_KEY US stocks go to Yahoo; CoinGecko works keyless (lower limit).
+	FinnhubAPIKey   string
+	CoinGeckoAPIKey string
 
-	CheckInterval      int // seconds between price/DeFi/prediction-market polls
+	CheckInterval      int // seconds between DeFi/prediction-market polls
+	PriceCheckInterval int // seconds between crypto/stock price polls
+	PriceCacheTTL      int // seconds a fetched price is reused before calling the provider again
 	RuleReloadInterval int // seconds between MySQL rule re-reads (0 = disabled)
 }
 
@@ -45,9 +48,11 @@ func Load() *Config {
 		DSN:                   dsn,
 		ServiceKey:            getSecret("ALERT_SERVICE_KEY", "alert-secret-key"),
 		KafkaBootstrapServers: getEnv("KAFKA_BOOTSTRAP_SERVERS", "localhost:9092"),
-		PythAPIURL:            getEnv("PYTH_API_URL", "https://hermes.pyth.network"),
-		PythAPIKey:            getSecret("PYTH_API_KEY", ""),
+		FinnhubAPIKey:         getSecret("FINNHUB_API_KEY", ""),
+		CoinGeckoAPIKey:       getSecret("COINGECKO_API_KEY", ""),
 		CheckInterval:         getEnvInt("CHECK_INTERVAL", 60),
+		PriceCheckInterval:    getEnvInt("PRICE_CHECK_INTERVAL", 300),
+		PriceCacheTTL:         getEnvInt("PRICE_CACHE_TTL", 240),
 		RuleReloadInterval:    getEnvInt("RULE_RELOAD_INTERVAL", 60),
 	}
 }
@@ -95,8 +100,8 @@ type AlertRuleConfig struct {
 	OwnerUuid   string           `json:"ownerUuid"`
 	OrgId       string           `json:"orgId,omitempty"`
 	Symbol      string           `json:"symbol"`
-	PriceFeedID string           `json:"priceFeedId"`
-	AssetType   string           `json:"assetType,omitempty"` // CRYPTO or STOCK, defaults to CRYPTO
+	PriceFeedID string           `json:"priceFeedId,omitempty"` // legacy Pyth feed ID, no longer used for pricing
+	AssetType   string           `json:"assetType,omitempty"`   // CRYPTO or STOCK, defaults to CRYPTO
 	Threshold   float64          `json:"threshold"`
 	Direction   string           `json:"direction"` // ">=", ">", "=", "<=", "<"
 	Enabled     bool             `json:"enabled"`
@@ -211,9 +216,6 @@ func ParsePriceRule(rc AlertRuleConfig) (*core.AlertRule, error) {
 	}
 	if rc.Threshold <= 0 {
 		return nil, fmt.Errorf("threshold must be positive for symbol %s", rc.Symbol)
-	}
-	if rc.PriceFeedID == "" {
-		return nil, fmt.Errorf("price_feed_id is required for symbol %s", rc.Symbol)
 	}
 	if rc.OwnerUuid == "" {
 		return nil, fmt.Errorf("ownerUuid is required for symbol %s", rc.Symbol)

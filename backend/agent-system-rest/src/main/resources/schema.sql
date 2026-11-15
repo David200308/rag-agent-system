@@ -402,8 +402,8 @@ CREATE TABLE IF NOT EXISTS schedule_runs (
 );
 
 -- ── Investment alert rules (managed by Go investment-alert-task service) ──────
--- Price/token alerts (crypto or stock) — fetched via Pyth Hermes (crypto and
--- equity feed IDs share the same API shape, e.g. "BTC/USD" vs "Equity.US.QQQ/USD").
+-- Price/token alerts (crypto or stock) — priced by symbol via CoinGecko (crypto) and
+-- Finnhub/Yahoo (stocks), same sources as finance-inner. price_feed_id is legacy (may be '').
 CREATE TABLE IF NOT EXISTS alert_rule_token_config (
     id               VARCHAR(36)  NOT NULL PRIMARY KEY,  -- UUID
     owner_uuid       VARCHAR(36)  NOT NULL,

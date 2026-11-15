@@ -3,7 +3,11 @@ package com.agentsystem.connector.repository;
 import com.agentsystem.connector.entity.ConnectorToken;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -18,6 +22,11 @@ public interface ConnectorTokenRepository extends JpaRepository<ConnectorToken, 
     Optional<ConnectorToken> findByOwnerUuidAndProviderAndOrgId(String ownerUuid, String provider, String orgId);
     List<ConnectorToken> findByOwnerUuidAndOrgId(String ownerUuid, String orgId);
     void deleteByOwnerUuidAndProviderAndOrgId(String ownerUuid, String provider, String orgId);
+
+    @Modifying
+    @Transactional
+    @Query("DELETE FROM ConnectorToken t WHERE t.expiresAt < :now")
+    int deleteExpired(LocalDateTime now);
 
     // Backward-compatible aliases → personal
     default Optional<ConnectorToken> findByOwnerUuidAndProvider(String ownerUuid, String provider) {

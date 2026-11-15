@@ -2,9 +2,7 @@ package com.agentsystem.connector.service;
 
 import com.agentsystem.connector.service.impl.GoogleSheetsServiceImpl;
 
-import com.agentsystem.connector.ConnectorProperties;
 import com.agentsystem.connector.entity.ConnectorToken;
-import com.agentsystem.connector.repository.ConnectorTokenRepository;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -20,33 +18,30 @@ import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 class GoogleSheetsServiceTest {
 
-    @Mock ConnectorTokenRepository tokenRepo;
+    @Mock ConnectorTokenStore      tokenStore;
     @Mock RestClient.Builder       restClientBuilder;
-
-    private final ConnectorProperties props = new ConnectorProperties(
-            new ConnectorProperties.Google("g-client-id", "g-secret"),
-            new ConnectorProperties.Figma("f-client-id",  "f-secret"),
-            null,
-            "https://app.example.com"
-    );
 
     GoogleSheetsServiceImpl service;
 
     @BeforeEach
     void setUp() {
-        service = new GoogleSheetsServiceImpl(tokenRepo, props, restClientBuilder);
+        service = new GoogleSheetsServiceImpl(tokenStore, restClientBuilder);
+        // Real reconnect-hint logic on top of the stubbed findValid()
+        lenient().when(tokenStore.requireGoogleAccessToken(any(), any())).thenCallRealMethod();
     }
 
     // ── isConnected ───────────────────────────────────────────────────────────
 
     @Test
     void isConnected_tokenPresent_returnsTrue() {
-        when(tokenRepo.findByOwnerUuidAndProviderAndOrgIdIsNull("user@test.com", "google"))
+        when(tokenStore.findValid("google", "user@test.com", null))
                 .thenReturn(Optional.of(ConnectorToken.builder().build()));
 
         assertThat(service.isConnected("user@test.com", null)).isTrue();
@@ -54,7 +49,7 @@ class GoogleSheetsServiceTest {
 
     @Test
     void isConnected_noToken_returnsFalse() {
-        when(tokenRepo.findByOwnerUuidAndProviderAndOrgIdIsNull("user@test.com", "google"))
+        when(tokenStore.findValid("google", "user@test.com", null))
                 .thenReturn(Optional.empty());
 
         assertThat(service.isConnected("user@test.com", null)).isFalse();
@@ -62,7 +57,7 @@ class GoogleSheetsServiceTest {
 
     @Test
     void isConnected_nullEmail_checksEmptyStringInRepo() {
-        when(tokenRepo.findByOwnerUuidAndProviderAndOrgIdIsNull("", "google"))
+        when(tokenStore.findValid("google", "", null))
                 .thenReturn(Optional.empty());
 
         assertThat(service.isConnected(null, null)).isFalse();
@@ -72,7 +67,7 @@ class GoogleSheetsServiceTest {
 
     @Test
     void createSpreadsheet_noToken_throwsIllegalState() {
-        when(tokenRepo.findByOwnerUuidAndProviderAndOrgIdIsNull("user@test.com", "google"))
+        when(tokenStore.findValid("google", "user@test.com", null))
                 .thenReturn(Optional.empty());
 
         assertThatThrownBy(() ->
@@ -85,7 +80,7 @@ class GoogleSheetsServiceTest {
 
     @Test
     void readSpreadsheet_noToken_throwsIllegalState() {
-        when(tokenRepo.findByOwnerUuidAndProviderAndOrgIdIsNull("user@test.com", "google"))
+        when(tokenStore.findValid("google", "user@test.com", null))
                 .thenReturn(Optional.empty());
 
         assertThatThrownBy(() ->
@@ -104,7 +99,7 @@ class GoogleSheetsServiceTest {
                 .accessToken("valid-token")
                 .expiresAt(LocalDateTime.now().plusHours(1))
                 .build();
-        when(tokenRepo.findByOwnerUuidAndProviderAndOrgIdIsNull("user@test.com", "google"))
+        when(tokenStore.findValid("google", "user@test.com", null))
                 .thenReturn(Optional.of(token));
 
         assertThatThrownBy(() -> service.createSpreadsheet("Title", "a,b", "user@test.com", null))
@@ -115,7 +110,7 @@ class GoogleSheetsServiceTest {
 
     @Test
     void isConnected_withOrgId_usesOrgScopedRepo() {
-        when(tokenRepo.findByOwnerUuidAndProviderAndOrgId("user@test.com", "google", "org-1"))
+        when(tokenStore.findValid("google", "user@test.com", "org-1"))
                 .thenReturn(Optional.of(ConnectorToken.builder().build()));
 
         assertThat(service.isConnected("user@test.com", "org-1")).isTrue();
@@ -123,7 +118,7 @@ class GoogleSheetsServiceTest {
 
     @Test
     void isConnected_withOrgId_noToken_returnsFalse() {
-        when(tokenRepo.findByOwnerUuidAndProviderAndOrgId("user@test.com", "google", "org-1"))
+        when(tokenStore.findValid("google", "user@test.com", "org-1"))
                 .thenReturn(Optional.empty());
 
         assertThat(service.isConnected("user@test.com", "org-1")).isFalse();
@@ -148,38 +143,6 @@ class GoogleSheetsServiceTest {
         String id = callExtractSheetId(
                 "https://docs.google.com/spreadsheets/d/1ABC-xyz_789/edit#gid=0");
         assertThat(id).isEqualTo("1ABC-xyz_789");
-    }
-
-    // ── isExpiringSoon via reflection ─────────────────────────────────────────
-
-    @Test
-    void isExpiringSoon_tokenExpiresInOneHour_returnsFalse() throws Exception {
-        ConnectorToken ct = ConnectorToken.builder()
-                .expiresAt(LocalDateTime.now().plusHours(1))
-                .build();
-        assertThat(callIsExpiringSoon(ct)).isFalse();
-    }
-
-    @Test
-    void isExpiringSoon_tokenAlreadyExpired_returnsTrue() throws Exception {
-        ConnectorToken ct = ConnectorToken.builder()
-                .expiresAt(LocalDateTime.now().minusMinutes(5))
-                .build();
-        assertThat(callIsExpiringSoon(ct)).isTrue();
-    }
-
-    @Test
-    void isExpiringSoon_tokenExpiresIn100Seconds_returnsTrue() throws Exception {
-        ConnectorToken ct = ConnectorToken.builder()
-                .expiresAt(LocalDateTime.now().plusSeconds(100))
-                .build();
-        assertThat(callIsExpiringSoon(ct)).isTrue();
-    }
-
-    @Test
-    void isExpiringSoon_nullExpiresAt_returnsFalse() throws Exception {
-        ConnectorToken ct = ConnectorToken.builder().expiresAt(null).build();
-        assertThat(callIsExpiringSoon(ct)).isFalse();
     }
 
     // ── parseRows via reflection ──────────────────────────────────────────────
@@ -226,12 +189,6 @@ class GoogleSheetsServiceTest {
         Method m = GoogleSheetsServiceImpl.class.getDeclaredMethod("extractSheetId", String.class);
         m.setAccessible(true);
         return (String) m.invoke(service, input);
-    }
-
-    private boolean callIsExpiringSoon(ConnectorToken ct) throws Exception {
-        Method m = GoogleSheetsServiceImpl.class.getDeclaredMethod("isExpiringSoon", ConnectorToken.class);
-        m.setAccessible(true);
-        return (boolean) m.invoke(service, ct);
     }
 
     @SuppressWarnings("unchecked")

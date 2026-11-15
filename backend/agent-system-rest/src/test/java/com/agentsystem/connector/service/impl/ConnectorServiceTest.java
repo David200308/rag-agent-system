@@ -1,6 +1,7 @@
 package com.agentsystem.connector.service.impl;
 
 import com.agentsystem.connector.service.ConnectorService;
+import com.agentsystem.connector.service.ConnectorTokenStore;
 import com.agentsystem.connector.service.TelegramService;
 
 import com.agentsystem.connector.ConnectorProperties;
@@ -34,6 +35,7 @@ class ConnectorServiceTest {
     @Mock ConnectorOAuthStateRepository stateRepo;
     @Mock RestClient.Builder            restClientBuilder;
     @Mock TelegramService               telegramService;
+    @Mock ConnectorTokenStore           tokenStore;
 
     private final ConnectorProperties props = new ConnectorProperties(
             new ConnectorProperties.Google("g-client-id", "g-client-secret"),
@@ -46,7 +48,7 @@ class ConnectorServiceTest {
 
     @BeforeEach
     void setUp() {
-        service = new ConnectorServiceImpl(props, tokenRepo, stateRepo, restClientBuilder, telegramService);
+        service = new ConnectorServiceImpl(props, tokenRepo, stateRepo, restClientBuilder, telegramService, tokenStore);
     }
 
     // ── getStatus ─────────────────────────────────────────────────────────────
@@ -101,22 +103,19 @@ class ConnectorServiceTest {
     // ── getToken ──────────────────────────────────────────────────────────────
 
     @Test
-    void getToken_delegatesToRepo() {
+    void getToken_delegatesToTokenStore() {
         ConnectorToken token = ConnectorToken.builder()
                 .ownerUuid("user@test.com").provider("google").build();
-        when(tokenRepo.findByOwnerUuidAndProviderAndOrgIdIsNull("user@test.com", "google"))
-                .thenReturn(Optional.of(token));
+        when(tokenStore.findValid("google", "user@test.com", null)).thenReturn(Optional.of(token));
 
         assertThat(service.getToken("google", "user@test.com", null)).contains(token);
     }
 
     @Test
-    void getToken_nullEmail_normalizedToEmptyString() {
-        when(tokenRepo.findByOwnerUuidAndProviderAndOrgIdIsNull("", "figma")).thenReturn(Optional.empty());
+    void getToken_noValidToken_returnsEmpty() {
+        when(tokenStore.findValid("figma", null, null)).thenReturn(Optional.empty());
 
         assertThat(service.getToken("figma", null, null)).isEmpty();
-
-        verify(tokenRepo).findByOwnerUuidAndProviderAndOrgIdIsNull("", "figma");
     }
 
     // ── disconnect ────────────────────────────────────────────────────────────
@@ -127,6 +126,8 @@ class ConnectorServiceTest {
 
         verify(tokenRepo).deleteByOwnerUuidAndProviderAndOrgIdIsNull("user@test.com", "google");
         verify(tokenRepo).deleteByOwnerUuidAndProviderAndOrgIdIsNull("", "google");
+        verify(tokenStore).evict("google", "user@test.com", null);
+        verify(tokenStore).evict("google", "", null);
     }
 
     @Test
@@ -164,7 +165,6 @@ class ConnectorServiceTest {
         assertThat(url).contains("client_id=g-client-id");
         assertThat(url).contains("redirect_uri=");
         assertThat(url).contains("response_type=code");
-        assertThat(url).contains("access_type=offline");
     }
 
     @Test
@@ -280,6 +280,23 @@ class ConnectorServiceTest {
         assertThat(status.get("telegram")).isTrue();
     }
 
+    @Test
+    void getStatus_expiredGoogleToken_reportsNotConnected() {
+        ConnectorToken expired = ConnectorToken.builder()
+                .ownerUuid("user@test.com").provider("google").accessToken("old")
+                .expiresAt(LocalDateTime.now().minusMinutes(1)).build();
+        ConnectorToken valid = ConnectorToken.builder()
+                .ownerUuid("user@test.com").provider("figma").accessToken("f-tok")
+                .expiresAt(LocalDateTime.now().plusMinutes(30)).build();
+        when(tokenRepo.findByOwnerUuidAndOrgIdIsNull("user@test.com")).thenReturn(List.of(expired, valid));
+        when(telegramService.isConnected("user@test.com", null)).thenReturn(false);
+
+        Map<String, Boolean> status = service.getStatus("user@test.com", null);
+
+        assertThat(status.get("google")).isFalse();
+        assertThat(status.get("figma")).isTrue();
+    }
+
     // ── disconnect — additional branches ──────────────────────────────────────
 
     @Test
@@ -293,13 +310,13 @@ class ConnectorServiceTest {
     // ── getAuthUrl — scope / prompt params ────────────────────────────────────
 
     @Test
-    void getAuthUrl_google_includesConsentPromptAndOfflineAccess() {
+    void getAuthUrl_google_requestsOnlineAccessOnly_noRefreshToken() {
         when(stateRepo.save(any())).thenAnswer(i -> i.getArgument(0));
 
         String url = service.getAuthUrl("google", "user@test.com", null);
 
-        assertThat(url).contains("prompt=consent");
-        assertThat(url).contains("access_type=offline");
+        assertThat(url).doesNotContain("access_type=offline");
+        assertThat(url).doesNotContain("prompt=consent");
     }
 
     @Test
@@ -358,14 +375,12 @@ class ConnectorServiceTest {
     // ── getToken with orgId ───────────────────────────────────────────────────
 
     @Test
-    void getToken_withOrgId_usesOrgScopedRepo() {
+    void getToken_withOrgId_passesOrgIdToTokenStore() {
         ConnectorToken token = ConnectorToken.builder()
                 .ownerUuid("user@test.com").provider("google").orgId("org-1").build();
-        when(tokenRepo.findByOwnerUuidAndProviderAndOrgId("user@test.com", "google", "org-1"))
-                .thenReturn(Optional.of(token));
+        when(tokenStore.findValid("google", "user@test.com", "org-1")).thenReturn(Optional.of(token));
 
         assertThat(service.getToken("google", "user@test.com", "org-1")).contains(token);
-        verify(tokenRepo).findByOwnerUuidAndProviderAndOrgId("user@test.com", "google", "org-1");
     }
 
     // ── disconnect with orgId ─────────────────────────────────────────────────
@@ -375,6 +390,7 @@ class ConnectorServiceTest {
         service.disconnect("google", "user@test.com", "org-1");
 
         verify(tokenRepo).deleteByOwnerUuidAndProviderAndOrgId("user@test.com", "google", "org-1");
+        verify(tokenStore).evict("google", "user@test.com", "org-1");
         verify(tokenRepo, never()).deleteByOwnerUuidAndProviderAndOrgIdIsNull(anyString(), anyString());
     }
 

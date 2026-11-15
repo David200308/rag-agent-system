@@ -1,6 +1,7 @@
 package com.agentsystem.connector.service.impl;
 
 import com.agentsystem.connector.service.ConnectorService;
+import com.agentsystem.connector.service.ConnectorTokenStore;
 import com.agentsystem.connector.service.TelegramService;
 
 import com.agentsystem.connector.ConnectorProperties;
@@ -51,6 +52,7 @@ public class ConnectorServiceImpl implements ConnectorService {
     private final ConnectorOAuthStateRepository stateRepo;
     private final RestClient.Builder           restClientBuilder;
     private final TelegramService              telegramService;
+    private final ConnectorTokenStore          tokenStore;
 
     // ── Auth URL generation ───────────────────────────────────────────────────
 
@@ -75,13 +77,13 @@ public class ConnectorServiceImpl implements ConnectorService {
                 .build());
 
         return switch (provider) {
+            // Online access only: no refresh token is issued. When the access token expires
+            // (~1h) the user connects again — tokens are deliberately never refreshed.
             case "google" -> UriComponentsBuilder.fromHttpUrl(GOOGLE_AUTH_URL)
                     .queryParam("client_id",     props.google().clientId())
                     .queryParam("redirect_uri",  callbackUrl)
                     .queryParam("response_type", "code")
                     .queryParam("scope",         String.join(" ", GOOGLE_SCOPES))
-                    .queryParam("access_type",   "offline")
-                    .queryParam("prompt",        "consent")
                     .queryParam("state",         state)
                     .toUriString();
 
@@ -132,7 +134,7 @@ public class ConnectorServiceImpl implements ConnectorService {
                         .build());
 
         token.setAccessToken(tr.accessToken());
-        if (tr.refreshToken() != null) token.setRefreshToken(tr.refreshToken());
+        token.setRefreshToken(null);   // never stored — tokens are not refreshed
         token.setTokenType(tr.tokenType() != null ? tr.tokenType() : "Bearer");
         token.setScope(tr.scope());
         token.setExpiresAt(tr.expiresIn() != null
@@ -141,9 +143,10 @@ public class ConnectorServiceImpl implements ConnectorService {
         // Migrate any anonymous personal token stored before auth was properly wired
         if (!ownerUuid.isEmpty() && orgId == null) {
             tokenRepo.findByOwnerUuidAndProviderAndOrgIdIsNull("", provider).ifPresent(tokenRepo::delete);
+            tokenStore.evict(provider, "", null);
         }
 
-        tokenRepo.save(token);
+        tokenStore.save(token);
         log.info("[ConnectorService] Stored {} token for {} orgId={}", provider, ownerUuid, orgId);
     }
 
@@ -152,10 +155,13 @@ public class ConnectorServiceImpl implements ConnectorService {
     @Override
     public Map<String, Boolean> getStatus(String ownerUuid, String orgId) {
         String uuid = ownerUuid != null ? ownerUuid : "";
+        LocalDateTime now = LocalDateTime.now();
         Set<String> connected = (orgId != null
                 ? tokenRepo.findByOwnerUuidAndOrgId(uuid, orgId)
                 : tokenRepo.findByOwnerUuidAndOrgIdIsNull(uuid))
-                .stream().map(ConnectorToken::getProvider).collect(Collectors.toSet());
+                .stream()
+                .filter(t -> ConnectorTokenStore.isUsable(t, now))   // expired = not connected
+                .map(ConnectorToken::getProvider).collect(Collectors.toSet());
 
         Map<String, Boolean> status = new LinkedHashMap<>();
         status.put("google",   connected.contains("google"));
@@ -180,8 +186,10 @@ public class ConnectorServiceImpl implements ConnectorService {
             // Also remove any anonymous personal token stored before auth was properly wired
             if (!uuid.isEmpty()) {
                 tokenRepo.deleteByOwnerUuidAndProviderAndOrgIdIsNull("", provider);
+                tokenStore.evict(provider, "", null);
             }
         }
+        tokenStore.evict(provider, uuid, orgId);
         log.info("[ConnectorService] Disconnected {} for {} orgId={}", provider, uuid, orgId);
     }
 
@@ -189,8 +197,7 @@ public class ConnectorServiceImpl implements ConnectorService {
 
     @Override
     public Optional<ConnectorToken> getToken(String provider, String ownerUuid, String orgId) {
-        String uuid = ownerUuid != null ? ownerUuid : "";
-        return findToken(uuid, provider, orgId);
+        return tokenStore.findValid(provider, ownerUuid, orgId);
     }
 
     // ── Internals ─────────────────────────────────────────────────────────────
@@ -253,7 +260,6 @@ public class ConnectorServiceImpl implements ConnectorService {
     @JsonIgnoreProperties(ignoreUnknown = true)
     record TokenResponse(
             @JsonProperty("access_token")  String accessToken,
-            @JsonProperty("refresh_token") String refreshToken,
             @JsonProperty("token_type")    String tokenType,
             @JsonProperty("scope")         String scope,
             @JsonProperty("expires_in")    Long   expiresIn
