@@ -116,3 +116,58 @@ func TestNotify_WriterErrorPropagates(t *testing.T) {
 		t.Fatal("expected error when writer fails")
 	}
 }
+
+// flakyWriter fails the first write with the given error, then succeeds.
+type flakyWriter struct {
+	fakeWriter
+	firstErr error
+	calls    int
+}
+
+func (f *flakyWriter) WriteMessages(ctx context.Context, msgs ...kafka.Message) error {
+	f.calls++
+	if f.calls == 1 {
+		return f.firstErr
+	}
+	return f.fakeWriter.WriteMessages(ctx, msgs...)
+}
+
+func TestNotify_UnknownTopicCreatesTopicAndRetries(t *testing.T) {
+	for name, firstErr := range map[string]error{
+		"direct":      kafka.UnknownTopicOrPartition,
+		"writeErrors": kafka.WriteErrors{kafka.UnknownTopicOrPartition},
+	} {
+		t.Run(name, func(t *testing.T) {
+			writer := &flakyWriter{firstErr: firstErr}
+			ensured := 0
+			client := &Client{
+				writer:      writer,
+				emails:      &fakeResolver{emails: map[string]string{"o": "o@example.com"}},
+				ensureTopic: func(context.Context) error { ensured++; return nil },
+			}
+			if err := client.Notify(context.Background(), TriggerPayload{OwnerUuid: "o", RuleType: "price", Message: "m"}); err != nil {
+				t.Fatalf("expected retry to succeed, got %v", err)
+			}
+			if ensured != 1 || writer.calls != 2 || len(writer.messages) != 1 {
+				t.Fatalf("want 1 ensure + 2 writes + 1 delivered, got ensure=%d writes=%d delivered=%d",
+					ensured, writer.calls, len(writer.messages))
+			}
+		})
+	}
+}
+
+func TestNotify_OtherErrorsAreNotRetried(t *testing.T) {
+	writer := &flakyWriter{firstErr: errors.New("boom")}
+	ensured := 0
+	client := &Client{
+		writer:      writer,
+		emails:      &fakeResolver{emails: map[string]string{"o": "o@example.com"}},
+		ensureTopic: func(context.Context) error { ensured++; return nil },
+	}
+	if err := client.Notify(context.Background(), TriggerPayload{OwnerUuid: "o", Message: "m"}); err == nil {
+		t.Fatal("expected error")
+	}
+	if ensured != 0 || writer.calls != 1 {
+		t.Fatalf("non-topic errors must not trigger topic creation/retry, got ensure=%d writes=%d", ensured, writer.calls)
+	}
+}

@@ -218,3 +218,34 @@ func TestEvaluatePredictMarket_MidpointThreshold(t *testing.T) {
 		t.Errorf("expected 1 trigger above threshold, got %d", len(above))
 	}
 }
+
+func TestRevertPrice_FailedDeliveryRefiresNextPoll(t *testing.T) {
+	for name, freq := range map[string]*Frequency{
+		"ONCE":    {Unit: FrequencyUnitOnce},
+		"HOUR":    {Number: 1, Unit: FrequencyUnitHour},
+		"default": nil,
+	} {
+		t.Run(name, func(t *testing.T) {
+			engine := NewDecisionEngine()
+			rule := &AlertRule{
+				ID: "r", OwnerUuid: "o", Symbol: "BTC", Threshold: 100,
+				Direction: DirectionGreaterThanOrEqual, Enabled: true, Frequency: freq,
+			}
+			engine.AddRule(rule)
+			p := &price.PriceData{Symbol: "BTC", Price: 200, Timestamp: time.Now()}
+
+			first := engine.Evaluate(p)
+			if len(first) != 1 {
+				t.Fatalf("expected 1 decision, got %d", len(first))
+			}
+			engine.RevertPrice(first[0]) // notification failed
+
+			if !rule.Enabled || rule.LastTriggered != nil {
+				t.Fatalf("revert must restore enabled=true, lastTriggered=nil; got %v, %v", rule.Enabled, rule.LastTriggered)
+			}
+			if again := engine.Evaluate(p); len(again) != 1 {
+				t.Fatalf("a reverted trigger must fire again on the next poll, got %d", len(again))
+			}
+		})
+	}
+}

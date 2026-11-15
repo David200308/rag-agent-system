@@ -49,6 +49,10 @@ public class WebSearchServiceImpl implements WebSearchService {
                         .queryParam("q", query)
                         .queryParam("format", "json")
                         .build())
+                // Direct container-to-container call, no reverse proxy in between. Without a
+                // client-IP header SearXNG's botdetection logs "X-Forwarded-For nor X-Real-IP
+                // header is set!" on every query (limiter is off, so it's noise only).
+                .header("X-Real-IP", "127.0.0.1")
                 .retrieve()
                 .body(SearxngResponse.class);
 

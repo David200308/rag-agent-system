@@ -98,6 +98,36 @@ type AlertDecision struct {
 	Rule         *AlertRule
 	CurrentPrice *price.PriceData
 	Message      string
+	prev         triggerState // rule state before this trigger, for RevertPrice
+}
+
+// triggerState is a rule's Enabled/LastTriggered before a trigger mutated them, so a
+// failed notification can be rolled back and retried on the next poll instead of being
+// silently swallowed by frequency suppression (or a ONCE auto-disable).
+type triggerState struct {
+	enabled       bool
+	lastTriggered *time.Time
+}
+
+// RevertPrice undoes the trigger bookkeeping of d (call when delivering it failed).
+func (e *DecisionEngine) RevertPrice(d *AlertDecision) {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	d.Rule.Enabled, d.Rule.LastTriggered = d.prev.enabled, d.prev.lastTriggered
+}
+
+// RevertDeFi undoes the trigger bookkeeping of d (call when delivering it failed).
+func (e *DecisionEngine) RevertDeFi(d *DeFiAlertDecision) {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	d.Rule.Enabled, d.Rule.LastTriggered = d.prev.enabled, d.prev.lastTriggered
+}
+
+// RevertPredictMarket undoes the trigger bookkeeping of d (call when delivering it failed).
+func (e *DecisionEngine) RevertPredictMarket(d *PredictMarketAlertDecision) {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	d.Rule.Enabled, d.Rule.LastTriggered = d.prev.enabled, d.prev.lastTriggered
 }
 
 // DeFiAlertDecision represents the result of evaluating a DeFi alert rule
@@ -107,6 +137,7 @@ type DeFiAlertDecision struct {
 	CurrentValue float64
 	ChainName    string
 	Message      string
+	prev         triggerState
 }
 
 // PredictMarketAlertRule defines a prediction market alert rule.
@@ -139,6 +170,7 @@ type PredictMarketAlertDecision struct {
 	CurrentBuyPrice  float64
 	CurrentSellPrice float64
 	Message          string
+	prev             triggerState
 }
 
 // DecisionEngine handles price comparison and alert decisions.
@@ -356,6 +388,7 @@ func (e *DecisionEngine) evaluateLocked(priceData *price.PriceData) []*AlertDeci
 		}
 
 		if shouldAlert {
+			prev := triggerState{enabled: rule.Enabled, lastTriggered: rule.LastTriggered}
 			if shouldSuppress(&rule.Enabled, rule.LastTriggered, rule.Frequency) {
 				continue
 			}
@@ -365,6 +398,7 @@ func (e *DecisionEngine) evaluateLocked(priceData *price.PriceData) []*AlertDeci
 				Rule:         rule,
 				CurrentPrice: priceData,
 				Message:      message,
+				prev:         prev,
 			})
 
 			now := time.Now()
@@ -447,6 +481,7 @@ func (e *DecisionEngine) evaluatePredictMarketLocked(tokenID string, midpoint, b
 		}
 
 		if shouldAlert {
+			prev := triggerState{enabled: rule.Enabled, lastTriggered: rule.LastTriggered}
 			if shouldSuppress(&rule.Enabled, rule.LastTriggered, rule.Frequency) {
 				continue
 			}
@@ -458,6 +493,7 @@ func (e *DecisionEngine) evaluatePredictMarketLocked(tokenID string, midpoint, b
 				CurrentBuyPrice:  buyPrice,
 				CurrentSellPrice: sellPrice,
 				Message:          message,
+				prev:             prev,
 			})
 
 			now := time.Now()
@@ -527,6 +563,7 @@ func (e *DecisionEngine) evaluateDeFiLocked(chainID, tokenAddress, field string,
 		}
 
 		if shouldAlert {
+			prev := triggerState{enabled: rule.Enabled, lastTriggered: rule.LastTriggered}
 			if shouldSuppress(&rule.Enabled, rule.LastTriggered, rule.Frequency) {
 				continue
 			}
@@ -537,6 +574,7 @@ func (e *DecisionEngine) evaluateDeFiLocked(chainID, tokenAddress, field string,
 				CurrentValue: currentValue,
 				ChainName:    chainName,
 				Message:      message,
+				prev:         prev,
 			})
 
 			now := time.Now()

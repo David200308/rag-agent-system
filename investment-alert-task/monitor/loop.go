@@ -73,10 +73,11 @@ func checkPrices(ctx context.Context, client *price.MarketClient, engine *core.D
 			Message:   decision.Message,
 		})
 		if err != nil {
-			log.Printf("❌ Failed to notify owner %s: %v", decision.Rule.OwnerUuid, err)
-		} else {
-			log.Printf("✅ Alert notified for %s (owner %s)", decision.CurrentPrice.Symbol, decision.Rule.OwnerUuid)
+			log.Printf("❌ Failed to notify owner %s: %v (will retry next poll)", decision.Rule.OwnerUuid, err)
+			engine.RevertPrice(decision)
+			continue
 		}
+		log.Printf("✅ Alert notified for %s (owner %s)", decision.CurrentPrice.Symbol, decision.Rule.OwnerUuid)
 		if !decision.Rule.Enabled {
 			if err := st.UpdatePriceRule(decision.Rule); err != nil {
 				log.Printf("⚠️  Failed to persist auto-disable for rule %s: %v", decision.Rule.ID, err)
@@ -144,10 +145,11 @@ func checkDeFi(ctx context.Context, engine *core.DecisionEngine, notifier *notif
 				Message:   decision.Message,
 			})
 			if err != nil {
-				log.Printf("❌ Failed to notify owner %s: %v", decision.Rule.OwnerUuid, err)
-			} else {
-				log.Printf("✅ DeFi alert notified for %s %s (owner %s)", decision.Rule.Protocol, decision.Rule.Field, decision.Rule.OwnerUuid)
+				log.Printf("❌ Failed to notify owner %s: %v (will retry next poll)", decision.Rule.OwnerUuid, err)
+				engine.RevertDeFi(decision)
+				continue
 			}
+			log.Printf("✅ DeFi alert notified for %s %s (owner %s)", decision.Rule.Protocol, decision.Rule.Field, decision.Rule.OwnerUuid)
 			if !decision.Rule.Enabled {
 				if err := st.UpdateDeFiRule(decision.Rule); err != nil {
 					log.Printf("⚠️  Failed to persist auto-disable for rule %s: %v", decision.Rule.ID, err)
@@ -231,10 +233,11 @@ func checkPredictMarkets(ctx context.Context, engine *core.DecisionEngine, notif
 				Message:   decision.Message,
 			})
 			if err != nil {
-				log.Printf("❌ Failed to notify owner %s: %v", decision.Rule.OwnerUuid, err)
-			} else {
-				log.Printf("✅ Predict-market alert notified for %s (owner %s)", decision.Rule.Question, decision.Rule.OwnerUuid)
+				log.Printf("❌ Failed to notify owner %s: %v (will retry next poll)", decision.Rule.OwnerUuid, err)
+				engine.RevertPredictMarket(decision)
+				continue
 			}
+			log.Printf("✅ Predict-market alert notified for %s (owner %s)", decision.Rule.Question, decision.Rule.OwnerUuid)
 			if !decision.Rule.Enabled {
 				if err := st.UpdatePredictMarketRule(decision.Rule); err != nil {
 					log.Printf("⚠️  Failed to persist auto-disable for rule %s: %v", decision.Rule.ID, err)

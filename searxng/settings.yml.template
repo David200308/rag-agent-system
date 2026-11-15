@@ -8,7 +8,14 @@
 # pattern as observability/garage/garage.toml.template). The rendered file is
 # git-ignored since it embeds a real secret_key; this template is the only
 # copy that's committed.
-use_default_settings: true
+# ahmia / torch are .onion-only engines that need a Tor proxy we don't run. They're
+# removed from the defaults entirely (not just `disabled: true`): a disabled engine is
+# still loaded at startup, and these two fail to load → "can't register engine" errors.
+use_default_settings:
+  engines:
+    remove:
+      - ahmia
+      - torch
 
 general:
   instance_name: "agent-system-searxng"
@@ -24,7 +31,6 @@ server:
   image_proxy: false
 
 # Disable engines that don't work in this deployment:
-#   - ahmia, torch: .onion-only search engines, need a Tor proxy sidecar we don't run.
 #   - startpage: frequently CAPTCHA-blocks datacenter/cloud IPs and, on failure, self-
 #     suspends for an hour (suspended_time=3600) — every query in that window still
 #     pays its per-engine timeout for nothing. duckduckgo CAPTCHAs occasionally too but
@@ -33,10 +39,6 @@ server:
 # searx/settings.yml for the full default list) — entries here only override
 # those defaults, via use_default_settings' engines merge.
 engines:
-  - name: ahmia
-    disabled: true
-  - name: torch
-    disabled: true
   - name: startpage
     disabled: true
 
