@@ -119,6 +119,12 @@ public class InternalPasskeyController {
     }
 
     private boolean validKey(String key) {
-        return key != null && key.equals(authProperties.serviceKey());
+        // Constant-time, and fail closed if the key is configured blank (an empty
+        // header would otherwise match an empty configured key).
+        String expected = authProperties.serviceKey();
+        return key != null && expected != null && !expected.isBlank()
+                && java.security.MessageDigest.isEqual(
+                        key.getBytes(java.nio.charset.StandardCharsets.UTF_8),
+                        expected.getBytes(java.nio.charset.StandardCharsets.UTF_8));
     }
 }

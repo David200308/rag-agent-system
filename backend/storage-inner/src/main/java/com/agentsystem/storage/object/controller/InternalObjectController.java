@@ -114,7 +114,13 @@ public class InternalObjectController {
     }
 
     private boolean validKey(String serviceKey) {
-        return serviceKey != null && serviceKey.equals(serviceProperties.serviceKey());
+        // Constant-time, and fail closed if the key is configured blank (an empty
+        // header would otherwise match an empty configured key).
+        String expected = serviceProperties.serviceKey();
+        return serviceKey != null && expected != null && !expected.isBlank()
+                && java.security.MessageDigest.isEqual(
+                        serviceKey.getBytes(java.nio.charset.StandardCharsets.UTF_8),
+                        expected.getBytes(java.nio.charset.StandardCharsets.UTF_8));
     }
 
     private ObjectMetadataResponse toResponse(StoredObject object) {

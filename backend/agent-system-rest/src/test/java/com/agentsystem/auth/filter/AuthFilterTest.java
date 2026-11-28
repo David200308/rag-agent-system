@@ -169,8 +169,23 @@ class AuthFilterTest {
     }
 
     @Test
-    void doFilterInternal_connectorPath_noToken_allowsThrough() throws Exception {
-        when(request.getRequestURI()).thenReturn("/api/v1/connectors/google/status");
+    void doFilterInternal_connectorPath_noToken_returns401() throws Exception {
+        // Anonymous connector calls used to fall through to a shared "" owner bucket.
+        when(request.getRequestURI()).thenReturn("/api/v1/connectors/google/calendar/events");
+        when(request.getHeader("Authorization")).thenReturn(null);
+        when(authInnerClient.validate(null))
+                .thenReturn(new AuthInnerClient.ValidateResult(false, null, null, null, null));
+        when(response.getWriter()).thenReturn(new PrintWriter(new StringWriter()));
+
+        filterEnabled.doFilterInternal(request, response, chain);
+
+        verify(response).setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+        verify(chain, never()).doFilter(any(), any());
+    }
+
+    @Test
+    void doFilterInternal_telegramConfig_noToken_allowsThrough() throws Exception {
+        when(request.getRequestURI()).thenReturn("/api/v1/connectors/telegram/config");
         when(request.getHeader("Authorization")).thenReturn(null);
         when(authInnerClient.validate(null))
                 .thenReturn(new AuthInnerClient.ValidateResult(false, null, null, null, null));

@@ -2,6 +2,7 @@ package handler
 
 import (
 	"crypto/rand"
+	"crypto/subtle"
 	"database/sql"
 	"encoding/json"
 	"fmt"
@@ -30,7 +31,7 @@ func New(cfg *config.Config, st *store.Store) *Handler {
 
 func (h *Handler) withServiceAuth(next http.HandlerFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		if r.Header.Get("X-Alert-Key") != h.cfg.ServiceKey {
+		if !validServiceKey(r.Header.Get("X-Alert-Key"), h.cfg.ServiceKey) {
 			writeError(w, http.StatusUnauthorized, "invalid service key")
 			return
 		}
@@ -343,4 +344,10 @@ func newID() string {
 	b[8] = (b[8] & 0x3f) | 0x80
 	return fmt.Sprintf("%08x-%04x-%04x-%04x-%012x",
 		b[0:4], b[4:6], b[6:8], b[8:10], b[10:16])
+}
+
+// validServiceKey compares in constant time and fails closed when the configured
+// key is empty (an absent header would otherwise match an empty key).
+func validServiceKey(provided, expected string) bool {
+	return expected != "" && subtle.ConstantTimeCompare([]byte(provided), []byte(expected)) == 1
 }

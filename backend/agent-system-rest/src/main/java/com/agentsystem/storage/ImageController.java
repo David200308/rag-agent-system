@@ -54,10 +54,18 @@ public class ImageController {
     }
 
     @GetMapping("/{id}")
-    @Operation(summary = "Get image metadata and a short-lived download URL")
-    public ResponseEntity<?> get(@PathVariable String id) {
+    @Operation(summary = "Get image metadata and a short-lived download URL (owner only)")
+    public ResponseEntity<?> get(@PathVariable String id, HttpServletRequest req) {
+        String ownerUuid = OrgContext.from(req).userUuid();
         try {
-            return ResponseEntity.ok(storageClient.getObject(id));
+            StorageClient.ObjectMetadata object = storageClient.getObject(id);
+            // storage-inner trusts its caller, so ownership must be enforced here — otherwise
+            // any signed-in user could fetch anyone's image (and its presigned URL) by id.
+            // 404 rather than 403 so ids belonging to other users aren't confirmed to exist.
+            if (object == null || ownerUuid == null || !ownerUuid.equals(object.ownerUuid())) {
+                return ResponseEntity.notFound().build();
+            }
+            return ResponseEntity.ok(object);
         } catch (RestClientResponseException e) {
             return ResponseEntity.status(e.getStatusCode()).build();
         } catch (RestClientException e) {

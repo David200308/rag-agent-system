@@ -111,17 +111,15 @@ class TelegramServiceTest {
     }
 
     @Test
-    void validateAndConnect_nullEmail_normalizedToEmpty() {
+    void validateAndConnect_nullOwner_rejectedNotStoredUnderEmptyOwner() {
+        // A blank owner used to be normalized to "" — a bucket shared by every caller
+        // that resolves to no identity. It must be rejected instead.
         Map<String, Object> authData = buildAuthData("999", null, Instant.now().getEpochSecond());
 
-        when(tokenRepo.findByOwnerUuidAndProviderAndOrgIdIsNull("", "telegram")).thenReturn(Optional.empty());
-        when(tokenRepo.save(any())).thenAnswer(i -> i.getArgument(0));
-
-        service.validateAndConnect(authData, null, null);
-
-        ArgumentCaptor<ConnectorToken> captor = ArgumentCaptor.forClass(ConnectorToken.class);
-        verify(tokenRepo).save(captor.capture());
-        assertThat(captor.getValue().getOwnerUuid()).isEmpty();
+        assertThatThrownBy(() -> service.validateAndConnect(authData, null, null))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("authenticated user");
+        verify(tokenRepo, never()).save(any());
     }
 
     @Test

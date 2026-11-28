@@ -65,6 +65,10 @@ public class SandboxServiceImpl implements SandboxService {
     @Value("${sandbox.cpu-quota:50000}")
     private String cpuQuota;
 
+    /** Max processes per sandbox — bounds fork bombs from LLM/user-supplied code. */
+    @Value("${sandbox.pids-limit:512}")
+    private String pidsLimit;
+
     @Value("${sandbox.exec-timeout-seconds:30}")
     private int execTimeoutSeconds;
 
@@ -531,12 +535,16 @@ public class SandboxServiceImpl implements SandboxService {
                           "--name", name,
                           "--memory", memoryLimit,
                           "--cpu-quota", cpuQuota,
+                          "--pids-limit", pidsLimit,
+                          "--security-opt", "no-new-privileges",
                           "--workdir", "/workspace",
                           sandboxImage, "tail", "-f", "/dev/null")
                 : List.of("docker", "run", "-d",
                           "--name", name,
                           "--memory", memoryLimit,
                           "--cpu-quota", cpuQuota,
+                          "--pids-limit", pidsLimit,
+                          "--security-opt", "no-new-privileges",
                           "--network", "none",
                           "--workdir", "/workspace",
                           sandboxImage, "tail", "-f", "/dev/null");

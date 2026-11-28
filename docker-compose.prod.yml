@@ -35,6 +35,14 @@
 #       combine it with (b). IMAGE_TAG (default: latest) must match the tag you
 #       passed to 1.sh.
 #
+# Network exposure: only frontend (3000), backend (8081) and grafana (3001) publish on
+# all interfaces. Every internal service (databases, Weaviate, *-inner services, scheduler,
+# alerts, Prometheus/Loki) is bound to 127.0.0.1 — they authenticate with shared service
+# keys only (or not at all: Weaviate runs with anonymous access), and Docker-published
+# ports bypass host firewalls like ufw. Loopback binding also keeps network-enabled
+# sandbox containers (default bridge) from reaching them via the bridge gateway IP.
+# Host-local reverse proxies / SSH tunnels still work unchanged.
+#
 # Secret files live in ./secrets/ which is git-ignored.
 # Each file name (lowercased) maps to the env var of the same name (uppercased).
 # docker-entrypoint.sh in the backend image handles the conversion.
@@ -103,8 +111,8 @@ services:
     image: semitechnologies/weaviate:latest
     container_name: agent-system-weaviate
     ports:
-      - "8080:8080"
-      - "50051:50051"
+      - "127.0.0.1:8080:8080"
+      - "127.0.0.1:50051:50051"
     restart: unless-stopped
     environment:
       QUERY_DEFAULTS_LIMIT: 25
@@ -128,7 +136,7 @@ services:
     image: mysql:latest
     container_name: agent-system-mysql
     ports:
-      - "3307:3306"
+      - "127.0.0.1:3307:3306"
     restart: unless-stopped
     environment:
       MYSQL_DATABASE: ${MYSQL_DB:-ragagent}
@@ -188,7 +196,7 @@ services:
     image: searxng/searxng:latest
     container_name: agent-system-searxng
     ports:
-      - "8090:8080"
+      - "127.0.0.1:8090:8080"
     restart: unless-stopped
     volumes:
       - ./searxng/settings.yml:/etc/searxng/settings.yml:ro
@@ -254,7 +262,7 @@ services:
       dockerfile: storage-inner/Dockerfile
     container_name: agent-system-storage
     ports:
-      - "8083:8083"
+      - "127.0.0.1:8083:8083"
     restart: unless-stopped
     depends_on:
       mysql:
@@ -291,7 +299,7 @@ services:
       dockerfile: auth-inner/Dockerfile
     container_name: agent-system-auth-inner
     ports:
-      - "8086:8086"
+      - "127.0.0.1:8086:8086"
     restart: unless-stopped
     depends_on:
       mysql:
@@ -334,7 +342,7 @@ services:
       dockerfile: finance-inner/Dockerfile
     container_name: agent-system-finance-inner
     ports:
-      - "8087:8087"
+      - "127.0.0.1:8087:8087"
     restart: unless-stopped
     depends_on:
       mysql:
@@ -366,7 +374,7 @@ services:
       dockerfile: travel-inner/Dockerfile
     container_name: agent-system-travel-inner
     ports:
-      - "8088:8088"
+      - "127.0.0.1:8088:8088"
     restart: unless-stopped
     depends_on:
       mysql:
@@ -396,7 +404,7 @@ services:
       dockerfile: notification-consumer/Dockerfile
     container_name: notification-consumer
     ports:
-      - "8084:8084"
+      - "127.0.0.1:8084:8084"
     restart: unless-stopped
     depends_on:
       kafka:
@@ -420,7 +428,7 @@ services:
       dockerfile: Dockerfile
     container_name: agent-system-scheduler
     ports:
-      - "8082:8082"
+      - "127.0.0.1:8082:8082"
     restart: unless-stopped
     depends_on:
       redis:
@@ -464,7 +472,7 @@ services:
       dockerfile: Dockerfile
     container_name: agent-system-investment-alert-task
     ports:
-      - "8085:8085"
+      - "127.0.0.1:8085:8085"
     restart: unless-stopped
     depends_on:
       mysql:
@@ -698,7 +706,7 @@ services:
     image: prom/prometheus:latest
     container_name: agent-system-prometheus
     ports:
-      - "9090:9090"
+      - "127.0.0.1:9090:9090"
     volumes:
       - ./observability/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
       - prometheus_data:/prometheus
@@ -716,7 +724,7 @@ services:
     image: grafana/loki:latest
     container_name: agent-system-loki
     ports:
-      - "3100:3100"
+      - "127.0.0.1:3100:3100"
     command: -config.file=/etc/loki/config.yml
     volumes:
       - ./observability/loki/config.yml:/etc/loki/config.yml:ro

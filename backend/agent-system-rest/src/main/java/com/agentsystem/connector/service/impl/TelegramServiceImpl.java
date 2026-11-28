@@ -109,7 +109,12 @@ public class TelegramServiceImpl implements TelegramService {
             throw new IllegalArgumentException("Missing id in Telegram auth data");
         }
 
-        String uuid = ownerUuid != null ? ownerUuid : "";
+        // Never store a chat_id under a blank owner — that bucket would be shared by every
+        // caller that resolves to no identity.
+        if (ownerUuid == null || ownerUuid.isBlank()) {
+            throw new IllegalArgumentException("Telegram connect requires an authenticated user");
+        }
+        String uuid = ownerUuid;
         ConnectorToken token = findToken(uuid, orgId)
                 .orElse(ConnectorToken.builder().ownerUuid(uuid).provider("telegram").orgId(orgId).build());
 

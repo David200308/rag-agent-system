@@ -59,6 +59,7 @@ public class ConnectorServiceImpl implements ConnectorService {
     @Override
     public String getAuthUrl(String provider, String ownerUuid, String orgId) {
         validateProvider(provider);
+        requireOwner(ownerUuid);
 
         // Telegram uses the Login Widget, not an OAuth redirect
         if ("telegram".equals(provider)) {
@@ -116,9 +117,12 @@ public class ConnectorServiceImpl implements ConnectorService {
             throw new IllegalArgumentException("Provider mismatch in OAuth state");
         }
 
-        String ownerUuid = oauthState.getOwnerUuid() != null ? oauthState.getOwnerUuid() : "";
+        String ownerUuid = oauthState.getOwnerUuid();
         String orgId      = oauthState.getOrgId();
         stateRepo.delete(oauthState);
+        // Never store tokens under a blank owner — that bucket would be shared by every
+        // caller that resolves to no identity.
+        requireOwner(ownerUuid);
 
         TokenResponse tr = switch (provider) {
             case "google" -> exchangeGoogle(code);
@@ -264,4 +268,10 @@ public class ConnectorServiceImpl implements ConnectorService {
             @JsonProperty("scope")         String scope,
             @JsonProperty("expires_in")    Long   expiresIn
     ) {}
+
+    private static void requireOwner(String ownerUuid) {
+        if (ownerUuid == null || ownerUuid.isBlank()) {
+            throw new IllegalArgumentException("Connector operations require an authenticated user");
+        }
+    }
 }

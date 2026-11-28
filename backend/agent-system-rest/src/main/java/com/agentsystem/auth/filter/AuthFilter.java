@@ -72,13 +72,18 @@ public class AuthFilter extends OncePerRequestFilter {
         var    result = authInnerClient.validate(token);
         String email  = result.valid() ? result.email() : null;
 
-        // Connector and share routes are JWT-optional: a valid token sets the identity
-        // (for connectors: which user to store/look up tokens under; for shares: who to
-        // check against a WHITELIST) but the request is never blocked for lacking one.
-        boolean isConnectorPath = path.startsWith("/api/v1/connectors/");
-        boolean isSharePath     = path.startsWith("/api/v1/share/");
+        // Share routes are JWT-optional: a valid token tells us who to check against a
+        // WHITELIST, but an EVERYONE share must stay readable anonymously.
+        // Connector routes are NOT optional (except the public bot-username lookup): they
+        // read/write per-user OAuth tokens, and an anonymous caller used to fall through to
+        // a shared empty-string owner bucket — any token stored there (e.g. a connect
+        // completed after the session cookie lapsed) was usable by every anonymous caller.
+        // The OAuth /exchange callback is exempted in shouldNotFilter and identifies the
+        // user via the server-side OAuth state instead.
+        boolean isPublicConnectorPath = path.equals("/api/v1/connectors/telegram/config");
+        boolean isSharePath           = path.startsWith("/api/v1/share/");
 
-        if (email == null && !isConnectorPath && !isSharePath) {
+        if (email == null && !isPublicConnectorPath && !isSharePath) {
             log.warn("[AuthFilter] Rejected unauthenticated request to {}", path);
             response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
             response.setContentType("application/json");

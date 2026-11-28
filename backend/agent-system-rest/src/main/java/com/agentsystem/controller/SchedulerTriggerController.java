@@ -65,7 +65,7 @@ public class SchedulerTriggerController {
             @RequestBody TriggerRequest body) {
 
         // Validate shared service key
-        if (serviceKey == null || !serviceKey.equals(schedulerProperties.serviceKey())) {
+        if (!validServiceKey(serviceKey)) {
             log.warn("[SchedulerTrigger] Rejected request — invalid or missing X-Scheduler-Key");
             return ResponseEntity.status(401).build();
         }
@@ -144,7 +144,7 @@ public class SchedulerTriggerController {
             @RequestHeader(value = "X-Idempotency-Key", required = false) String idempotencyKey,
             @RequestBody WorkflowTriggerRequest body) {
 
-        if (serviceKey == null || !serviceKey.equals(schedulerProperties.serviceKey())) {
+        if (!validServiceKey(serviceKey)) {
             log.warn("[SchedulerTrigger] Rejected workflow-trigger — invalid or missing X-Scheduler-Key");
             return ResponseEntity.status(401).build();
         }
@@ -183,5 +183,14 @@ public class SchedulerTriggerController {
                         meta.runId(), meta.startedAt(), meta.durationMs(),
                         meta.documentsRetrieved(), meta.modelUsed(), conversationId)
         );
+    }
+
+    /** Constant-time, and fails closed if the key is configured blank. */
+    private boolean validServiceKey(String provided) {
+        String expected = schedulerProperties.serviceKey();
+        return provided != null && expected != null && !expected.isBlank()
+                && java.security.MessageDigest.isEqual(
+                        provided.getBytes(java.nio.charset.StandardCharsets.UTF_8),
+                        expected.getBytes(java.nio.charset.StandardCharsets.UTF_8));
     }
 }

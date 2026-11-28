@@ -278,8 +278,11 @@ private struct SalaryFormView: View {
     @State private var showDeleteConfirm = false
 
     // Matches the web app's computed total exactly: tax + living + house rent + other.
+    // Summed via an explicitly typed array: a single chained `(Double(x) ?? 0) + …` expression
+    // with four terms exceeds the Swift type-checker's time budget on CI runners.
     private var totalExpense: Double {
-        (Double(tax) ?? 0) + (Double(houseRent) ?? 0) + (Double(livingExpense) ?? 0) + (Double(otherExpense) ?? 0)
+        let parts: [String] = [tax, houseRent, livingExpense, otherExpense]
+        return parts.reduce(0.0) { (sum: Double, text: String) -> Double in sum + (Double(text) ?? 0) }
     }
 
     private var isValid: Bool {

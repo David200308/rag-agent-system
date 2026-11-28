@@ -6,6 +6,7 @@ import remarkGfm from "remark-gfm";
 import remarkMath from "remark-math";
 import rehypeKatex from "rehype-katex";
 import rehypeRaw from "rehype-raw";
+import rehypeSanitize, { defaultSchema } from "rehype-sanitize";
 import katex from "katex";
 import { Download, Expand, Image as ImageIcon, Monitor, Shrink, Smartphone } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -18,6 +19,22 @@ interface MarkdownContentProps {
 }
 
 type PreviewMode = "desktop" | "mobile";
+
+/**
+ * Assistant output is attacker-influenceable (prompt injection via fetched web pages,
+ * web search results, ingested/team-shared documents), so raw HTML from rehype-raw must
+ * be sanitized before it reaches the DOM — otherwise e.g. `<iframe srcdoc="<script>…">`
+ * runs same-origin and can call /api/* with the user's session cookie.
+ * GitHub's default schema, plus the math classes remark-math emits for rehype-katex
+ * (which therefore runs after sanitize, so its own KaTeX markup isn't stripped).
+ */
+const sanitizeSchema = {
+  ...defaultSchema,
+  attributes: {
+    ...defaultSchema.attributes,
+    code: [["className", /^language-./, "math-inline", "math-display"]],
+  },
+};
 
 function downloadBlob(blob: Blob, filename: string) {
   const url = URL.createObjectURL(blob);
@@ -248,7 +265,9 @@ export function MarkdownContent({ content, className, compact }: MarkdownContent
     <div className={wrapperClass}>
       <ReactMarkdown
         remarkPlugins={[remarkGfm, remarkMath]}
-        rehypePlugins={compact ? [rehypeKatex] : [rehypeKatex, rehypeRaw]}
+        rehypePlugins={
+          compact ? [rehypeKatex] : [rehypeRaw, [rehypeSanitize, sanitizeSchema], rehypeKatex]
+        }
         components={{
           code({ className: cls, children, ...props }) {
             const lang = cls?.replace("language-", "") ?? "";

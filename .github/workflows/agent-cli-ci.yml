@@ -32,7 +32,10 @@ jobs:
       - name: Set up Go
         uses: actions/setup-go@v5
         with:
-          go-version-file: agent-cli/go.mod
+          # go.mod's `go 1.22` is the module's minimum, not the build toolchain — building
+          # release binaries with it would ship an EOL, unpatched stdlib (net/http, crypto/tls).
+          go-version: "1.26.x"
+          check-latest: true
           cache-dependency-path: agent-cli/go.sum
 
       - name: go vet
@@ -62,7 +65,10 @@ jobs:
       - name: Set up Go
         uses: actions/setup-go@v5
         with:
-          go-version-file: agent-cli/go.mod
+          # go.mod's `go 1.22` is the module's minimum, not the build toolchain — building
+          # release binaries with it would ship an EOL, unpatched stdlib (net/http, crypto/tls).
+          go-version: "1.26.x"
+          check-latest: true
           cache-dependency-path: agent-cli/go.sum
 
       - name: Run tests
@@ -107,7 +113,10 @@ jobs:
       - name: Set up Go
         uses: actions/setup-go@v5
         with:
-          go-version-file: agent-cli/go.mod
+          # go.mod's `go 1.22` is the module's minimum, not the build toolchain — building
+          # release binaries with it would ship an EOL, unpatched stdlib (net/http, crypto/tls).
+          go-version: "1.26.x"
+          check-latest: true
           cache-dependency-path: agent-cli/go.sum
 
       - name: Extract version from tag
