@@ -144,6 +144,8 @@ services:
       WEB_FETCH_CDP_URL: ws://lightpanda:9222
       # ── Google Web Risk (optional — blank key = checks off)
       WEB_RISK_API_KEY: ${WEB_RISK_API_KEY:-}
+      # ── Connector token encryption at rest (blank = plaintext, local dev only)
+      CONNECTOR_TOKEN_ENCRYPTION_KEY: ${CONNECTOR_TOKEN_ENCRYPTION_KEY:-}
       # ── Scheduler
       SCHEDULER_URL: http://scheduler:8082
       SCHEDULER_SERVICE_KEY: ${SCHEDULER_SERVICE_KEY:-scheduler-secret-key}

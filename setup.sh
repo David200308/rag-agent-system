@@ -323,6 +323,17 @@ if [ "$MODE" = "local" ]; then
   TRAVEL_SERVICE_KEY="$(openssl rand -base64 32 | tr -d '\n')"
   echo -e "  ${DIM}Travel-inner service key auto-generated.${NC}"
 
+  # ── Connector token encryption key ────────────────────────────────────────
+  # Reused from an existing .env: a new key would make every stored connector
+  # token unreadable (users would have to reconnect Google/Figma/Telegram).
+  CONNECTOR_TOKEN_ENCRYPTION_KEY="$(grep '^CONNECTOR_TOKEN_ENCRYPTION_KEY=' "$ENV_FILE" 2>/dev/null | cut -d= -f2-)"
+  if [ -z "$CONNECTOR_TOKEN_ENCRYPTION_KEY" ]; then
+    CONNECTOR_TOKEN_ENCRYPTION_KEY="$(openssl rand -base64 32 | tr -d '\n')"
+    echo -e "  ${DIM}Connector token encryption key auto-generated.${NC}"
+  else
+    echo -e "  ${DIM}Connector token encryption key kept from existing .env.${NC}"
+  fi
+
   # ── Travel map (Google Maps) ──────────────────────────────────────────────
   header "Travel map — Google Maps (optional)"
   echo -e "  ${DIM}Leave blank to use the free Esri map (no account needed).${NC}"
@@ -462,6 +473,8 @@ FINANCE_SERVICE_KEY=$FINANCE_SERVICE_KEY
 
 # ── Travel ────────────────────────────────────────────────────────────────────
 TRAVEL_SERVICE_KEY=$TRAVEL_SERVICE_KEY
+# AES-256-GCM key for connector tokens at rest — never change it (tokens become unreadable)
+CONNECTOR_TOKEN_ENCRYPTION_KEY=$CONNECTOR_TOKEN_ENCRYPTION_KEY
 # Optional — blank uses the free Esri map. Browser-visible; restrict by HTTP referrer.
 GOOGLE_MAPS_API_KEY=$GOOGLE_MAPS_API_KEY
 GOOGLE_MAPS_MAP_ID=$GOOGLE_MAPS_MAP_ID
@@ -984,6 +997,15 @@ else
     write_secret travel_service_key "$TRAVEL_SERVICE_KEY"
     echo ""
     echo -e "  ${DIM}Travel-inner service key auto-generated.${NC}"
+  fi
+
+  # ── Connector token encryption ───────────────────────────────────────────
+  # First-setup-only and never rotated: a new key would make every stored
+  # connector token unreadable. Back this file up with the rest of secrets/.
+  if ! has_secret connector_token_encryption_key; then
+    write_secret connector_token_encryption_key "$(openssl rand -base64 32 | tr -d '\n')"
+    echo ""
+    echo -e "  ${DIM}Connector token encryption key auto-generated.${NC}"
   fi
 
   # ── Travel map (Google Maps) ──────────────────────────────────────────────

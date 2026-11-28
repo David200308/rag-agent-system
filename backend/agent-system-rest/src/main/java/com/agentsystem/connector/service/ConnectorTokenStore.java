@@ -1,5 +1,6 @@
 package com.agentsystem.connector.service;
 
+import com.agentsystem.connector.crypto.ConnectorTokenCipher;
 import com.agentsystem.connector.entity.ConnectorToken;
 import com.agentsystem.connector.repository.ConnectorTokenRepository;
 
@@ -29,7 +30,9 @@ import java.util.Optional;
 @Component
 public class ConnectorTokenStore {
 
-    static final String KEY_PREFIX = "connector:token:v1:";
+    /** v2: access token inside the cached JSON is encrypted. v1 entries (plaintext) are
+     *  simply never read again and expire on their own TTL (at most the token lifetime / 1h). */
+    static final String KEY_PREFIX = "connector:token:v2:";
 
     /** A token this close to expiry is treated as already expired, so callers never get one that dies mid-request. */
     static final Duration EXPIRY_SKEW = Duration.ofSeconds(60);
@@ -43,18 +46,21 @@ public class ConnectorTokenStore {
     private final ConnectorTokenRepository tokenRepo;
     private final StringRedisTemplate      redis;
     private final ObjectMapper             objectMapper;
+    private final ConnectorTokenCipher     cipher;
     private final Clock                    clock;
 
     @Autowired
-    public ConnectorTokenStore(ConnectorTokenRepository tokenRepo, StringRedisTemplate redis, ObjectMapper objectMapper) {
-        this(tokenRepo, redis, objectMapper, Clock.systemDefaultZone());
+    public ConnectorTokenStore(ConnectorTokenRepository tokenRepo, StringRedisTemplate redis,
+                               ObjectMapper objectMapper, ConnectorTokenCipher cipher) {
+        this(tokenRepo, redis, objectMapper, cipher, Clock.systemDefaultZone());
     }
 
     ConnectorTokenStore(ConnectorTokenRepository tokenRepo, StringRedisTemplate redis,
-                        ObjectMapper objectMapper, Clock clock) {
+                        ObjectMapper objectMapper, ConnectorTokenCipher cipher, Clock clock) {
         this.tokenRepo    = tokenRepo;
         this.redis        = redis;
         this.objectMapper = objectMapper;
+        this.cipher       = cipher;
         this.clock        = clock;
     }
 
@@ -139,7 +145,7 @@ public class ConnectorTokenStore {
                     .ownerUuid(uuid)
                     .provider(provider)
                     .orgId(orgId)
-                    .accessToken(c.accessToken())
+                    .accessToken(cipher.decrypt(c.accessToken()))
                     .tokenType(c.tokenType())
                     .scope(c.scope())
                     .expiresAt(c.expiresAt() != null ? LocalDateTime.parse(c.expiresAt()) : null)
@@ -157,7 +163,7 @@ public class ConnectorTokenStore {
         if (ttl.isNegative() || ttl.isZero()) return;
         try {
             String json = objectMapper.writeValueAsString(new CachedToken(
-                    ct.getAccessToken(), ct.getTokenType(), ct.getScope(),
+                    cipher.encrypt(ct.getAccessToken()), ct.getTokenType(), ct.getScope(),
                     ct.getExpiresAt() != null ? ct.getExpiresAt().toString() : null));
             redis.opsForValue().set(key(ct.getProvider(), ct.getOwnerUuid() != null ? ct.getOwnerUuid() : "",
                     ct.getOrgId()), json, ttl);

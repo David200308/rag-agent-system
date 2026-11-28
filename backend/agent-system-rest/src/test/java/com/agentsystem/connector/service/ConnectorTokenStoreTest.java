@@ -1,5 +1,6 @@
 package com.agentsystem.connector.service;
 
+import com.agentsystem.connector.crypto.ConnectorTokenCipher;
 import com.agentsystem.connector.entity.ConnectorToken;
 import com.agentsystem.connector.repository.ConnectorTokenRepository;
 
@@ -34,6 +35,8 @@ class ConnectorTokenStoreTest {
     @Mock ValueOperations<String, String>   ops;
 
     private final ObjectMapper mapper = new ObjectMapper();
+    private final ConnectorTokenCipher cipher =
+            new ConnectorTokenCipher("MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=");
     private final Clock        clock  = Clock.fixed(Instant.parse("2026-11-15T10:00:00Z"), ZoneOffset.UTC);
     private final LocalDateTime now   = LocalDateTime.now(clock);
 
@@ -43,7 +46,7 @@ class ConnectorTokenStoreTest {
 
     @BeforeEach
     void setUp() {
-        store = new ConnectorTokenStore(tokenRepo, redis, mapper, clock);
+        store = new ConnectorTokenStore(tokenRepo, redis, mapper, cipher, clock);
         lenient().when(redis.opsForValue()).thenReturn(ops);
     }
 
@@ -144,7 +147,8 @@ class ConnectorTokenStoreTest {
         store.save(ct);
 
         verify(tokenRepo).save(ct);
-        verify(ops).set(eq(KEY), contains("ya29.abc"),
+        // Cached value carries the encrypted token, not the plaintext one.
+        verify(ops).set(eq(KEY), contains(ConnectorTokenCipher.PREFIX),
                 eq(Duration.ofSeconds(3599).minus(ConnectorTokenStore.EXPIRY_SKEW)));
     }
 
@@ -179,5 +183,28 @@ class ConnectorTokenStoreTest {
         store.purgeExpired();
 
         verify(tokenRepo).deleteExpired(now);
+    }
+
+    // ── Encryption of the Redis copy ──────────────────────────────────────────
+
+    @Test
+    void save_cachesEncryptedAccessToken_neverPlaintext() {
+        when(tokenRepo.save(any())).thenAnswer(i -> i.getArgument(0));
+
+        store.save(token(now.plusMinutes(30)));
+
+        ArgumentCaptor<String> json = ArgumentCaptor.forClass(String.class);
+        verify(ops).set(eq(KEY), json.capture(), any(Duration.class));
+        assertThat(json.getValue()).doesNotContain("ya29.abc").contains(ConnectorTokenCipher.PREFIX);
+    }
+
+    @Test
+    void findValid_decryptsEncryptedRedisEntry() throws Exception {
+        String json = mapper.writeValueAsString(new ConnectorTokenStore.CachedToken(
+                cipher.encrypt("ya29.secret"), "Bearer", "openid", now.plusMinutes(30).toString()));
+        when(ops.get(KEY)).thenReturn(json);
+
+        assertThat(store.findValid("google", "u1", null))
+                .get().extracting(ConnectorToken::getAccessToken).isEqualTo("ya29.secret");
     }
 }

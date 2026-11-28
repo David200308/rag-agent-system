@@ -1,5 +1,6 @@
 package com.agentsystem.connector.entity;
 
+import com.agentsystem.connector.crypto.EncryptedStringConverter;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -25,9 +26,13 @@ public class ConnectorToken {
     @Column(name = "org_id", length = 100)
     private String orgId;
 
+    /** Encrypted at rest (AES-256-GCM) — see ConnectorTokenCipher. */
+    @Convert(converter = EncryptedStringConverter.class)
     @Column(columnDefinition = "TEXT")
     private String accessToken;
 
+    /** Encrypted at rest (AES-256-GCM) — see ConnectorTokenCipher. */
+    @Convert(converter = EncryptedStringConverter.class)
     @Column(columnDefinition = "TEXT")
     private String refreshToken;
 

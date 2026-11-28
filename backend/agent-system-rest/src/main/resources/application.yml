@@ -354,6 +354,10 @@ mcp:
 #   {CONNECTOR_CALLBACK_BASE_URL}/api/connectors/figma/callback
 connectors:
   callback-base-url: ${CONNECTOR_CALLBACK_BASE_URL:http://localhost:3000}
+  # AES-256-GCM key for connector tokens at rest (MySQL connector_tokens + Redis cache).
+  # base64 of 32 bytes: `openssl rand -base64 32`. Unset = plaintext (local dev only).
+  # Losing/changing it makes stored tokens unreadable — users must reconnect.
+  token-encryption-key: ${CONNECTOR_TOKEN_ENCRYPTION_KEY:}
   google:
     client-id: ${GOOGLE_CLIENT_ID:}
     client-secret: ${GOOGLE_CLIENT_SECRET:}
