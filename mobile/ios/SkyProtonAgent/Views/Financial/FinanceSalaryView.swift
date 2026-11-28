@@ -277,10 +277,9 @@ private struct SalaryFormView: View {
     @State private var errorMessage: String?
     @State private var showDeleteConfirm = false
 
-    // Matches the web app's computed total exactly: living + house rent + other — tax is
-    // tracked separately and deliberately excluded (it isn't a discretionary "expense").
+    // Matches the web app's computed total exactly: tax + living + house rent + other.
     private var totalExpense: Double {
-        (Double(houseRent) ?? 0) + (Double(livingExpense) ?? 0) + (Double(otherExpense) ?? 0)
+        (Double(tax) ?? 0) + (Double(houseRent) ?? 0) + (Double(livingExpense) ?? 0) + (Double(otherExpense) ?? 0)
     }
 
     private var isValid: Bool {
@@ -314,7 +313,7 @@ private struct SalaryFormView: View {
                 FormDivider()
                 FormNumberRow(label: "Retirement · employer", text: $retirementSavingEmployer)
             }
-            FormSection("Expenses", footer: "Tax is tracked separately and not counted in total expense.") {
+            FormSection("Expenses", footer: "Total expense = tax + house rent + living + other.") {
                 FormNumberRow(label: "Tax", text: $tax)
                 FormDivider()
                 FormNumberRow(label: "House rent", text: $houseRent)

@@ -435,7 +435,7 @@ export function SalaryForm({ initial, regions, onSave, onCancel, saving }: {
   const numericField = (k: string) => (e: React.ChangeEvent<HTMLInputElement>) =>
     setField(k, parseFloat(e.target.value) || 0);
 
-  const computed = f.livingExpense + f.houseRent + f.otherExpense;
+  const computed = f.tax + f.livingExpense + f.houseRent + f.otherExpense;
 
   const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 
@@ -505,7 +505,7 @@ export function SalaryForm({ initial, regions, onSave, onCancel, saving }: {
         Total Expense (auto): <span className="font-semibold tabular-nums">
           {new Intl.NumberFormat("en-US", { style: "currency", currency: f.currency, maximumFractionDigits: 2 }).format(computed)}
         </span>
-        <span className="ml-1 text-[10px]">(Living + House Rent + Other)</span>
+        <span className="ml-1 text-[10px]">(Tax + Living + House Rent + Other)</span>
       </div>
       <p className="text-[11px] text-[--color-muted]">
         House Rent is optional — some months may cover next month&apos;s rent.

@@ -313,7 +313,7 @@ export function FinancialManager() {
 
   async function saveSalary(data: SalaryFields) {
     setSaving(true);
-    const totalExpense = data.livingExpense + data.houseRent + data.otherExpense;
+    const totalExpense = data.tax + data.livingExpense + data.houseRent + data.otherExpense;
     try {
       if (modal?.mode === "edit-salary") {
         await apiUpdate<SalaryUsageRecord>("salary", modal.item.id, { ...data, totalExpense });
