@@ -21,7 +21,6 @@ import java.util.Map;
  *
  * Exempt paths (always allowed):
  *  - /api/v1/auth/**     (login endpoints)
- *  - /actuator/**        (health checks)
  *  - /v3/api-docs/**     (Swagger)
  *  - /swagger-ui/**
  *  - /mcp/**             (MCP SSE transport)
@@ -55,7 +54,6 @@ public class AuthFilter extends OncePerRequestFilter {
         return path.startsWith("/api/v1/auth/")
             || path.startsWith("/api/v1/scheduler/")         // service-key auth, not JWT
             || path.matches(".*/connectors/[^/]+/exchange")  // server-to-server OAuth exchange
-            || path.startsWith("/actuator/")
             || path.startsWith("/v3/api-docs")
             || path.startsWith("/swagger-ui")
             || path.startsWith("/mcp/");

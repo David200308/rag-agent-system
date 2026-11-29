@@ -90,10 +90,11 @@ class RateLimitFilterTest {
     }
 
     @Test
-    void shouldNotFilter_actuatorPath_returnsTrue() throws Exception {
+    void shouldNotFilter_actuatorPathOnApiPort_returnsFalse() throws Exception {
+        // Actuator is served on the management port; on the API port it is not throttled-exempt.
         MockHttpServletRequest req = new MockHttpServletRequest();
         req.setRequestURI("/actuator/health");
-        assertThat(filter.shouldNotFilter(req)).isTrue();
+        assertThat(filter.shouldNotFilter(req)).isFalse();
     }
 
     @Test

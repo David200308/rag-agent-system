@@ -9,7 +9,8 @@ scrape_configs:
   - job_name: rag-agent-backend
     metrics_path: /actuator/prometheus
     static_configs:
-      - targets: ['backend:8081']
+      # Management port: reachable on the compose network only, never published.
+      - targets: ['backend:9091']
     relabel_configs:
       - source_labels: [__address__]
         target_label: instance

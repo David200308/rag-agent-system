@@ -49,7 +49,6 @@ public class ClientIdentityFilter extends OncePerRequestFilter {
             || path.startsWith("/api/v1/share/")
             || path.startsWith("/api/v1/scheduler/")
             || path.matches(".*/connectors/[^/]+/exchange")
-            || path.startsWith("/actuator/")
             || path.startsWith("/v3/api-docs")
             || path.startsWith("/swagger-ui")
             || path.startsWith("/mcp/");

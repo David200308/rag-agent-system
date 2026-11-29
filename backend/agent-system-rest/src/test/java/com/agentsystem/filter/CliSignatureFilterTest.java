@@ -51,9 +51,10 @@ class CliSignatureFilterTest {
     }
 
     @Test
-    void shouldNotFilter_actuatorPath_returnsTrue() {
+    void shouldNotFilter_actuatorPathOnApiPort_returnsFalse() {
+        // Actuator is served on the management port; on the API port it is not exempt.
         when(request.getRequestURI()).thenReturn("/actuator/health");
-        assertThat(filter.shouldNotFilter(request)).isTrue();
+        assertThat(filter.shouldNotFilter(request)).isFalse();
     }
 
     @Test

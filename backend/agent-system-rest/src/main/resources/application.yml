@@ -265,13 +265,21 @@ resilience4j:
         timeout-duration: 90s
 
 management:
+  # Actuator runs on its own port, never on the public API port (8081). Docker health
+  # checks and Prometheus reach it over the compose network; the port is deliberately
+  # NOT published. The API port's filters (AuthFilter, RateLimitFilter, ...) don't run
+  # here, so don't set this back to 8081: /actuator/** would then demand a JWT.
+  server:
+    port: ${MANAGEMENT_PORT:9091}
   endpoints:
     web:
       exposure:
         include: health, info, metrics, circuitbreakers, prometheus
   endpoint:
     health:
-      show-details: always
+      # Status only ({"status":"UP"}); component details (DB, Redis, disk) stay hidden.
+      # Set MANAGEMENT_HEALTH_SHOW_DETAILS=always locally if you want them back.
+      show-details: ${MANAGEMENT_HEALTH_SHOW_DETAILS:never}
   health:
     circuitbreakers:
       enabled: true

@@ -69,9 +69,10 @@ class AuthFilterTest {
     }
 
     @Test
-    void shouldNotFilter_actuatorPath_true() {
+    void shouldNotFilter_actuatorPathOnApiPort_false() {
+        // Actuator is served on the management port; on the API port it is not exempt.
         when(request.getRequestURI()).thenReturn("/actuator/health");
-        assertThat(filterEnabled.shouldNotFilter(request)).isTrue();
+        assertThat(filterEnabled.shouldNotFilter(request)).isFalse();
     }
 
     @Test

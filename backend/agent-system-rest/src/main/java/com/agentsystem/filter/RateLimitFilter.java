@@ -35,7 +35,7 @@ import java.util.concurrent.TimeUnit;
  * Runs at Order(3), after AuthFilter (Order(1)) and CliSignatureFilter (Order(2)),
  * so the email attribute is already set when this filter executes.
  *
- * Skipped for scheduler, share, actuator, Swagger, and MCP paths. Unlike
+ * Skipped for scheduler, share, Swagger, and MCP paths (actuator lives on the separate management port). Unlike
  * AuthFilter/ClientIdentityFilter, /api/v1/auth/** is NOT exempt here — OTP
  * request/verify are pre-auth (no authenticatedEmail yet, so keyed by IP) and
  * are the most brute-forceable endpoints in the system, so they get their own
@@ -64,7 +64,6 @@ public class RateLimitFilter extends OncePerRequestFilter {
         String path = request.getRequestURI();
         return path.startsWith("/api/v1/scheduler/")
             || path.startsWith("/api/v1/share/")
-            || path.startsWith("/actuator/")
             || path.startsWith("/v3/api-docs")
             || path.startsWith("/swagger-ui")
             || path.startsWith("/mcp/");
