@@ -4,7 +4,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { Download, Eye, Search, Tag, Trash2, Upload, X } from "lucide-react";
+import {
+  ArrowLeft, ChevronDown, ChevronRight, Download, Eye, Folder, LayoutGrid, List, Search, Tag,
+  Trash2, Upload, X,
+} from "lucide-react";
 
 // ── Types & API ────────────────────────────────────────────────────────────────
 
@@ -23,7 +26,8 @@ interface TravelFile {
 const MAX_BYTES = 8 * 1024 * 1024;
 const ACCEPT = ".pdf,.html,.htm,.md,.markdown,.txt";
 const ALLOWED_EXT = new Set(["pdf", "html", "htm", "md", "markdown", "txt"]);
-const UNCATEGORISED = "__none__";
+const DRAG_TYPE = "application/x-travel-file-id";
+const VIEW_KEY  = "travel-files-view";
 
 const TYPE_ICON: Record<FileType, string> = { pdf: "📕", html: "🌐", markdown: "📝", text: "📄" };
 
@@ -217,20 +221,46 @@ function CategoryEditor({ value, suggestionsId, onSave, onCancel }: {
 
 // ── Main tab ───────────────────────────────────────────────────────────────────
 
+type ViewMode = "grid" | "list";
+
+const iconBtn = "rounded-md p-1.5 text-[--color-muted] hover:bg-[--color-border]/50";
+
+function FolderGlyph({ className = "h-12 w-12" }: { className?: string }) {
+  return <Folder className={`${className} fill-sky-400/80 text-sky-500`} strokeWidth={1.25} />;
+}
+
+/**
+ * Finder-style browser: each category label is a folder, uncategorised files sit at the top
+ * level. Two views — an icon grid you click into, and a list where folders expand in place.
+ * Drag a file onto a folder to move it there; drop files from your computer onto a folder to
+ * upload straight into that category.
+ */
 export function TravelFilesTab({ tripId }: { tripId: string }) {
   const [files, setFiles]           = useState<TravelFile[]>([]);
   const [allCategories, setAllCats] = useState<string[]>([]);
   const [loading, setLoading]       = useState(true);
   const [error, setError]           = useState<string | null>(null);
   const [query, setQuery]           = useState("");
-  const [catFilter, setCatFilter]   = useState<string | null>(null);
   const [uploadCat, setUploadCat]   = useState("");
   const [uploading, setUploading]   = useState(false);
   const [dragOver, setDragOver]     = useState(false);
+  const [dropFolder, setDropFolder] = useState<string | null>(null);
   const [editingId, setEditingId]   = useState<string | null>(null);
   const [preview, setPreview]       = useState<TravelFile | null>(null);
+  const [view, setView]             = useState<ViewMode>("grid");
+  const [openFolder, setOpenFolder] = useState<string | null>(null);   // grid view
+  const [expanded, setExpanded]     = useState<Set<string>>(new Set()); // list view
   const inputRef = useRef<HTMLInputElement>(null);
   const suggestionsId = `travel-file-cats-${tripId}`;
+
+  useEffect(() => {
+    const saved = localStorage.getItem(VIEW_KEY);
+    if (saved === "grid" || saved === "list") setView(saved);
+  }, []);
+  function changeView(v: ViewMode) {
+    setView(v);
+    localStorage.setItem(VIEW_KEY, v);
+  }
 
   const refresh = useCallback(async () => {
     const [fRes, cRes] = await Promise.all([
@@ -245,28 +275,53 @@ export function TravelFilesTab({ tripId }: { tripId: string }) {
 
   useEffect(() => { void refresh(); }, [refresh]);
 
-  const tripCategories = useMemo(
-    () => [...new Set(files.map((f) => f.category).filter((c): c is string => !!c))]
-      .sort((a, b) => a.localeCompare(b)),
-    [files],
+  const byName = (a: TravelFile, b: TravelFile) =>
+    a.filename.localeCompare(b.filename, undefined, { numeric: true, sensitivity: "base" });
+
+  const folders = useMemo(() => {
+    const m = new Map<string, TravelFile[]>();
+    for (const f of files) if (f.category) m.set(f.category, [...(m.get(f.category) ?? []), f]);
+    return [...m.entries()]
+      .sort(([a], [b]) => a.localeCompare(b, undefined, { sensitivity: "base" }))
+      .map(([name, list]) => ({ name, files: list.sort(byName) }));
+  }, [files]);
+  const looseFiles = useMemo(() => files.filter((f) => !f.category).sort(byName), [files]);
+
+  // A folder disappears when its last file is moved/deleted — step back out of it.
+  useEffect(() => {
+    if (openFolder && !folders.some((f) => f.name === openFolder)) {
+      setOpenFolder(null);
+      setUploadCat("");
+    }
+  }, [folders, openFolder]);
+
+  const q = query.trim().toLowerCase();
+  const results = useMemo(
+    () => q
+      ? files.filter((f) => f.filename.toLowerCase().includes(q) || (f.category ?? "").toLowerCase().includes(q))
+          .sort(byName)
+      : [],
+    [files, q],
   );
-  const hasUncategorised = files.some((f) => !f.category);
 
-  const visible = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return files.filter((f) => {
-      if (catFilter === UNCATEGORISED && f.category) return false;
-      if (catFilter && catFilter !== UNCATEGORISED && f.category !== catFilter) return false;
-      if (!q) return true;
-      return f.filename.toLowerCase().includes(q) || (f.category ?? "").toLowerCase().includes(q);
+  function enterFolder(name: string | null) {
+    setOpenFolder(name);
+    setUploadCat(name ?? "");   // uploads made inside a folder land in it by default
+    setEditingId(null);
+  }
+
+  function toggleExpanded(name: string) {
+    setExpanded((prev) => {
+      const next = new Set(prev);
+      if (next.has(name)) next.delete(name); else next.add(name);
+      return next;
     });
-  }, [files, query, catFilter]);
+  }
 
-  async function uploadFiles(list: FileList | File[]) {
+  async function uploadFiles(list: FileList | File[], category = uploadCat) {
     setError(null);
-    const picked = Array.from(list);
     const problems: string[] = [];
-    const ok = picked.filter((f) => {
+    const ok = Array.from(list).filter((f) => {
       if (!ALLOWED_EXT.has(extOf(f.name))) { problems.push(`${f.name}: only PDF, HTML, Markdown, TXT`); return false; }
       if (f.size > MAX_BYTES) { problems.push(`${f.name}: larger than 8 MB`); return false; }
       if (f.size === 0) { problems.push(`${f.name}: empty file`); return false; }
@@ -277,7 +332,7 @@ export function TravelFilesTab({ tripId }: { tripId: string }) {
       for (const f of ok) {
         const form = new FormData();
         form.append("file", f, f.name);
-        if (uploadCat.trim()) form.append("category", uploadCat.trim());
+        if (category.trim()) form.append("category", category.trim());
         const res = await fetch(base(tripId), { method: "POST", body: form });
         if (!res.ok) problems.push(`${f.name}: ${await errorText(res)}`);
       }
@@ -319,28 +374,256 @@ export function TravelFilesTab({ tripId }: { tripId: string }) {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
-  const chip = (active: boolean) =>
-    `whitespace-nowrap rounded-full border px-2.5 py-0.5 text-[11px] transition-colors ${
-      active
-        ? "border-[--color-primary] bg-[--color-primary]/10 text-[--color-primary]"
-        : "border-[--color-border] text-[--color-muted] hover:border-[--color-primary]/50"
-    }`;
+  // ── drag & drop ──────────────────────────────────────────────────────────
+
+  const fileDragProps = (f: TravelFile) => ({
+    draggable: true,
+    onDragStart: (e: React.DragEvent) => {
+      e.dataTransfer.setData(DRAG_TYPE, f.id);
+      e.dataTransfer.effectAllowed = "move";
+    },
+  });
+
+  /** Drop target that moves a dragged file into `category` (null = top level), or uploads OS files into it. */
+  const dropProps = (category: string | null, key: string) => ({
+    onDragOver: (e: React.DragEvent) => {
+      e.preventDefault();
+      e.stopPropagation();
+      setDropFolder(key);
+    },
+    onDragLeave: (e: React.DragEvent) => {
+      e.stopPropagation();
+      setDropFolder((cur) => (cur === key ? null : cur));
+    },
+    onDrop: (e: React.DragEvent) => {
+      e.preventDefault();
+      e.stopPropagation();
+      setDropFolder(null);
+      setDragOver(false);
+      const id = e.dataTransfer.getData(DRAG_TYPE);
+      if (id) {
+        const f = files.find((x) => x.id === id);
+        if (f) void saveCategory(f, category ?? "");
+      } else if (e.dataTransfer.files.length) {
+        void uploadFiles(e.dataTransfer.files, category ?? "");
+      }
+    },
+  });
+
+  // ── pieces ───────────────────────────────────────────────────────────────
+
+  const PILL_SET   = "rounded-full bg-[--color-primary]/10 px-2 py-0.5 text-[--color-primary] hover:bg-[--color-primary]/20";
+  const PILL_EMPTY = "rounded-full border border-dashed border-[--color-border] px-2 py-0.5 hover:border-[--color-primary]/50";
+
+  function categoryPill(f: TravelFile) {
+    if (editingId === f.id) {
+      return (
+        <CategoryEditor value={f.category} suggestionsId={suggestionsId}
+                        onSave={(v) => void saveCategory(f, v)}
+                        onCancel={() => setEditingId(null)} />
+      );
+    }
+    return (
+      <button onClick={(e) => { e.stopPropagation(); setEditingId(f.id); }} title="Move to folder / edit category"
+              className={f.category ? PILL_SET : PILL_EMPTY}>
+        {f.category ?? "+ category"}
+      </button>
+    );
+  }
+
+  const actions = (f: TravelFile) => (
+    <div className="flex shrink-0 items-center gap-0.5">
+      <button onClick={(e) => { e.stopPropagation(); setPreview(f); }} title="Preview" className={iconBtn}>
+        <Eye className="h-3.5 w-3.5" />
+      </button>
+      <button onClick={(e) => { e.stopPropagation(); void download(f); }} title="Download" className={iconBtn}>
+        <Download className="h-3.5 w-3.5" />
+      </button>
+      <button onClick={(e) => { e.stopPropagation(); void remove(f); }} title="Delete"
+              className="rounded-md p-1.5 text-[--color-muted] hover:bg-red-500/10 hover:text-red-500">
+        <Trash2 className="h-3.5 w-3.5" />
+      </button>
+    </div>
+  );
+
+  const fileRow = (f: TravelFile, indent = false, showCategory = true) => (
+    <li key={f.id} {...fileDragProps(f)}
+        className={`flex items-center gap-3 py-2 pr-3 ${indent ? "pl-10" : "pl-3"} hover:bg-[--color-border]/20`}>
+      <span className="text-base">{TYPE_ICON[f.fileType]}</span>
+      <div className="min-w-0 flex-1">
+        <button onClick={() => setPreview(f)}
+                className="block max-w-full truncate text-left text-sm font-medium hover:text-[--color-primary]">
+          {f.filename}
+        </button>
+        <div className="mt-0.5 flex items-center gap-2 text-[11px] text-[--color-muted]">
+          {showCategory && categoryPill(f)}
+          <span>{formatSize(f.sizeBytes)}</span>
+          <span>{new Date(f.createdAt).toLocaleDateString()}</span>
+          {!showCategory && editingId === f.id && categoryPill(f)}
+          {!showCategory && editingId !== f.id && (
+            <button onClick={() => setEditingId(f.id)} className="hover:text-[--color-primary]"
+                    title="Move to another folder">
+              Move…
+            </button>
+          )}
+        </div>
+      </div>
+      {actions(f)}
+    </li>
+  );
+
+  const fileTile = (f: TravelFile) => (
+    <div key={f.id} {...fileDragProps(f)}
+         onClick={() => setPreview(f)}
+         className="group relative flex cursor-pointer flex-col items-center gap-1.5 rounded-lg p-2 text-center hover:bg-[--color-border]/30">
+      <span className="text-4xl leading-none">{TYPE_ICON[f.fileType]}</span>
+      <p className="line-clamp-2 w-full break-words text-xs" title={f.filename}>{f.filename}</p>
+      <p className="text-[10px] text-[--color-muted]">{formatSize(f.sizeBytes)}</p>
+      {editingId === f.id ? (
+        <div onClick={(e) => e.stopPropagation()}>{categoryPill(f)}</div>
+      ) : (
+        <div className="absolute right-1 top-1 hidden items-center rounded-md bg-[--color-surface-raised] shadow-sm group-hover:flex">
+          <button onClick={(e) => { e.stopPropagation(); setEditingId(f.id); }} title="Move to folder"
+                  className={iconBtn}>
+            <Tag className="h-3.5 w-3.5" />
+          </button>
+          <button onClick={(e) => { e.stopPropagation(); void download(f); }} title="Download" className={iconBtn}>
+            <Download className="h-3.5 w-3.5" />
+          </button>
+          <button onClick={(e) => { e.stopPropagation(); void remove(f); }} title="Delete"
+                  className="rounded-md p-1.5 text-[--color-muted] hover:bg-red-500/10 hover:text-red-500">
+            <Trash2 className="h-3.5 w-3.5" />
+          </button>
+        </div>
+      )}
+    </div>
+  );
+
+  const folderTile = (name: string, count: number) => (
+    <div key={`folder:${name}`} {...dropProps(name, name)}
+         onClick={() => enterFolder(name)}
+         className={`flex cursor-pointer flex-col items-center gap-1.5 rounded-lg p-2 text-center transition-colors ${
+           dropFolder === name ? "bg-[--color-primary]/15 ring-2 ring-[--color-primary]" : "hover:bg-[--color-border]/30"
+         }`}>
+      <FolderGlyph />
+      <p className="line-clamp-2 w-full break-words text-xs font-medium" title={name}>{name}</p>
+      <p className="text-[10px] text-[--color-muted]">{count} item{count !== 1 ? "s" : ""}</p>
+    </div>
+  );
+
+  const grid = "grid grid-cols-[repeat(auto-fill,minmax(110px,1fr))] gap-2";
+
+  // ── views ────────────────────────────────────────────────────────────────
+
+  function renderGrid() {
+    if (openFolder) {
+      const folder = folders.find((f) => f.name === openFolder);
+      return (
+        <div className={grid}>{folder?.files.map(fileTile)}</div>
+      );
+    }
+    return (
+      <div className={grid}>
+        {folders.map((f) => folderTile(f.name, f.files.length))}
+        {looseFiles.map(fileTile)}
+      </div>
+    );
+  }
+
+  function renderList() {
+    return (
+      <ul className="divide-y divide-[--color-border] rounded-lg border border-[--color-border]">
+        {folders.map((folder) => {
+          const open = expanded.has(folder.name);
+          return (
+            <li key={`folder:${folder.name}`}>
+              <div {...dropProps(folder.name, folder.name)}
+                   onClick={() => toggleExpanded(folder.name)}
+                   className={`flex cursor-pointer select-none items-center gap-2 px-3 py-2 ${
+                     dropFolder === folder.name ? "bg-[--color-primary]/15" : "hover:bg-[--color-border]/20"
+                   }`}>
+                {open
+                  ? <ChevronDown className="h-3.5 w-3.5 text-[--color-muted]" />
+                  : <ChevronRight className="h-3.5 w-3.5 text-[--color-muted]" />}
+                <FolderGlyph className="h-5 w-5" />
+                <span className="flex-1 truncate text-sm font-medium">{folder.name}</span>
+                <span className="text-[11px] text-[--color-muted]">
+                  {folder.files.length} item{folder.files.length !== 1 ? "s" : ""}
+                </span>
+              </div>
+              {open && (
+                <ul className="divide-y divide-[--color-border]/60 border-t border-[--color-border]/60">
+                  {folder.files.map((f) => fileRow(f, true, false))}
+                </ul>
+              )}
+            </li>
+          );
+        })}
+        {looseFiles.map((f) => fileRow(f))}
+      </ul>
+    );
+  }
+
+  function renderSearchResults() {
+    if (results.length === 0) {
+      return <p className="py-8 text-center text-sm text-[--color-muted]">No files match “{query.trim()}”.</p>;
+    }
+    return (
+      <div className="space-y-1.5">
+        <p className="text-[11px] text-[--color-muted]">{results.length} result{results.length === 1 ? "" : "s"}</p>
+        <ul className="divide-y divide-[--color-border] rounded-lg border border-[--color-border]">
+          {results.map((f) => fileRow(f))}
+        </ul>
+      </div>
+    );
+  }
+
+  function renderContent() {
+    if (loading) {
+      return <p className="py-8 text-center text-sm text-[--color-muted]">Loading…</p>;
+    }
+    if (files.length === 0) {
+      return (
+        <div className="flex flex-col items-center gap-2 py-10 text-center">
+          <span className="text-3xl opacity-40">📎</span>
+          <p className="text-sm text-[--color-muted]">
+            No files yet — upload tickets, bookings or itineraries. Give them a category to group them into folders.
+          </p>
+        </div>
+      );
+    }
+    if (q) return renderSearchResults();
+    return view === "grid" ? renderGrid() : renderList();
+  }
+
+  const viewBtn = (v: ViewMode, Icon: typeof List, label: string) => (
+    <button onClick={() => changeView(v)} title={label}
+            className={`rounded-md p-1.5 ${view === v
+              ? "bg-[--color-primary]/10 text-[--color-primary]"
+              : "text-[--color-muted] hover:bg-[--color-border]/50"}`}>
+      <Icon className="h-4 w-4" />
+    </button>
+  );
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-3"
+         onDragOver={(e) => { if (!e.dataTransfer.types.includes(DRAG_TYPE)) { e.preventDefault(); setDragOver(true); } }}
+         onDragLeave={(e) => { if (e.currentTarget === e.target) setDragOver(false); }}
+         onDrop={(e) => {
+           e.preventDefault();
+           setDragOver(false);
+           if (!e.dataTransfer.types.includes(DRAG_TYPE) && e.dataTransfer.files.length) {
+             void uploadFiles(e.dataTransfer.files);
+           }
+         }}>
       <datalist id={suggestionsId}>
         {allCategories.map((c) => <option key={c} value={c} />)}
       </datalist>
 
       {/* Upload */}
-      <div
-        onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
-        onDragLeave={() => setDragOver(false)}
-        onDrop={(e) => { e.preventDefault(); setDragOver(false); void uploadFiles(e.dataTransfer.files); }}
-        className={`rounded-lg border border-dashed p-3 transition-colors ${
-          dragOver ? "border-[--color-primary] bg-[--color-primary]/5" : "border-[--color-border]"
-        }`}
-      >
+      <div className={`rounded-lg border border-dashed p-3 transition-colors ${
+             dragOver ? "border-[--color-primary] bg-[--color-primary]/5" : "border-[--color-border]"
+           }`}>
         <div className="flex flex-wrap items-center gap-2">
           <button
             onClick={() => inputRef.current?.click()}
@@ -357,8 +640,8 @@ export function TravelFilesTab({ tripId }: { tripId: string }) {
               value={uploadCat}
               maxLength={64}
               onChange={(e) => setUploadCat(e.target.value)}
-              placeholder="Category (optional)"
-              className="w-44 rounded-md border border-[--color-border] bg-[--color-surface] px-2 py-1 text-xs outline-none focus:border-[--color-primary]"
+              placeholder="Folder / category (optional)"
+              className="w-52 rounded-md border border-[--color-border] bg-[--color-surface] px-2 py-1 text-xs outline-none focus:border-[--color-primary]"
             />
           </div>
           <p className="text-[11px] text-[--color-muted]">
@@ -376,10 +659,29 @@ export function TravelFilesTab({ tripId }: { tripId: string }) {
         </div>
       )}
 
-      {/* Search + category filter */}
+      {/* Toolbar: breadcrumb · search · view toggle */}
       {files.length > 0 && (
-        <div className="space-y-2">
-          <div className="relative">
+        <div className="flex items-center gap-2">
+          {view === "grid" && !q && (
+            <div className="flex min-w-0 shrink items-center gap-1 text-sm">
+              <button onClick={() => enterFolder(null)} disabled={!openFolder} title="Back"
+                      className={`${iconBtn} disabled:opacity-30`}>
+                <ArrowLeft className="h-4 w-4" />
+              </button>
+              <button {...dropProps(null, "__root__")} onClick={() => enterFolder(null)}
+                      className={`rounded px-1 ${openFolder ? "text-[--color-muted] hover:text-[--color-primary]" : "font-semibold"} ${
+                        dropFolder === "__root__" ? "bg-[--color-primary]/15" : ""}`}>
+                All files
+              </button>
+              {openFolder && (
+                <>
+                  <ChevronRight className="h-3.5 w-3.5 shrink-0 text-[--color-muted]" />
+                  <span className="truncate font-semibold">{openFolder}</span>
+                </>
+              )}
+            </div>
+          )}
+          <div className="relative min-w-0 flex-1">
             <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[--color-muted]" />
             <input
               value={query}
@@ -394,82 +696,20 @@ export function TravelFilesTab({ tripId }: { tripId: string }) {
               </button>
             )}
           </div>
-          {(tripCategories.length > 0) && (
-            <div className="flex gap-1.5 overflow-x-auto pb-0.5">
-              <button className={chip(catFilter === null)} onClick={() => setCatFilter(null)}>
-                All ({files.length})
-              </button>
-              {tripCategories.map((c) => (
-                <button key={c} className={chip(catFilter === c)}
-                        onClick={() => setCatFilter(catFilter === c ? null : c)}>
-                  {c} ({files.filter((f) => f.category === c).length})
-                </button>
-              ))}
-              {hasUncategorised && (
-                <button className={chip(catFilter === UNCATEGORISED)}
-                        onClick={() => setCatFilter(catFilter === UNCATEGORISED ? null : UNCATEGORISED)}>
-                  Uncategorised
-                </button>
-              )}
-            </div>
-          )}
+          <div className="flex shrink-0 items-center rounded-md border border-[--color-border] p-0.5">
+            {viewBtn("grid", LayoutGrid, "Icons")}
+            {viewBtn("list", List, "List")}
+          </div>
         </div>
       )}
 
-      {/* List */}
-      {loading ? (
-        <p className="py-8 text-center text-sm text-[--color-muted]">Loading…</p>
-      ) : files.length === 0 ? (
-        <div className="flex flex-col items-center gap-2 py-10 text-center">
-          <span className="text-3xl opacity-40">📎</span>
-          <p className="text-sm text-[--color-muted]">No files yet — upload tickets, bookings or itineraries.</p>
-        </div>
-      ) : visible.length === 0 ? (
-        <p className="py-8 text-center text-sm text-[--color-muted]">No files match.</p>
-      ) : (
-        <ul className="divide-y divide-[--color-border] rounded-lg border border-[--color-border]">
-          {visible.map((f) => (
-            <li key={f.id} className="flex items-center gap-3 px-3 py-2.5">
-              <span className="text-lg">{TYPE_ICON[f.fileType]}</span>
-              <div className="min-w-0 flex-1">
-                <button onClick={() => setPreview(f)}
-                        className="block max-w-full truncate text-left text-sm font-medium hover:text-[--color-primary]">
-                  {f.filename}
-                </button>
-                <div className="mt-0.5 flex items-center gap-2 text-[11px] text-[--color-muted]">
-                  {editingId === f.id ? (
-                    <CategoryEditor value={f.category} suggestionsId={suggestionsId}
-                                    onSave={(v) => void saveCategory(f, v)}
-                                    onCancel={() => setEditingId(null)} />
-                  ) : (
-                    <button onClick={() => setEditingId(f.id)} title="Edit category"
-                            className={f.category
-                              ? "rounded-full bg-[--color-primary]/10 px-2 py-0.5 text-[--color-primary] hover:bg-[--color-primary]/20"
-                              : "rounded-full border border-dashed border-[--color-border] px-2 py-0.5 hover:border-[--color-primary]/50"}>
-                      {f.category ?? "+ category"}
-                    </button>
-                  )}
-                  <span>{formatSize(f.sizeBytes)}</span>
-                  <span>{new Date(f.createdAt).toLocaleDateString()}</span>
-                </div>
-              </div>
-              <div className="flex shrink-0 items-center gap-0.5">
-                <button onClick={() => setPreview(f)} title="Preview"
-                        className="rounded-md p-1.5 text-[--color-muted] hover:bg-[--color-border]/50">
-                  <Eye className="h-3.5 w-3.5" />
-                </button>
-                <button onClick={() => void download(f)} title="Download"
-                        className="rounded-md p-1.5 text-[--color-muted] hover:bg-[--color-border]/50">
-                  <Download className="h-3.5 w-3.5" />
-                </button>
-                <button onClick={() => void remove(f)} title="Delete"
-                        className="rounded-md p-1.5 text-[--color-muted] hover:bg-red-500/10 hover:text-red-500">
-                  <Trash2 className="h-3.5 w-3.5" />
-                </button>
-              </div>
-            </li>
-          ))}
-        </ul>
+      {/* Content */}
+      {renderContent()}
+
+      {files.length > 0 && !q && (
+        <p className="text-[11px] text-[--color-muted]">
+          Tip: drag a file onto a folder to move it{view === "grid" ? " (or onto “All files” to un-file it)" : ""}.
+        </p>
       )}
 
       {preview && <PreviewModal tripId={tripId} file={preview} onClose={() => setPreview(null)} />}

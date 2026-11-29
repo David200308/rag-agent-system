@@ -4,6 +4,12 @@ import type { NextRequest } from "next/server";
 
 type Ctx = { params: Promise<{ id: string; fileId: string }> };
 
+function safeContentType(upstream: string): string {
+  if (upstream.startsWith("application/pdf")) return "application/pdf";
+  if (upstream.startsWith("text/plain")) return "text/plain; charset=utf-8";
+  return "application/octet-stream";
+}
+
 /**
  * Raw bytes for the preview. The backend only ever answers application/pdf or text/plain;
  * anything else is coerced to an opaque download so this origin never renders uploaded HTML.
@@ -16,10 +22,7 @@ export async function GET(_req: NextRequest, { params }: Ctx) {
   );
   if (!res.ok) return new Response(null, { status: res.status });
 
-  const upstream = res.headers.get("content-type") ?? "";
-  const ct = upstream.startsWith("application/pdf")
-    ? "application/pdf"
-    : upstream.startsWith("text/plain") ? "text/plain; charset=utf-8" : "application/octet-stream";
+  const ct = safeContentType(res.headers.get("content-type") ?? "");
 
   return new Response(res.body, {
     status: 200,
