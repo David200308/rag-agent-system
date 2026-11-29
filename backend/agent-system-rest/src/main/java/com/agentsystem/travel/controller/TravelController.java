@@ -64,21 +64,26 @@ public class TravelController {
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable String id, HttpServletRequest req) {
         String owner = ownerUuid(req);
-        // Snapshot the trip's files first: travel-inner drops their metadata rows with the
-        // trip, after which we'd no longer know which stored objects to remove.
-        List<TravelInnerClient.TravelFile> files;
+        // Snapshot the trip's stored objects first: travel-inner drops the file/memory rows
+        // with the trip, after which we'd no longer know which objects to remove.
+        List<String> objectIds = new java.util.ArrayList<>();
         try {
-            files = client.listFiles(id, owner);
+            client.listFiles(id, owner).forEach(f -> objectIds.add(f.objectId()));
         } catch (RuntimeException e) {
-            files = List.of();
+            log.debug("[TravelController] no files snapshot for {}: {}", id, e.getMessage());
+        }
+        try {
+            client.listMemories(id, owner).forEach(m -> objectIds.addAll(TravelMemoryController.objectIds(m)));
+        } catch (RuntimeException e) {
+            log.debug("[TravelController] no memories snapshot for {}: {}", id, e.getMessage());
         }
         try {
             client.delete(id, owner);
-            for (TravelInnerClient.TravelFile f : files) {
+            for (String objectId : objectIds) {
                 try {
-                    storage.deleteObject(f.objectId(), owner);
+                    storage.deleteObject(objectId, owner);
                 } catch (RuntimeException e) {
-                    log.warn("[TravelController] could not delete stored file {}: {}", f.objectId(), e.getMessage());
+                    log.warn("[TravelController] could not delete stored object {}: {}", objectId, e.getMessage());
                 }
             }
             return ResponseEntity.noContent().build();

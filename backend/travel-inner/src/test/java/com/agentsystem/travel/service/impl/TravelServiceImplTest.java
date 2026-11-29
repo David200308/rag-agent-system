@@ -5,6 +5,7 @@ import com.agentsystem.travel.dto.TravelRecordDto;
 import com.agentsystem.travel.dto.TravelRecordSummaryDto;
 import com.agentsystem.travel.entity.TravelRecord;
 import com.agentsystem.travel.repository.TravelFileRepository;
+import com.agentsystem.travel.repository.TravelMemoryRepository;
 import com.agentsystem.travel.repository.TravelRecordRepository;
 import com.agentsystem.travel.repository.TravelRecordSummaryProjection;
 import org.junit.jupiter.api.BeforeEach;
@@ -28,12 +29,13 @@ class TravelServiceImplTest {
 
     @Mock TravelRecordRepository repo;
     @Mock TravelFileRepository fileRepo;
+    @Mock TravelMemoryRepository memoryRepo;
 
     TravelServiceImpl service;
 
     @BeforeEach
     void setUp() {
-        service = new TravelServiceImpl(repo, fileRepo, new ObjectMapper());
+        service = new TravelServiceImpl(repo, fileRepo, memoryRepo, new ObjectMapper());
     }
 
     private TravelRecord makeRecord(String id, String email) {
@@ -284,6 +286,7 @@ class TravelServiceImplTest {
 
         verify(repo).delete(existing);
         verify(fileRepo).deleteByTripIdAndOwnerUuid("rec-3", "user@test.com");
+        verify(memoryRepo).deleteByTripIdAndOwnerUuid("rec-3", "user@test.com");
     }
 
     @Test

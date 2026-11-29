@@ -6,6 +6,7 @@ import dynamic from "next/dynamic";
 import { Plus, Pencil, Trash2, MapPin, X, BarChart2, Maximize2 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { TravelFilesTab } from "./TravelFilesTab";
+import { TravelMemoryTab } from "./TravelMemoryTab";
 import {
   type TravelRecord, type TransportType, type RichExpenseEntry, type TripExpenseData,
   TRANSPORT_TYPES, TRANSPORT_LABELS, TRANSPORT_EMOJI,
@@ -1378,9 +1379,7 @@ function TravelDetailPanel({
 
           {tab === "files" && <TravelFilesTab tripId={record.id} />}
 
-          {tab === "memory" && (
-            <EmptyTab icon="📸" text="Memories coming soon." />
-          )}
+          {tab === "memory" && <TravelMemoryTab tripId={record.id} stops={record.stops} />}
         </div>
       </aside>
     </div>,

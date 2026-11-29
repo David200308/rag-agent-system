@@ -176,4 +176,19 @@ class TravelControllerTest {
 
         verifyNoInteractions(storage);
     }
+
+    @Test
+    void delete_alsoRemovesMemoryObjects() {
+        stubUuid("user@test.com");
+        var m = new TravelInnerClient.TravelMemory("m1", "id-1", "o1", "a.jpg", "image/jpeg", 1,
+                "t1", "p1", "v1", 1L, null, null, null, null, null, null, java.time.Instant.now());
+        when(client.listMemories("id-1", "user@test.com")).thenReturn(List.of(m));
+
+        controller.delete("id-1", request);
+
+        verify(storage).deleteObject("o1", "user@test.com");
+        verify(storage).deleteObject("t1", "user@test.com");
+        verify(storage).deleteObject("p1", "user@test.com");
+        verify(storage).deleteObject("v1", "user@test.com");
+    }
 }

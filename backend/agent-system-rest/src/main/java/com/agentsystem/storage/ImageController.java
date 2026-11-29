@@ -30,12 +30,16 @@ public class ImageController {
     private final StorageClient storageClient;
 
     /**
-     * Trip files are only reachable through TravelFileController, which validates type and
+     * Trip files and memories are only reachable through TravelFileController /
+     * TravelMemoryController, which validate type and
      * content and serves them with safe headers. Keeping them out of this generic API stops
      * unvalidated uploads under that entity type and presigned-URL access that would bypass it.
      */
     private static boolean reserved(String entityType) {
-        return com.agentsystem.travel.controller.TravelFileController.ENTITY_TYPE.equalsIgnoreCase(entityType);
+        return entityType != null && java.util.Set.of(
+                com.agentsystem.travel.controller.TravelFileController.ENTITY_TYPE,
+                com.agentsystem.travel.controller.TravelMemoryController.ENTITY_TYPE)
+                .contains(entityType.toUpperCase(java.util.Locale.ROOT));
     }
 
     @PostMapping(consumes = "multipart/form-data")

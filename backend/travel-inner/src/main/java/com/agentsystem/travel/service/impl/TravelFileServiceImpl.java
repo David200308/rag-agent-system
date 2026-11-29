@@ -109,30 +109,13 @@ public class TravelFileServiceImpl implements TravelFileService {
                 .orElseThrow(() -> new IllegalArgumentException("Not found"));
     }
 
-    /** Strips any path component and control chars; null when nothing usable remains. */
     static String cleanFilename(String raw) {
-        if (raw == null) return null;
-        String name = raw.replace('\\', '/');
-        name = name.substring(name.lastIndexOf('/') + 1);
-        name = stripControl(name).trim();
-        if (name.isEmpty() || name.equals(".") || name.equals("..")) return null;
-        return name.length() > MAX_FILENAME ? name.substring(0, MAX_FILENAME) : name;
+        return InputSanitizer.filename(raw, MAX_FILENAME);
     }
 
     /** Blank → null (uncategorised). */
     static String cleanCategory(String raw) {
-        if (raw == null) return null;
-        String c = stripControl(raw).trim().replaceAll("\\s+", " ");
-        if (c.isEmpty()) return null;
-        return c.length() > MAX_CATEGORY ? c.substring(0, MAX_CATEGORY) : c;
-    }
-
-    private static String stripControl(String s) {
-        return s.codePoints()
-                .filter(cp -> !Character.isISOControl(cp)
-                        && Character.getType(cp) != Character.FORMAT)   // e.g. RTL override
-                .collect(StringBuilder::new, StringBuilder::appendCodePoint, StringBuilder::append)
-                .toString();
+        return InputSanitizer.label(raw, MAX_CATEGORY);
     }
 
     private static String str(Map<String, Object> body, String key) {
