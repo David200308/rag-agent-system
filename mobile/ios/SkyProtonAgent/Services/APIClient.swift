@@ -118,6 +118,86 @@ final class APIClient {
         try await performNoContent(req)
     }
 
+    /// Like `patchRaw`/`putRaw` (camelCase keys sent verbatim), but decodes the response.
+    func sendRaw<T: Decodable>(_ method: String, _ path: String, body: [String: Any], auth: Bool = true) async throws -> T {
+        let req = try buildRawRequest(method: method, path: path, body: body, auth: auth)
+        return try await perform(req)
+    }
+
+    /// One part of a multipart/form-data body: a text field or a file.
+    struct MultipartPart {
+        let name: String
+        let filename: String?
+        let contentType: String?
+        let data: Data
+
+        static func field(_ name: String, _ value: String) -> MultipartPart {
+            MultipartPart(name: name, filename: nil, contentType: nil, data: Data(value.utf8))
+        }
+        static func file(_ name: String, filename: String, contentType: String, data: Data) -> MultipartPart {
+            MultipartPart(name: name, filename: filename, contentType: contentType, data: data)
+        }
+    }
+
+    /// multipart/form-data upload (POST/PUT) that decodes the JSON response.
+    func upload<T: Decodable>(_ method: String, _ path: String, parts: [MultipartPart], auth: Bool = true) async throws -> T {
+        guard let url = URL(string: baseURL + path) else { throw APIError.invalidURL }
+        let boundary = "Boundary-\(UUID().uuidString)"
+        var body = Data()
+        for part in parts {
+            // Quotes/CR/LF in a filename would break the header line — strip them.
+            let safeName = (part.filename ?? "").filter { $0 != "\"" && $0 != "\r" && $0 != "\n" }
+            body.append(Data("--\(boundary)\r\n".utf8))
+            if part.filename != nil {
+                body.append(Data("Content-Disposition: form-data; name=\"\(part.name)\"; filename=\"\(safeName)\"\r\n".utf8))
+                body.append(Data("Content-Type: \(part.contentType ?? "application/octet-stream")\r\n\r\n".utf8))
+            } else {
+                body.append(Data("Content-Disposition: form-data; name=\"\(part.name)\"\r\n\r\n".utf8))
+            }
+            body.append(part.data)
+            body.append(Data("\r\n".utf8))
+        }
+        body.append(Data("--\(boundary)--\r\n".utf8))
+
+        var req = URLRequest(url: url)
+        req.httpMethod = method
+        req.setValue("multipart/form-data; boundary=\(boundary)", forHTTPHeaderField: "Content-Type")
+        if auth, let t = token { req.setValue("Bearer \(t)", forHTTPHeaderField: "Authorization") }
+        req.httpBody = body
+        req.timeoutInterval = 120
+        addClientIdentityHeaders(to: &req, method: method, path: path)
+        return try await perform(req)
+    }
+
+    /// Authenticated raw bytes (thumbnails, file content). Never cached by URLSession —
+    /// these are private, owner-only files.
+    func data(_ path: String, auth: Bool = true) async throws -> Data {
+        guard let url = URL(string: baseURL + path) else { throw APIError.invalidURL }
+        var req = URLRequest(url: url)
+        req.httpMethod = "GET"
+        req.cachePolicy = .reloadIgnoringLocalCacheData
+        if auth, let t = token { req.setValue("Bearer \(t)", forHTTPHeaderField: "Authorization") }
+        addClientIdentityHeaders(to: &req, method: "GET", path: path)
+        do {
+            let (data, response) = try await Self.noCacheSession.data(for: req)
+            guard let http = response as? HTTPURLResponse else { throw APIError.invalidURL }
+            if http.statusCode == 401 { throw APIError.unauthorized }
+            if !(200..<300).contains(http.statusCode) { throw APIError.httpError(http.statusCode, "Could not load file") }
+            return data
+        } catch let e as APIError {
+            throw e
+        } catch {
+            throw APIError.unknown(error)
+        }
+    }
+
+    private static let noCacheSession: URLSession = {
+        let c = URLSessionConfiguration.default
+        c.urlCache = nil
+        c.requestCachePolicy = .reloadIgnoringLocalCacheData
+        return URLSession(configuration: c)
+    }()
+
     private func buildRawRequest(method: String, path: String, body: [String: Any], auth: Bool) throws -> URLRequest {
         guard let url = URL(string: baseURL + path) else { throw APIError.invalidURL }
         var req = URLRequest(url: url)
@@ -187,7 +267,7 @@ final class APIClient {
             if http.statusCode == 401 { throw APIError.unauthorized }
             if http.statusCode == 404 { throw APIError.httpError(404, "Not found") }
             if !(200..<300).contains(http.statusCode) {
-                let msg = String(data: data, encoding: .utf8) ?? "Unknown error"
+                let msg = Self.serverMessage(data) ?? String(data: data, encoding: .utf8) ?? "Unknown error"
                 throw APIError.httpError(http.statusCode, msg)
             }
             if T.self == EmptyResponse.self {
@@ -205,3 +285,21 @@ final class APIClient {
 }
 
 struct EmptyResponse: Decodable {}
+
+extension APIClient {
+    /// The backend's `{"error": "..."}` message, if the body is one.
+    static func serverMessage(_ data: Data) -> String? {
+        (try? JSONSerialization.jsonObject(with: data) as? [String: Any])?["error"] as? String
+    }
+}
+
+extension APIError {
+    /// Short message for UI: the server's own text for HTTP errors.
+    var userMessage: String {
+        if case .httpError(let code, let msg) = self {
+            if code == 413 { return "File exceeds 8 MB limit" }
+            return msg.isEmpty ? "Request failed (\(code))" : msg
+        }
+        return errorDescription ?? "Something went wrong"
+    }
+}

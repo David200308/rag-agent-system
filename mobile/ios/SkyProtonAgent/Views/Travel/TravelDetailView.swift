@@ -4,11 +4,15 @@ import MapKit
 struct TravelDetailView: View {
     let trip: TravelRecord
     @StateObject private var expenses: TripExpensesStore
+    @StateObject private var files: TripFilesStore
+    @StateObject private var memories: TripMemoriesStore
     @State private var editorTarget: ExpenseEditorTarget?
 
     init(trip: TravelRecord) {
         self.trip = trip
         _expenses = StateObject(wrappedValue: TripExpensesStore(trip: trip))
+        _files = StateObject(wrappedValue: TripFilesStore(tripId: trip.id))
+        _memories = StateObject(wrappedValue: TripMemoriesStore(tripId: trip.id))
     }
 
     var body: some View {
@@ -32,6 +36,9 @@ struct TravelDetailView: View {
                         SectionLabel(text: "Itinerary")
                         itineraryCard
                     }
+
+                    TripMemoriesSection(store: memories, trip: trip)
+                    TripFilesSection(store: files)
 
                     TripExpensesSection(
                         store: expenses,
@@ -65,6 +72,8 @@ struct TravelDetailView: View {
             // The trip list omits expenses (see `TravelRecord`), so fetch them on first appearance.
             if expenses.state == .loading { await expenses.load() }
         }
+        .task { await memories.load() }
+        .task { await files.load() }
     }
 
     private var itineraryCard: some View {
@@ -158,3 +167,112 @@ private struct RouteMapView: View {
         .mapStyle(.standard(pointsOfInterest: .excludingAll))
     }
 }
+
+// MARK: – Memories / Files sections (private; never visible to chat)
+
+private struct TripMemoriesSection: View {
+    @ObservedObject var store: TripMemoriesStore
+    let trip: TravelRecord
+
+    var body: some View {
+        let photos = store.sorted
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .firstTextBaseline) {
+                SectionLabel(text: "Memories")
+                Spacer()
+                NavigationLink {
+                    TripMemoriesView(store: store, stops: trip.stops)
+                } label: {
+                    Text(photos.isEmpty ? "Add photos" : "See all \(photos.count)")
+                        .font(.subheadline).foregroundStyle(Theme.travel)
+                }
+            }
+            NavigationLink {
+                TripMemoriesView(store: store, stops: trip.stops)
+            } label: {
+                if photos.isEmpty {
+                    ThemeCard {
+                        HStack(spacing: 10) {
+                            Image(systemName: "photo.on.rectangle.angled").foregroundStyle(Theme.travel)
+                            Text(store.loading ? "Loading…" : "No photos yet — add the moments from this trip")
+                                .font(.subheadline).foregroundStyle(Theme.inkSoft)
+                        }
+                    }
+                } else {
+                    HStack(spacing: 6) {
+                        ForEach(Array(photos.prefix(photos.count > 4 ? 3 : 4))) { m in
+                            MemoryThumb(memory: m, cornerRadius: 12)
+                        }
+                        if photos.count > 4 {
+                            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                .fill(Theme.graphite)
+                                .aspectRatio(1, contentMode: .fit)
+                                .overlay(Text("+\(photos.count - 3)").font(.headline).foregroundStyle(.white))
+                        }
+                        ForEach(0..<max(0, 4 - photos.count), id: \.self) { _ in Color.clear.aspectRatio(1, contentMode: .fit) }
+                    }
+                }
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Open memories")
+        }
+    }
+}
+
+private struct TripFilesSection: View {
+    @ObservedObject var store: TripFilesStore
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .firstTextBaseline) {
+                SectionLabel(text: "Files")
+                Spacer()
+                NavigationLink { TripFilesView(store: store) } label: {
+                    Text(store.files.isEmpty ? "Add files" : "See all \(store.files.count)")
+                        .font(.subheadline).foregroundStyle(Theme.travel)
+                }
+            }
+            ThemeCard(padding: 0) {
+                VStack(spacing: 0) {
+                    if store.folders.isEmpty {
+                        NavigationLink { TripFilesView(store: store) } label: {
+                            row(icon: AnyView(Image(systemName: "doc.on.doc").foregroundStyle(Theme.travel)),
+                                title: store.loading ? "Loading…" : (store.files.isEmpty ? "Tickets, bookings, itineraries" : "\(store.files.count) files"),
+                                count: nil)
+                        }
+                    } else {
+                        ForEach(Array(store.folders.enumerated()), id: \.element.id) { i, folder in
+                            if i > 0 { Divider().overlay(Theme.hairline).padding(.leading, 52) }
+                            NavigationLink { TripFolderView(store: store, folder: folder.name) } label: {
+                                row(icon: AnyView(FolderGlyph(size: 26)), title: folder.name, count: folder.files.count)
+                            }
+                        }
+                        if !store.looseFiles.isEmpty {
+                            Divider().overlay(Theme.hairline).padding(.leading, 52)
+                            NavigationLink { TripFilesView(store: store) } label: {
+                                row(icon: AnyView(Image(systemName: "doc").foregroundStyle(Theme.inkSoft)),
+                                    title: "Not in a folder", count: store.looseFiles.count)
+                            }
+                        }
+                    }
+                }
+            }
+            .buttonStyle(.plain)
+            Label("Files and photos are private. Chat can never read them.", systemImage: "lock")
+                .font(.caption).foregroundStyle(Theme.inkSoft)
+        }
+    }
+
+    private func row(icon: AnyView, title: String, count: Int?) -> some View {
+        HStack(spacing: 12) {
+            icon.frame(width: 28)
+            Text(title).font(.body).foregroundStyle(Theme.ink)
+            Spacer()
+            if let count { Text("\(count)").font(.subheadline).foregroundStyle(Theme.inkSoft) }
+            Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(Theme.inkFaint)
+        }
+        .padding(.horizontal, 16).frame(minHeight: 48)
+        .contentShape(Rectangle())
+    }
+}
+
