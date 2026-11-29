@@ -74,6 +74,8 @@ public class TravelAgentTool {
                     .filter(c -> !c.isBlank())
                     .collect(Collectors.joining(" -> "));
             if (!route.isBlank()) sb.append("Route: ").append(route).append("\n");
+            String layovers = formatTransfers(r.stops());
+            if (layovers != null) sb.append(layovers);
         }
 
         if (r.notes() != null && !r.notes().isBlank()) {
@@ -84,6 +86,27 @@ public class TravelAgentTool {
         if (expenses != null) sb.append(expenses);
 
         return sb.toString().stripTrailing();
+    }
+
+    /**
+     * Transfer (layover) cities are connection points the user passed through without visiting,
+     * so they are listed separately rather than merged into the visited Route.
+     */
+    @SuppressWarnings("unchecked")
+    private String formatTransfers(List<Map<String, Object>> stops) {
+        StringBuilder sb = new StringBuilder();
+        for (int i = 1; i < stops.size(); i++) {
+            if (!(stops.get(i).get("transfers") instanceof List<?> list) || list.isEmpty()) continue;
+            String via = list.stream()
+                    .filter(Map.class::isInstance)
+                    .map(t -> String.valueOf(((Map<String, Object>) t).getOrDefault("city", "")))
+                    .filter(c -> !c.isBlank())
+                    .collect(Collectors.joining(", "));
+            if (via.isBlank()) continue;
+            sb.append("  ").append(stops.get(i - 1).getOrDefault("city", "")).append(" -> ")
+              .append(stops.get(i).getOrDefault("city", "")).append(" via ").append(via).append("\n");
+        }
+        return sb.isEmpty() ? null : "Transfers (connection only, not visited):\n" + sb;
     }
 
     /**

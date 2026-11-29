@@ -19,14 +19,28 @@ export const TRANSPORT_EMOJI: Record<TransportType, string> = {
   WALK:  "🚶",
 };
 
+/**
+ * A connection point on the way to a stop: the traveller changes vehicle here but does not
+ * visit the city, so it never counts as a stop (map markers, city/country stats, memories).
+ * flightNumber/seatNumber describe the onward segment departing from this transfer city.
+ */
+export interface TransferPoint {
+  city:          string;
+  country?:      string;
+  flightNumber?: string;
+  seatNumber?:   string;
+}
+
 export interface TravelStop {
   city:         string;
   country:      string;
   lat:          number;
   lon:          number;
   transport:    TransportType | null;
+  // flightNumber/seatNumber describe the first segment of the leg (departing the previous stop).
   flightNumber?: string;
   seatNumber?:   string;
+  transfers?:   TransferPoint[];  // in travel order; empty/absent = direct
   notes?:       string;
 }
 

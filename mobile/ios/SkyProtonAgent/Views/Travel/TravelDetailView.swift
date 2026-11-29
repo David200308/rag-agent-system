@@ -111,8 +111,17 @@ struct TravelDetailView: View {
 
     private func connectorLabel(for stop: TravelStop) -> String {
         var parts: [String] = [stop.transport?.label ?? "Travel"]
-        if let flight = stop.flightNumber, !flight.isEmpty { parts.append(flight) }
-        if let seat = stop.seatNumber, !seat.isEmpty { parts.append("Seat \(seat)") }
+        let transfers = stop.transfers ?? []
+        if transfers.isEmpty {
+            if let flight = stop.flightNumber, !flight.isEmpty { parts.append(flight) }
+            if let seat = stop.seatNumber, !seat.isEmpty { parts.append("Seat \(seat)") }
+        } else {
+            // e.g. "Plane · via Doha · QR819 / QR115"
+            parts.append("via " + transfers.map(\.city).joined(separator: ", "))
+            let flights = ([stop.flightNumber] + transfers.map(\.flightNumber))
+                .compactMap { $0 }.filter { !$0.isEmpty }
+            if !flights.isEmpty { parts.append(flights.joined(separator: " / ")) }
+        }
         return parts.joined(separator: " · ")
     }
 }

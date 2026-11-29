@@ -130,11 +130,81 @@ interface StopDraft {
   transport:    TransportType | "";
   flightNumber: string;
   seatNumber:   string;
+  transfers:    TransferDraft[];
   notes:        string;
 }
 
+interface TransferDraft {
+  city:         string;
+  country:      string;
+  flightNumber: string;
+  seatNumber:   string;
+}
+
 function emptyStop(): StopDraft {
-  return { city: "", country: "", lat: "", lon: "", transport: "", flightNumber: "", seatNumber: "", notes: "" };
+  return { city: "", country: "", lat: "", lon: "", transport: "", flightNumber: "", seatNumber: "", transfers: [], notes: "" };
+}
+
+function emptyTransfer(): TransferDraft {
+  return { city: "", country: "", flightNumber: "", seatNumber: "" };
+}
+
+function TransferRow({
+  transfer, index, isPlane, onChange, onRemove,
+}: {
+  transfer: TransferDraft; index: number; isPlane: boolean;
+  onChange: (t: TransferDraft) => void; onRemove: () => void;
+}) {
+  const handleCityChange = (city: string) => {
+    const lookup = CITY_LOOKUP[city];
+    onChange({ ...transfer, city, country: lookup ? lookup.country : transfer.country });
+  };
+
+  return (
+    <div className="rounded-md border border-dashed border-[--color-border] p-2 space-y-2">
+      <div className="flex items-center justify-between">
+        <span className="text-[11px] font-medium text-[--color-muted]">
+          Transfer {index + 1} · connection only, not visited
+        </span>
+        <button onClick={onRemove} className="text-[--color-muted] hover:text-red-400 p-0.5 rounded">
+          <X className="h-3 w-3" />
+        </button>
+      </div>
+      <div className="grid grid-cols-2 gap-2">
+        <Field label="Transfer City *">
+          <CityInput value={transfer.city} onChange={handleCityChange} />
+        </Field>
+        <Field label="Country">
+          <input
+            className={inputCls}
+            value={transfer.country}
+            placeholder="e.g. Qatar"
+            onChange={(e) => onChange({ ...transfer, country: e.target.value })}
+          />
+        </Field>
+      </div>
+      <div className="grid grid-cols-2 gap-2">
+        {isPlane && (
+          <Field label="Onward Flight">
+            <input
+              className={inputCls}
+              placeholder="e.g. QR115"
+              value={transfer.flightNumber}
+              onChange={(e) => onChange({ ...transfer, flightNumber: e.target.value })}
+            />
+          </Field>
+        )}
+        <Field label="Onward Seat">
+          <input
+            className={inputCls}
+            placeholder="e.g. 32K"
+            value={transfer.seatNumber}
+            onChange={(e) => onChange({ ...transfer, seatNumber: e.target.value })}
+          />
+        </Field>
+      </div>
+    </div>
+  );
 }
 
 function StopRow({
@@ -200,6 +270,32 @@ function StopRow({
               onChange={(e) => onChange({ ...stop, seatNumber: e.target.value })}
             />
           </Field>
+        </div>
+      )}
+
+      {!isFirst && stop.transport && (
+        <div className="space-y-2">
+          {stop.transfers.map((t, ti) => (
+            <TransferRow
+              key={ti}
+              transfer={t}
+              index={ti}
+              isPlane={stop.transport === "PLANE"}
+              onChange={(nt) => {
+                const transfers = [...stop.transfers];
+                transfers[ti] = nt;
+                onChange({ ...stop, transfers });
+              }}
+              onRemove={() => onChange({ ...stop, transfers: stop.transfers.filter((_, j) => j !== ti) })}
+            />
+          ))}
+          <button
+            type="button"
+            onClick={() => onChange({ ...stop, transfers: [...stop.transfers, emptyTransfer()] })}
+            className="flex items-center gap-1 text-[11px] text-[--color-muted] hover:text-[--color-foreground]"
+          >
+            <Plus className="h-3 w-3" /> Add transfer (layover city)
+          </button>
         </div>
       )}
 
@@ -272,6 +368,12 @@ function draftFromRecord(r: TravelRecord): TripDraft {
       transport:    (s.transport ?? "") as TransportType | "",
       flightNumber: s.flightNumber ?? "",
       seatNumber:   s.seatNumber ?? "",
+      transfers:    (s.transfers ?? []).map((t) => ({
+        city:         t.city,
+        country:      t.country ?? "",
+        flightNumber: t.flightNumber ?? "",
+        seatNumber:   t.seatNumber ?? "",
+      })),
       notes:        s.notes ?? "",
     })),
   };
@@ -291,6 +393,17 @@ function draftToPayload(d: TripDraft) {
       transport:    s.transport || null,
       flightNumber: s.flightNumber || null,
       seatNumber:   s.seatNumber || null,
+      // Transfers only make sense with a transport mode; blank-city rows are dropped.
+      transfers:    s.transport
+        ? s.transfers
+            .filter((t) => t.city.trim())
+            .map((t) => ({
+              city:         t.city.trim(),
+              country:      t.country.trim() || null,
+              flightNumber: (s.transport === "PLANE" && t.flightNumber) || null,
+              seatNumber:   t.seatNumber || null,
+            }))
+        : [],
       notes:        s.notes || null,
     })),
   };
@@ -1226,6 +1339,7 @@ function TravelDetailPanel({
     transport:    s.transport,
     flightNumber: s.flightNumber,
     seatNumber:   s.seatNumber,
+    transfers:    s.transfers ?? [],
     notes:        s.notes,
   }));
 
@@ -1363,13 +1477,37 @@ function TravelDetailPanel({
                       {leg.transport ? TRANSPORT_EMOJI[leg.transport] : "📍"}
                     </span>
                     <div className="min-w-0 flex-1">
-                      <p className="text-sm font-medium truncate">{leg.from} → {leg.to}</p>
+                      <p className="text-sm font-medium truncate">
+                        {leg.from}
+                        {leg.transfers.map((t, ti) => (
+                          <span key={ti} className="text-[--color-muted] font-normal"> → {t.city}</span>
+                        ))}
+                        {" "}→ {leg.to}
+                      </p>
                       <p className="text-xs text-[--color-muted] mt-0.5">
                         {leg.transport ? TRANSPORT_LABELS[leg.transport] : "Mode unknown"}
-                        {leg.flightNumber ? ` · ${leg.flightNumber}` : ""}
-                        {leg.seatNumber ? ` · Seat ${leg.seatNumber}` : ""}
+                        {leg.transfers.length > 0
+                          ? ` · ${leg.transfers.length} transfer${leg.transfers.length > 1 ? "s" : ""}`
+                          : leg.transport ? " · Direct" : ""}
+                        {leg.transfers.length === 0 && leg.flightNumber ? ` · ${leg.flightNumber}` : ""}
+                        {leg.transfers.length === 0 && leg.seatNumber ? ` · Seat ${leg.seatNumber}` : ""}
                         {leg.notes ? ` · ${leg.notes}` : ""}
                       </p>
+                      {leg.transfers.length > 0 && (
+                        <ul className="mt-1.5 space-y-0.5 text-[11px] text-[--color-muted]">
+                          {[leg.from, ...leg.transfers.map((t) => t.city)].map((segFrom, si) => {
+                            const segTo   = si < leg.transfers.length ? leg.transfers[si]!.city : leg.to;
+                            const flight  = si === 0 ? leg.flightNumber : leg.transfers[si - 1]!.flightNumber;
+                            const seat    = si === 0 ? leg.seatNumber   : leg.transfers[si - 1]!.seatNumber;
+                            return (
+                              <li key={si} className="truncate">
+                                <span className="text-[--color-foreground]">{segFrom} → {segTo}</span>
+                                {flight ? ` · ${flight}` : ""}
+                                {seat ? ` · Seat ${seat}` : ""}                              </li>
+                            );
+                          })}
+                        </ul>
+                      )}
                     </div>
                   </div>
                 ))}

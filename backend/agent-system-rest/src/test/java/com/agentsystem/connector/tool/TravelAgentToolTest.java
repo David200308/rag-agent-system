@@ -157,6 +157,23 @@ class TravelAgentToolTest {
     }
 
     @Test
+    void getTravelRecords_listsTransfersSeparatelyFromRoute() {
+        tool.setCurrentUserUuid("user-1");
+        List<Map<String, Object>> stops = List.of(
+                Map.of("city", "Hong Kong"),
+                Map.of("city", "Rome", "transfers", List.of(Map.of("city", "Doha", "flightNumber", "QR115"))),
+                Map.of("city", "Florence"));
+        when(travelClient.listChatVisible("user-1"))
+                .thenReturn(List.of(dto("2026 Italy", stops, List.of(), null)));
+
+        String result = tool.getTravelRecords();
+
+        assertThat(result).contains("Route: Hong Kong -> Rome -> Florence");
+        assertThat(result).contains("Hong Kong -> Rome via Doha");
+        assertThat(result).doesNotContain("Rome -> Florence via");
+    }
+
+    @Test
     void getTravelRecords_multipleTrips_joinsWithSeparator() {
         tool.setCurrentUserUuid("user-1");
         when(travelClient.listChatVisible("user-1")).thenReturn(List.of(

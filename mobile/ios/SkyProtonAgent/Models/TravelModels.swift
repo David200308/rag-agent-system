@@ -24,7 +24,17 @@ struct TravelStop: Codable, Identifiable {
     let transport: TransportType?
     let flightNumber: String?
     let seatNumber: String?
+    /// Connection cities passed through (not visited) on the way to this stop, in travel order.
+    /// Each transfer's flight/seat is the onward segment departing that city.
+    let transfers: [TransferPoint]?
     let notes: String?
+}
+
+struct TransferPoint: Codable {
+    let city: String
+    let country: String?
+    let flightNumber: String?
+    let seatNumber: String?
 }
 
 /// A minimal, permissive JSON tree used to read a trip's expenses (`GET /api/v1/travel/{id}/expenses`) —
