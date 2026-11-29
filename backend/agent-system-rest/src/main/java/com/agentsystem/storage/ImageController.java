@@ -29,6 +29,15 @@ public class ImageController {
 
     private final StorageClient storageClient;
 
+    /**
+     * Trip files are only reachable through TravelFileController, which validates type and
+     * content and serves them with safe headers. Keeping them out of this generic API stops
+     * unvalidated uploads under that entity type and presigned-URL access that would bypass it.
+     */
+    private static boolean reserved(String entityType) {
+        return com.agentsystem.travel.controller.TravelFileController.ENTITY_TYPE.equalsIgnoreCase(entityType);
+    }
+
     @PostMapping(consumes = "multipart/form-data")
     @Operation(summary = "Upload an image, optionally tagged to an entity (e.g. a travel record)")
     public ResponseEntity<?> upload(
@@ -37,6 +46,7 @@ public class ImageController {
             @RequestParam(value = "entityId", required = false) String entityId,
             HttpServletRequest req) {
 
+        if (reserved(entityType)) return ResponseEntity.badRequest().body(Map.of("error", "Reserved entity type"));
         String ownerUuid = OrgContext.from(req).userUuid();
         try {
             StorageClient.UploadResult result = storageClient.uploadObject(
@@ -62,7 +72,8 @@ public class ImageController {
             // storage-inner trusts its caller, so ownership must be enforced here — otherwise
             // any signed-in user could fetch anyone's image (and its presigned URL) by id.
             // 404 rather than 403 so ids belonging to other users aren't confirmed to exist.
-            if (object == null || ownerUuid == null || !ownerUuid.equals(object.ownerUuid())) {
+            if (object == null || ownerUuid == null || !ownerUuid.equals(object.ownerUuid())
+                    || reserved(object.entityType())) {
                 return ResponseEntity.notFound().build();
             }
             return ResponseEntity.ok(object);
@@ -81,6 +92,7 @@ public class ImageController {
             @RequestParam String entityId,
             HttpServletRequest req) {
 
+        if (reserved(entityType)) return ResponseEntity.ok(List.of());
         String ownerUuid = OrgContext.from(req).userUuid();
         try {
             List<StorageClient.ObjectMetadata> images = storageClient.listObjects(entityType, entityId, ownerUuid);
@@ -98,6 +110,8 @@ public class ImageController {
     public ResponseEntity<?> delete(@PathVariable String id, HttpServletRequest req) {
         String ownerUuid = OrgContext.from(req).userUuid();
         try {
+            StorageClient.ObjectMetadata object = storageClient.getObject(id);
+            if (object == null || reserved(object.entityType())) return ResponseEntity.notFound().build();
             storageClient.deleteObject(id, ownerUuid);
             return ResponseEntity.noContent().build();
         } catch (RestClientResponseException e) {

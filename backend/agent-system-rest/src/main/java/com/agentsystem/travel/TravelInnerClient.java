@@ -44,6 +44,9 @@ public class TravelInnerClient {
                     if (res.getStatusCode().value() == 404) {
                         throw new IllegalArgumentException("Not found");
                     }
+                    if (res.getStatusCode().value() == 409) {
+                        throw new IllegalStateException("Conflict");
+                    }
                 })
                 .build();
     }
@@ -95,5 +98,56 @@ public class TravelInnerClient {
         restClient.delete()
                 .uri("/internal/travel/{id}?ownerUuid={o}", id, ownerUuid)
                 .retrieve().toBodilessEntity();
+    }
+
+    // ── Trip files (metadata only; bytes live in storage-inner) ─────────────────
+    // Never used by TravelAgentTool — trip files are deliberately invisible to chat.
+
+    /** Mirrors travel-inner's TravelFileDto. {@code objectId} must never be sent to the browser. */
+    public record TravelFile(
+            String id, String tripId, String objectId, String filename, String category,
+            String contentType, long sizeBytes, Instant createdAt) {}
+
+    private static final ParameterizedTypeReference<List<TravelFile>> FILE_LIST_TYPE =
+            new ParameterizedTypeReference<>() {};
+    private static final ParameterizedTypeReference<List<String>> STRING_LIST_TYPE =
+            new ParameterizedTypeReference<>() {};
+
+    public List<TravelFile> listFiles(String tripId, String ownerUuid) {
+        List<TravelFile> r = restClient.get()
+                .uri("/internal/travel/{t}/files?ownerUuid={o}", tripId, ownerUuid)
+                .retrieve().body(FILE_LIST_TYPE);
+        return r != null ? r : List.of();
+    }
+
+    public TravelFile getFile(String tripId, String fileId, String ownerUuid) {
+        return restClient.get()
+                .uri("/internal/travel/{t}/files/{f}?ownerUuid={o}", tripId, fileId, ownerUuid)
+                .retrieve().body(TravelFile.class);
+    }
+
+    public TravelFile createFile(String tripId, String ownerUuid, Map<String, Object> body) {
+        return restClient.post()
+                .uri("/internal/travel/{t}/files?ownerUuid={o}", tripId, ownerUuid)
+                .body(body).retrieve().body(TravelFile.class);
+    }
+
+    public TravelFile updateFile(String tripId, String fileId, String ownerUuid, Map<String, Object> body) {
+        return restClient.patch()
+                .uri("/internal/travel/{t}/files/{f}?ownerUuid={o}", tripId, fileId, ownerUuid)
+                .body(body).retrieve().body(TravelFile.class);
+    }
+
+    public TravelFile deleteFile(String tripId, String fileId, String ownerUuid) {
+        return restClient.delete()
+                .uri("/internal/travel/{t}/files/{f}?ownerUuid={o}", tripId, fileId, ownerUuid)
+                .retrieve().body(TravelFile.class);
+    }
+
+    public List<String> fileCategories(String ownerUuid) {
+        List<String> r = restClient.get()
+                .uri("/internal/travel/file-categories?ownerUuid={o}", ownerUuid)
+                .retrieve().body(STRING_LIST_TYPE);
+        return r != null ? r : List.of();
     }
 }

@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import dynamic from "next/dynamic";
 import { Plus, Pencil, Trash2, MapPin, X, BarChart2, Maximize2 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
+import { TravelFilesTab } from "./TravelFilesTab";
 import {
   type TravelRecord, type TransportType, type RichExpenseEntry, type TripExpenseData,
   TRANSPORT_TYPES, TRANSPORT_LABELS, TRANSPORT_EMOJI,
@@ -1137,7 +1138,7 @@ function AnalysisModal({ records, onClose }: { records: TravelRecord[]; onClose:
 
 // ── Detail panel ───────────────────────────────────────────────────────────────
 
-type DetailTab = "detail" | "expense" | "transport" | "memory";
+type DetailTab = "detail" | "expense" | "transport" | "files" | "memory";
 
 const PANEL_MIN = 360;
 const PANEL_MAX = 900;
@@ -1147,6 +1148,7 @@ const DETAIL_TABS: { id: DetailTab; icon: string; label: string }[] = [
   { id: "detail",    icon: "📋", label: "Detail" },
   { id: "expense",   icon: "💰", label: "Expense" },
   { id: "transport", icon: "🚆", label: "Transport" },
+  { id: "files",     icon: "📎", label: "Files" },
   { id: "memory",    icon: "📸", label: "Memory" },
 ];
 
@@ -1373,6 +1375,8 @@ function TravelDetailPanel({
               </div>
             )
           )}
+
+          {tab === "files" && <TravelFilesTab tripId={record.id} />}
 
           {tab === "memory" && (
             <EmptyTab icon="📸" text="Memories coming soon." />

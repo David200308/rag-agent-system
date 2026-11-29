@@ -20,6 +20,7 @@ import static org.mockito.Mockito.*;
 class TravelControllerTest {
 
     @Mock TravelInnerClient client;
+    @Mock com.agentsystem.storage.StorageClient storage;
     @Mock HttpServletRequest request;
     @InjectMocks TravelController controller;
 
@@ -150,5 +151,29 @@ class TravelControllerTest {
         ResponseEntity<Void> resp = controller.delete("id-1", request);
 
         assertThat(resp.getStatusCode().value()).isEqualTo(403);
+    }
+
+    @Test
+    void delete_alsoRemovesStoredFileBytes() {
+        stubUuid("user@test.com");
+        var f = new TravelInnerClient.TravelFile("f1", "id-1", "obj-1", "t.pdf", null,
+                "application/pdf", 10, java.time.Instant.now());
+        when(client.listFiles("id-1", "user@test.com")).thenReturn(List.of(f));
+
+        ResponseEntity<Void> resp = controller.delete("id-1", request);
+
+        assertThat(resp.getStatusCode().value()).isEqualTo(204);
+        verify(storage).deleteObject("obj-1", "user@test.com");
+    }
+
+    @Test
+    void delete_wrongOwner_doesNotTouchStorage() {
+        stubUuid("other@test.com");
+        when(client.listFiles("id-1", "other@test.com")).thenThrow(new IllegalArgumentException("Not found"));
+        doThrow(new SecurityException("Forbidden")).when(client).delete("id-1", "other@test.com");
+
+        controller.delete("id-1", request);
+
+        verifyNoInteractions(storage);
     }
 }

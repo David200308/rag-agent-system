@@ -1,9 +1,11 @@
 package com.agentsystem.travel.controller;
 
+import com.agentsystem.storage.StorageClient;
 import com.agentsystem.travel.TravelInnerClient;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -14,6 +16,7 @@ import java.util.Map;
  * Thin proxy over travel-inner's internal API. Resolves ownerUuid (from the JWT, via
  * AuthFilter's request attribute) locally, then forwards to {@link TravelInnerClient}.
  */
+@Slf4j
 @RestController
 @RequestMapping("/api/v1/travel")
 @RequiredArgsConstructor
@@ -21,6 +24,7 @@ import java.util.Map;
 public class TravelController {
 
     private final TravelInnerClient client;
+    private final StorageClient     storage;
 
     @GetMapping
     public ResponseEntity<List<Object>> list(HttpServletRequest req) {
@@ -59,8 +63,24 @@ public class TravelController {
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable String id, HttpServletRequest req) {
+        String owner = ownerUuid(req);
+        // Snapshot the trip's files first: travel-inner drops their metadata rows with the
+        // trip, after which we'd no longer know which stored objects to remove.
+        List<TravelInnerClient.TravelFile> files;
         try {
-            client.delete(id, ownerUuid(req));
+            files = client.listFiles(id, owner);
+        } catch (RuntimeException e) {
+            files = List.of();
+        }
+        try {
+            client.delete(id, owner);
+            for (TravelInnerClient.TravelFile f : files) {
+                try {
+                    storage.deleteObject(f.objectId(), owner);
+                } catch (RuntimeException e) {
+                    log.warn("[TravelController] could not delete stored file {}: {}", f.objectId(), e.getMessage());
+                }
+            }
             return ResponseEntity.noContent().build();
         } catch (SecurityException e) {
             return ResponseEntity.status(403).build();

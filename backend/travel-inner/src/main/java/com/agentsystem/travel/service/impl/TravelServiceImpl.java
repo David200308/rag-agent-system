@@ -7,6 +7,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.agentsystem.travel.dto.TravelRecordDto;
 import com.agentsystem.travel.dto.TravelRecordSummaryDto;
 import com.agentsystem.travel.entity.TravelRecord;
+import com.agentsystem.travel.repository.TravelFileRepository;
 import com.agentsystem.travel.repository.TravelRecordRepository;
 import com.agentsystem.travel.repository.TravelRecordSummaryProjection;
 import lombok.RequiredArgsConstructor;
@@ -26,6 +27,7 @@ import java.util.UUID;
 public class TravelServiceImpl implements TravelService {
 
     private final TravelRecordRepository repo;
+    private final TravelFileRepository   fileRepo;
     private final ObjectMapper           mapper;
 
     @Transactional(readOnly = true)
@@ -70,6 +72,8 @@ public class TravelServiceImpl implements TravelService {
     public void delete(String id, String ownerUuid) {
         repo.findById(id).ifPresent(r -> {
             if (!r.getOwnerUuid().equals(ownerUuid)) throw new SecurityException("Forbidden");
+            // File metadata goes with the trip; agent-system-rest deletes the stored bytes.
+            fileRepo.deleteByTripIdAndOwnerUuid(id, ownerUuid);
             repo.delete(r);
         });
     }

@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.agentsystem.travel.dto.TravelRecordDto;
 import com.agentsystem.travel.dto.TravelRecordSummaryDto;
 import com.agentsystem.travel.entity.TravelRecord;
+import com.agentsystem.travel.repository.TravelFileRepository;
 import com.agentsystem.travel.repository.TravelRecordRepository;
 import com.agentsystem.travel.repository.TravelRecordSummaryProjection;
 import org.junit.jupiter.api.BeforeEach;
@@ -26,12 +27,13 @@ import static org.mockito.Mockito.*;
 class TravelServiceImplTest {
 
     @Mock TravelRecordRepository repo;
+    @Mock TravelFileRepository fileRepo;
 
     TravelServiceImpl service;
 
     @BeforeEach
     void setUp() {
-        service = new TravelServiceImpl(repo, new ObjectMapper());
+        service = new TravelServiceImpl(repo, fileRepo, new ObjectMapper());
     }
 
     private TravelRecord makeRecord(String id, String email) {
@@ -281,6 +283,7 @@ class TravelServiceImplTest {
         service.delete("rec-3", "user@test.com");
 
         verify(repo).delete(existing);
+        verify(fileRepo).deleteByTripIdAndOwnerUuid("rec-3", "user@test.com");
     }
 
     @Test
