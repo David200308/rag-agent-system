@@ -3,15 +3,17 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import dynamic from "next/dynamic";
-import { Plus, Pencil, Trash2, MapPin, X, BarChart2, Maximize2 } from "lucide-react";
+import { Plus, Pencil, Trash2, MapPin, X, BarChart2, Maximize2, Share2, LogOut, Users } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { TravelFilesTab } from "./TravelFilesTab";
 import { TravelMemoryTab } from "./TravelMemoryTab";
+import { TripShareModal } from "./TripShareModal";
 import {
   type TravelRecord, type TransportType, type RichExpenseEntry, type TripExpenseData,
   TRANSPORT_TYPES, TRANSPORT_LABELS, TRANSPORT_EMOJI,
   CITY_LOOKUP, TRIP_COLORS, tripDays,
   parseTripExpenseData, buildDateGroups, newExpenseEntry,
+  type SharedTripDto, sharedTripToRecord, canEditTrip,
 } from "@/types/travel";
 
 const TravelMap = dynamic(() => import("./TravelMapView"), { ssr: false });
@@ -22,6 +24,16 @@ async function apiList(): Promise<TravelRecord[]> {
   const res = await fetch("/api/travel");
   if (!res.ok) return [];
   return res.json() as Promise<TravelRecord[]>;
+}
+
+async function apiListShared(): Promise<TravelRecord[]> {
+  const res = await fetch("/api/travel/shared");
+  if (!res.ok) return [];
+  return (await res.json() as SharedTripDto[]).map(sharedTripToRecord);
+}
+
+async function apiLeave(id: string): Promise<void> {
+  await fetch(`/api/travel/${encodeURIComponent(id)}/membership`, { method: "DELETE" });
 }
 
 async function apiCreate(body: object): Promise<TravelRecord> {
@@ -506,12 +518,27 @@ function TripForm({
 
 // ── Trip card ──────────────────────────────────────────────────────────────────
 
+function SharedBadge({ record }: { record: TravelRecord }) {
+  if (!record.shared) return null;
+  const edit = record.shared.permission === "WRITE";
+  return (
+    <span
+      className="inline-flex items-center gap-1 rounded-full bg-[--color-border]/60 px-2 py-0.5 text-[10px] font-medium text-[--color-muted]"
+      title={record.shared.ownerEmail ? `Shared by ${record.shared.ownerEmail}` : "Shared with you"}
+    >
+      <Users className="h-2.5 w-2.5" />
+      {edit ? "Can edit" : "View only"}
+    </span>
+  );
+}
+
 function TripCard({
   record, color, selected, onSelect, onEdit, onDelete,
 }: {
   record: TravelRecord; color: string; selected: boolean;
   onSelect: () => void; onEdit: () => void; onDelete: () => void;
 }) {
+  const shared = !!record.shared;
   const days  = tripDays(record);
   const year  = record.startDate.slice(0, 4);
   const stops = record.stops;
@@ -537,21 +564,33 @@ function TripCard({
           <p className="text-xs text-[--color-muted] mt-0.5">
             {year} · {days} day{days !== 1 ? "s" : ""}
           </p>
+          {shared && (
+            <div className="mt-1.5 flex min-w-0 items-center gap-1.5">
+              <SharedBadge record={record} />
+              {record.shared?.ownerEmail && (
+                <span className="truncate text-[10px] text-[--color-muted]">by {record.shared.ownerEmail}</span>
+              )}
+            </div>
+          )}
         </div>
         <div className="flex items-center gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
-          <Button
-            size="icon" variant="ghost" className="h-6 w-6"
-            onClick={(e) => { e.stopPropagation(); onEdit(); }}
-            title="Edit"
-          >
-            <Pencil className="h-3 w-3" />
-          </Button>
+          {canEditTrip(record) && (
+            <Button
+              size="icon" variant="ghost" className="h-6 w-6"
+              onClick={(e) => { e.stopPropagation(); onEdit(); }}
+              title="Edit"
+            >
+              <Pencil className="h-3 w-3" />
+            </Button>
+          )}
           <Button
             size="icon" variant="ghost" className="h-6 w-6"
             onClick={(e) => { e.stopPropagation(); onDelete(); }}
-            title="Delete"
+            title={shared ? "Remove from my list" : "Delete"}
           >
-            <Trash2 className="h-3 w-3 text-red-400" />
+            {shared
+              ? <LogOut className="h-3 w-3 text-[--color-muted]" />
+              : <Trash2 className="h-3 w-3 text-red-400" />}
           </Button>
         </div>
       </div>
@@ -707,10 +746,10 @@ function CardMultiSelect({
 }
 
 function ExpenseEntryRow({
-  entry, currencies, cards, primaryCur, onChange, onRemove,
+  entry, currencies, cards, primaryCur, onChange, onRemove, hideCards = false,
 }: {
   entry: RichExpenseEntry; currencies: string[]; cards: FinancialCard[]; primaryCur: string | undefined;
-  onChange: (e: RichExpenseEntry) => void; onRemove: () => void;
+  onChange: (e: RichExpenseEntry) => void; onRemove: () => void; hideCards?: boolean;
 }) {
   return (
     <tr className="border-t border-[--color-border]/50">
@@ -752,13 +791,13 @@ function ExpenseEntryRow({
           title={primaryCur ? `Cashback in ${primaryCur}` : "Cashback"}
         />
       </td>
-      <td className="px-2 py-1 min-w-[120px]">
+      {!hideCards && <td className="px-2 py-1 min-w-[120px]">
         <CardMultiSelect
           selected={entry.creditCards}
           options={cards}
           onChange={(v) => onChange({ ...entry, creditCards: v })}
         />
-      </td>
+      </td>}
       <td className="px-2 py-1">
         <button onClick={onRemove} className="text-[--color-muted] hover:text-red-400 p-0.5">
           <X className="h-3 w-3" />
@@ -769,10 +808,10 @@ function ExpenseEntryRow({
 }
 
 function ExpenseTable({
-  currencies, cards, entries, primaryCur, onUpdate, onRemove,
+  currencies, cards, entries, primaryCur, onUpdate, onRemove, hideCards = false,
 }: {
   currencies: string[]; cards: FinancialCard[]; entries: RichExpenseEntry[]; primaryCur: string | undefined;
-  onUpdate: (id: string, e: RichExpenseEntry) => void; onRemove: (id: string) => void;
+  onUpdate: (id: string, e: RichExpenseEntry) => void; onRemove: (id: string) => void; hideCards?: boolean;
 }) {
   if (entries.length === 0) return null;
   return (
@@ -787,7 +826,7 @@ function ExpenseTable({
             <th className="text-right px-2 py-1.5 text-[--color-muted] font-medium min-w-[80px]">
               Cashback{primaryCur ? ` (${primaryCur})` : ""}
             </th>
-            <th className="text-left px-2 py-1.5 text-[--color-muted] font-medium min-w-[120px]">Card</th>
+            {!hideCards && <th className="text-left px-2 py-1.5 text-[--color-muted] font-medium min-w-[120px]">Card</th>}
             <th className="w-6" />
           </tr>
         </thead>
@@ -801,6 +840,7 @@ function ExpenseTable({
               primaryCur={primaryCur}
               onChange={(e) => onUpdate(entry.id, e)}
               onRemove={() => onRemove(entry.id)}
+              hideCards={hideCards}
             />
           ))}
         </tbody>
@@ -814,9 +854,9 @@ function emptyExpenseData(): TripExpenseData {
 }
 
 function ExpenseTab({
-  record, onSaved, cachedExpenses, onExpensesLoaded,
+  record, onSaved, cachedExpenses, onExpensesLoaded, readOnly = false,
 }: {
-  record: TravelRecord; onSaved: () => void;
+  record: TravelRecord; onSaved: () => void; readOnly?: boolean;
   cachedExpenses: unknown[] | undefined;
   onExpensesLoaded: (id: string, expenses: unknown[]) => void;
 }) {
@@ -826,12 +866,16 @@ function ExpenseTab({
   const [saving, setSaving]           = useState(false);
   const [availableCards, setAvailableCards] = useState<FinancialCard[]>([]);
 
+  // Card ids are the owner's financial records: never shown on (or fetched for) a shared trip.
+  const hideCards = !!record.shared;
+
   useEffect(() => {
+    if (hideCards) return;
     fetch("/api/financial?type=cards")
       .then((r) => r.ok ? r.json() as Promise<{ id: string; cardName: string }[]> : [])
       .then((list) => setAvailableCards(list.map((c) => ({ id: c.id, name: c.cardName }))))
       .catch(() => {});
-  }, []);
+  }, [hideCards]);
 
   // Expenses are omitted from the trip list payload — fetch on demand the first time
   // this tab is opened for a trip, then reuse the parent-level cache thereafter.
@@ -961,7 +1005,13 @@ function ExpenseTab({
   }
 
   return (
-    <div className="flex flex-col gap-4">
+    // A disabled fieldset turns every input/select/button inside read-only in one go.
+    <fieldset disabled={readOnly} className="flex min-w-0 flex-col gap-4">
+      {readOnly && (
+        <p className="rounded-md bg-[--color-border]/40 px-3 py-1.5 text-xs text-[--color-muted]">
+          View only — shared with you without edit permission.
+        </p>
+      )}
       {/* Currencies — inline with click-to-set-default */}
       <div className="flex items-center gap-2 flex-wrap">
         <span className="text-xs text-[--color-muted] shrink-0">Currencies tracked</span>
@@ -993,14 +1043,14 @@ function ExpenseTab({
             </span>
           );
         })}
-        <select
+        {!readOnly && <select
           className="ml-auto text-xs border border-[--color-border] rounded px-1.5 py-0.5 bg-[--color-surface] cursor-pointer outline-none focus:border-[--color-primary]"
           value=""
           onChange={(e) => { if (e.target.value) addCurrency(e.target.value); }}
         >
           <option value="">+ Currency</option>
           {availableCurrencies.map((c) => <option key={c} value={c}>{c}</option>)}
-        </select>
+        </select>}
       </div>
 
       {data.currencies.length > 0 && (
@@ -1009,9 +1059,11 @@ function ExpenseTab({
           <div>
             <div className="flex items-center justify-between mb-2">
               <p className="text-xs font-semibold text-[--color-muted] uppercase tracking-wide">Pre-trip / Fixed</p>
+{!readOnly && (
               <button onClick={addItem} className="flex items-center gap-1 text-xs text-[--color-primary] hover:underline">
                 <Plus className="h-3 w-3" /> Add item
               </button>
+              )}
             </div>
             {data.itemExpenses.length === 0 ? (
               <p className="text-xs text-[--color-muted] pl-1">No items yet</p>
@@ -1023,6 +1075,7 @@ function ExpenseTab({
                 entries={data.itemExpenses}
                 onUpdate={updateItem}
                 onRemove={removeItem}
+                hideCards={hideCards}
               />
             )}
           </div>
@@ -1035,12 +1088,14 @@ function ExpenseTab({
                 <div key={group.date}>
                   <div className="flex items-center justify-between mb-1">
                     <p className="text-xs font-medium">{group.date.replace(/-/g, "/")}</p>
+{!readOnly && (
                     <button
                       onClick={() => addDateEntry(group.date)}
                       className="flex items-center gap-1 text-xs text-[--color-primary] hover:underline"
                     >
                       <Plus className="h-3 w-3" /> Add
                     </button>
+                    )}
                   </div>
                   {group.entries.length > 0 ? (
                     <ExpenseTable
@@ -1050,6 +1105,7 @@ function ExpenseTab({
                       entries={group.entries}
                       onUpdate={(id, e) => updateDateEntry(group.date, id, e)}
                       onRemove={(id) => removeDateEntry(group.date, id)}
+                      hideCards={hideCards}
                     />
                   ) : (
                     <p className="text-xs text-[--color-muted] pl-1">—</p>
@@ -1087,12 +1143,14 @@ function ExpenseTab({
       )}
 
       {/* Save */}
-      <div className="flex justify-end pt-1">
-        <Button size="sm" onClick={save} disabled={saving}>
-          {saving ? "Saving…" : "Save expenses"}
-        </Button>
-      </div>
-    </div>
+      {!readOnly && (
+        <div className="flex justify-end pt-1">
+          <Button size="sm" onClick={save} disabled={saving}>
+            {saving ? "Saving…" : "Save expenses"}
+          </Button>
+        </div>
+      )}
+    </fieldset>
   );
 }
 
@@ -1286,7 +1344,20 @@ function TravelDetailPanel({
   const [tab, setTab] = useState<DetailTab>("detail");
   const [width, setWidth] = useState(PANEL_DEFAULT);
   const [togglingChat, setTogglingChat] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
   const dragRef = useRef<{ startX: number; startW: number } | null>(null);
+
+  // Owner sees everything; a grantee sees basic info (Detail + Transport) plus the sections
+  // the owner switched on, and can only change things with WRITE permission.
+  const access   = record.shared;
+  const isOwner  = !access;
+  const readOnly = !!access && access.permission === "READ";
+  const tabs = DETAIL_TABS.filter((t) =>
+    isOwner
+    || t.id === "detail" || t.id === "transport"
+    || (t.id === "expense" && access.expense)
+    || (t.id === "files"   && access.files)
+    || (t.id === "memory"  && access.memories));
 
   async function handleToggleAllowChat() {
     if (togglingChat) return;
@@ -1383,7 +1454,7 @@ function TravelDetailPanel({
         {/* Tabs */}
         <div className="flex items-center justify-between border-b border-[--color-border] px-2 overflow-x-auto">
           <div className="flex">
-            {DETAIL_TABS.map((t) => (
+            {tabs.map((t) => (
               <button
                 key={t.id}
                 onClick={() => setTab(t.id)}
@@ -1397,7 +1468,22 @@ function TravelDetailPanel({
               </button>
             ))}
           </div>
+          {access ? (
+            <div className="flex min-w-0 shrink items-center gap-1.5 pl-3 pr-1">
+              <SharedBadge record={record} />
+              {access.ownerEmail && (
+                <span className="truncate text-xs text-[--color-muted]">Shared by {access.ownerEmail}</span>
+              )}
+            </div>
+          ) : (
           <div className="flex items-center gap-1.5 shrink-0 pl-3 pr-1">
+            <button
+              onClick={() => setShareOpen(true)}
+              className="mr-2 flex items-center gap-1 rounded-md border border-[--color-border] px-2 py-1 text-xs font-medium hover:bg-[--color-border]/50"
+              title="Share this trip with other people"
+            >
+              <Share2 className="h-3 w-3" /> Share
+            </button>
             <span className="text-xs text-[--color-muted] whitespace-nowrap">Allow Chat?</span>
             <button
               role="switch"
@@ -1416,6 +1502,7 @@ function TravelDetailPanel({
               />
             </button>
           </div>
+          )}
         </div>
 
         {/* Body */}
@@ -1454,12 +1541,13 @@ function TravelDetailPanel({
             </div>
           )}
 
-          {tab === "expense" && (
+          {tab === "expense" && tabs.some((t) => t.id === "expense") && (
             <ExpenseTab
               record={record}
               onSaved={onUpdate}
               cachedExpenses={expensesCache[record.id]}
               onExpensesLoaded={onExpensesLoaded}
+              readOnly={readOnly}
             />
           )}
 
@@ -1515,11 +1603,18 @@ function TravelDetailPanel({
             )
           )}
 
-          {tab === "files" && <TravelFilesTab tripId={record.id} />}
+          {tab === "files" && tabs.some((t) => t.id === "files") && (
+            <TravelFilesTab tripId={record.id} readOnly={readOnly} />
+          )}
 
-          {tab === "memory" && <TravelMemoryTab tripId={record.id} stops={record.stops} />}
+          {tab === "memory" && tabs.some((t) => t.id === "memory") && (
+            <TravelMemoryTab tripId={record.id} stops={record.stops} readOnly={readOnly} />
+          )}
         </div>
       </aside>
+      {shareOpen && isOwner && (
+        <TripShareModal tripId={record.id} tripTitle={record.title} onClose={() => setShareOpen(false)} />
+      )}
     </div>,
     document.body,
   );
@@ -1533,6 +1628,7 @@ const MAP_DEFAULT = 380;
 
 export function TravelManager() {
   const [records,    setRecords]    = useState<TravelRecord[]>([]);
+  const [sharedRecords, setSharedRecords] = useState<TravelRecord[]>([]);
   const [loading,    setLoading]    = useState(true);
   const [saving,     setSaving]     = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -1577,8 +1673,9 @@ export function TravelManager() {
   const [analysisOpen, setAnalysisOpen] = useState(false);
 
   const load = useCallback(async () => {
-    const data = await apiList();
-    setRecords(data);
+    const [own, shared] = await Promise.all([apiList(), apiListShared()]);
+    setRecords(own);
+    setSharedRecords(shared);
   }, []);
 
   useEffect(() => {
@@ -1609,6 +1706,16 @@ export function TravelManager() {
     await load();
   }
 
+  async function handleLeave(r: TravelRecord) {
+    const by = r.shared?.ownerEmail ? ` (shared by ${r.shared.ownerEmail})` : "";
+    if (!confirm(`Remove “${r.title}”${by} from your trips? You'll lose access until it's shared with you again.`)) return;
+    await apiLeave(r.id);
+    const id = r.id;
+    if (selectedId === id) setSelectedId(null);
+    if (detailId === id) setDetailId(null);
+    await load();
+  }
+
   if (loading) {
     return (
       <div className="flex h-full items-center justify-center">
@@ -1617,8 +1724,23 @@ export function TravelManager() {
     );
   }
 
-  const detailIndex  = records.findIndex((r) => r.id === detailId);
-  const detailRecord = detailIndex >= 0 ? records[detailIndex]! : null;
+  // Own trips first, then trips shared with me — colours follow this combined order.
+  const allRecords   = [...records, ...sharedRecords];
+  const colorOf      = (i: number) => TRIP_COLORS[i % TRIP_COLORS.length] ?? "#6b7280";
+  const detailIndex  = allRecords.findIndex((r) => r.id === detailId);
+  const detailRecord = detailIndex >= 0 ? allRecords[detailIndex]! : null;
+
+  const card = (r: TravelRecord, i: number) => (
+    <TripCard
+      key={r.id}
+      record={r}
+      color={colorOf(i)}
+      selected={selectedId === r.id}
+      onSelect={() => { setSelectedId(r.id); setDetailId(r.id); }}
+      onEdit={() => setModal({ mode: "edit", record: r })}
+      onDelete={() => (r.shared ? handleLeave(r) : handleDelete(r.id))}
+    />
+  );
 
   return (
     <div className="flex h-full flex-col overflow-hidden">
@@ -1646,7 +1768,7 @@ export function TravelManager() {
 
       {/* Map — isolate creates a stacking context so Leaflet's z-indexes (200-600) don't bleed over the mobile sidebar */}
       <div className="relative isolate shrink-0 border-b border-[--color-border]" style={{ height: mapHeight }}>
-        {records.length === 0 ? (
+        {allRecords.length === 0 ? (
           <div className="flex h-full items-center justify-center bg-[--color-surface]">
             <div className="text-center">
               <MapPin className="mx-auto h-10 w-10 text-[--color-muted] opacity-30" />
@@ -1655,7 +1777,7 @@ export function TravelManager() {
           </div>
         ) : (
           <TravelMap
-            records={records}
+            records={allRecords}
             selectedId={selectedId}
             onSelectRecord={setSelectedId}
           />
@@ -1681,11 +1803,11 @@ export function TravelManager() {
       </div>
 
       {/* Legend */}
-      {records.length > 0 && <Legend />}
+      {allRecords.length > 0 && <Legend />}
 
       {/* Cards grid */}
       <div className="flex-1 overflow-y-auto px-4 py-4">
-        {records.length === 0 ? (
+        {allRecords.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-16 gap-3">
             <MapPin className="h-12 w-12 text-[--color-muted] opacity-20" />
             <p className="text-sm text-[--color-muted]">No trips yet. Add your first trip!</p>
@@ -1694,18 +1816,22 @@ export function TravelManager() {
             </Button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-            {records.map((r, i) => (
-              <TripCard
-                key={r.id}
-                record={r}
-                color={TRIP_COLORS[i % TRIP_COLORS.length] ?? "#6b7280"}
-                selected={selectedId === r.id}
-                onSelect={() => { setSelectedId(r.id); setDetailId(r.id); }}
-                onEdit={() => setModal({ mode: "edit", record: r })}
-                onDelete={() => handleDelete(r.id)}
-              />
-            ))}
+          <div className="space-y-6">
+            {records.length > 0 && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                {records.map((r, i) => card(r, i))}
+              </div>
+            )}
+            {sharedRecords.length > 0 && (
+              <section className="space-y-2">
+                <h2 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-[--color-muted]">
+                  <Users className="h-3.5 w-3.5" /> Shared with me
+                </h2>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                  {sharedRecords.map((r, i) => card(r, records.length + i))}
+                </div>
+              </section>
+            )}
           </div>
         )}
       </div>
@@ -1734,7 +1860,7 @@ export function TravelManager() {
       {detailRecord && (
         <TravelDetailPanel
           record={detailRecord}
-          color={TRIP_COLORS[detailIndex % TRIP_COLORS.length] ?? "#6b7280"}
+          color={colorOf(detailIndex)}
           onClose={() => setDetailId(null)}
           onUpdate={load}
           expensesCache={expensesCache}

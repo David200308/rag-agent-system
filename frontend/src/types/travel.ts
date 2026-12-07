@@ -80,6 +80,73 @@ export interface TravelRecord {
   allowChat:  boolean;    // opt-in, default false: expose this trip to the chat agent
   createdAt:  string;
   updatedAt:  string;
+  // Present only on trips someone else shared with me; absent on my own trips.
+  shared?:    SharedAccess;
+}
+
+// ── Sharing ────────────────────────────────────────────────────────────────────
+
+/** READ = view only; WRITE = view + edit basic info and every shared section. */
+export type SharePermission = "READ" | "WRITE";
+
+/** Opt-in sections. Basic info (Detail + Transport) is always shared. */
+export type ShareSection = "expense" | "memories" | "files";
+
+export const SHARE_SECTIONS: { id: ShareSection; icon: string; label: string }[] = [
+  { id: "expense",  icon: "💰", label: "Expense" },
+  { id: "memories", icon: "📸", label: "Memories" },
+  { id: "files",    icon: "📎", label: "Files" },
+];
+
+/** A share as the trip owner sees it. */
+export interface TripShare {
+  id:           string;
+  tripId:       string;
+  granteeEmail: string;
+  permission:   SharePermission;
+  expense:      boolean;
+  memories:     boolean;
+  files:        boolean;
+  createdAt:    string;
+  updatedAt:    string;
+}
+
+/** What I'm allowed to do with a trip someone shared with me. */
+export interface SharedAccess {
+  ownerEmail: string | null;
+  permission: SharePermission;
+  expense:    boolean;
+  memories:   boolean;
+  files:      boolean;
+}
+
+/** Wire shape of GET /api/travel/shared. */
+export interface SharedTripDto extends SharedAccess {
+  id:        string;
+  title:     string;
+  startDate: string;
+  endDate:   string;
+  stops:     TravelStop[];
+  notes?:    string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export function sharedTripToRecord(d: SharedTripDto): TravelRecord {
+  return {
+    id: d.id, ownerEmail: d.ownerEmail ?? "", title: d.title,
+    startDate: d.startDate, endDate: d.endDate, stops: d.stops ?? [], notes: d.notes,
+    allowChat: false, createdAt: d.createdAt, updatedAt: d.updatedAt,
+    shared: {
+      ownerEmail: d.ownerEmail, permission: d.permission,
+      expense: d.expense, memories: d.memories, files: d.files,
+    },
+  };
+}
+
+/** Can the current user edit this trip's basic info? */
+export function canEditTrip(r: TravelRecord): boolean {
+  return !r.shared || r.shared.permission === "WRITE";
 }
 
 export function parseTripExpenseData(expenses: unknown[]): TripExpenseData | null {

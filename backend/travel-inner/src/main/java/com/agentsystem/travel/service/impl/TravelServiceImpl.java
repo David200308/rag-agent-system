@@ -11,6 +11,7 @@ import com.agentsystem.travel.repository.TravelFileRepository;
 import com.agentsystem.travel.repository.TravelMemoryRepository;
 import com.agentsystem.travel.repository.TravelRecordRepository;
 import com.agentsystem.travel.repository.TravelRecordSummaryProjection;
+import com.agentsystem.travel.repository.TravelShareRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -30,6 +31,7 @@ public class TravelServiceImpl implements TravelService {
     private final TravelRecordRepository repo;
     private final TravelFileRepository   fileRepo;
     private final TravelMemoryRepository memoryRepo;
+    private final TravelShareRepository  shareRepo;
     private final ObjectMapper           mapper;
 
     @Transactional(readOnly = true)
@@ -77,6 +79,7 @@ public class TravelServiceImpl implements TravelService {
             // File/memory metadata goes with the trip; agent-system-rest deletes the stored bytes.
             fileRepo.deleteByTripIdAndOwnerUuid(id, ownerUuid);
             memoryRepo.deleteByTripIdAndOwnerUuid(id, ownerUuid);
+            shareRepo.deleteByTripIdAndOwnerUuid(id, ownerUuid);
             repo.delete(r);
         });
     }

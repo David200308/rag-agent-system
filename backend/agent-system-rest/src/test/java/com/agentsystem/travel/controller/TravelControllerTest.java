@@ -14,6 +14,7 @@ import java.util.List;
 import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -22,10 +23,24 @@ class TravelControllerTest {
     @Mock TravelInnerClient client;
     @Mock com.agentsystem.storage.StorageClient storage;
     @Mock HttpServletRequest request;
+    @Mock com.agentsystem.travel.TravelAccessService access;
     @InjectMocks TravelController controller;
 
     private void stubUuid(String uuid) {
         when(request.getAttribute("authenticatedUserUuid")).thenReturn(uuid);
+        // The caller owns every trip unless a test says otherwise.
+        lenient().when(access.actingOwner(anyString(), eq(uuid), any(), anyBoolean())).thenReturn(uuid);
+        lenient().when(access.access(anyString(), eq(uuid)))
+                .thenReturn(new TravelInnerClient.TripAccess("id-1", uuid, "OWNER", true, true, true));
+    }
+
+    private void stubGrantee(String uuid, String role, boolean expense) {
+        when(request.getAttribute("authenticatedUserUuid")).thenReturn(uuid);
+        var a = new TravelInnerClient.TripAccess("id-1", "owner-uuid", role, expense, false, false);
+        lenient().when(access.access("id-1", uuid)).thenReturn(a);
+        lenient().when(access.actingOwner(eq("id-1"), eq(uuid), any(), anyBoolean())).thenAnswer(inv ->
+                com.agentsystem.travel.TravelAccessService.allows(a, inv.getArgument(2), inv.getArgument(3))
+                        ? "owner-uuid" : null);
     }
 
     // ── list ──────────────────────────────────────────────────────────────────
@@ -120,15 +135,75 @@ class TravelControllerTest {
     }
 
     @Test
-    void update_wrongOwner_returns403() {
+    void update_noAccess_returns404() {
         stubUuid("other@test.com");
-        Map<String, Object> body = Map.of("title", "X");
-        when(client.update("id-1", "other@test.com", body))
-                .thenThrow(new SecurityException("Forbidden"));
+        when(access.access("id-1", "other@test.com")).thenReturn(null);
 
-        ResponseEntity<Object> resp = controller.update("id-1", body, request);
+        ResponseEntity<Object> resp = controller.update("id-1", Map.of("title", "X"), request);
+
+        assertThat(resp.getStatusCode().value()).isEqualTo(404);
+        verify(client, never()).update(any(), any(), any());
+    }
+
+    // ── shared access ─────────────────────────────────────────────────────────
+
+    @Test
+    void update_readOnlyGrantee_returns403() {
+        stubGrantee("friend", "READ", true);
+
+        ResponseEntity<Object> resp = controller.update("id-1", Map.of("title", "X"), request);
 
         assertThat(resp.getStatusCode().value()).isEqualTo(403);
+        verify(client, never()).update(any(), any(), any());
+    }
+
+    @Test
+    void update_writeGrantee_actsAsOwner_andCannotTouchAllowChatOrUnsharedExpenses() {
+        stubGrantee("friend", "WRITE", false);
+        Map<String, Object> body = Map.of("title", "New", "allowChat", true, "expenses", List.of());
+
+        controller.update("id-1", body, request);
+
+        verify(client).update("id-1", "owner-uuid", Map.of("title", "New"));
+    }
+
+    @Test
+    void update_writeGrantee_withExpenseShared_canSaveExpenses() {
+        stubGrantee("friend", "WRITE", true);
+        Map<String, Object> body = Map.of("expenses", List.of());
+
+        controller.update("id-1", body, request);
+
+        verify(client).update("id-1", "owner-uuid", Map.of("expenses", List.of()));
+    }
+
+    @Test
+    void update_writeGrantee_onlyForbiddenFields_returns403() {
+        stubGrantee("friend", "WRITE", true);
+
+        ResponseEntity<Object> resp = controller.update("id-1", Map.of("allowChat", true), request);
+
+        assertThat(resp.getStatusCode().value()).isEqualTo(403);
+    }
+
+    @Test
+    void expenses_granteeWithoutExpenseSection_returns404() {
+        stubGrantee("friend", "WRITE", false);
+
+        ResponseEntity<List<Object>> resp = controller.expenses("id-1", request);
+
+        assertThat(resp.getStatusCode().value()).isEqualTo(404);
+        verify(client, never()).getExpenses(any(), any());
+    }
+
+    @Test
+    void expenses_granteeWithExpenseSection_readsAsOwner() {
+        stubGrantee("friend", "READ", true);
+        when(client.getExpenses("id-1", "owner-uuid")).thenReturn(List.of());
+
+        ResponseEntity<List<Object>> resp = controller.expenses("id-1", request);
+
+        assertThat(resp.getStatusCode().value()).isEqualTo(200);
     }
 
     // ── delete ────────────────────────────────────────────────────────────────

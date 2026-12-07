@@ -235,7 +235,7 @@ function FolderGlyph({ className = "h-12 w-12" }: { className?: string }) {
  * Drag a file onto a folder to move it there; drop files from your computer onto a folder to
  * upload straight into that category.
  */
-export function TravelFilesTab({ tripId }: { tripId: string }) {
+export function TravelFilesTab({ tripId, readOnly = false }: { tripId: string; readOnly?: boolean }) {
   const [files, setFiles]           = useState<TravelFile[]>([]);
   const [allCategories, setAllCats] = useState<string[]>([]);
   const [loading, setLoading]       = useState(true);
@@ -376,7 +376,7 @@ export function TravelFilesTab({ tripId }: { tripId: string }) {
 
   // ── drag & drop ──────────────────────────────────────────────────────────
 
-  const fileDragProps = (f: TravelFile) => ({
+  const fileDragProps = (f: TravelFile) => readOnly ? {} : ({
     draggable: true,
     onDragStart: (e: React.DragEvent) => {
       e.dataTransfer.setData(DRAG_TYPE, f.id);
@@ -385,7 +385,7 @@ export function TravelFilesTab({ tripId }: { tripId: string }) {
   });
 
   /** Drop target that moves a dragged file into `category` (null = top level), or uploads OS files into it. */
-  const dropProps = (category: string | null, key: string) => ({
+  const dropProps = (category: string | null, key: string) => readOnly ? {} : ({
     onDragOver: (e: React.DragEvent) => {
       e.preventDefault();
       e.stopPropagation();
@@ -416,6 +416,11 @@ export function TravelFilesTab({ tripId }: { tripId: string }) {
   const PILL_EMPTY = "rounded-full border border-dashed border-[--color-border] px-2 py-0.5 hover:border-[--color-primary]/50";
 
   function categoryPill(f: TravelFile) {
+    if (readOnly) {
+      return f.category
+        ? <span className="rounded-full bg-[--color-primary]/10 px-2 py-0.5 text-[--color-primary]">{f.category}</span>
+        : null;
+    }
     if (editingId === f.id) {
       return (
         <CategoryEditor value={f.category} suggestionsId={suggestionsId}
@@ -439,10 +444,12 @@ export function TravelFilesTab({ tripId }: { tripId: string }) {
       <button onClick={(e) => { e.stopPropagation(); void download(f); }} title="Download" className={iconBtn}>
         <Download className="h-3.5 w-3.5" />
       </button>
-      <button onClick={(e) => { e.stopPropagation(); void remove(f); }} title="Delete"
-              className="rounded-md p-1.5 text-[--color-muted] hover:bg-red-500/10 hover:text-red-500">
-        <Trash2 className="h-3.5 w-3.5" />
-      </button>
+      {!readOnly && (
+        <button onClick={(e) => { e.stopPropagation(); void remove(f); }} title="Delete"
+                className="rounded-md p-1.5 text-[--color-muted] hover:bg-red-500/10 hover:text-red-500">
+          <Trash2 className="h-3.5 w-3.5" />
+        </button>
+      )}
     </div>
   );
 
@@ -460,7 +467,7 @@ export function TravelFilesTab({ tripId }: { tripId: string }) {
           <span>{formatSize(f.sizeBytes)}</span>
           <span>{new Date(f.createdAt).toLocaleDateString()}</span>
           {!showCategory && editingId === f.id && categoryPill(f)}
-          {!showCategory && editingId !== f.id && (
+          {!showCategory && editingId !== f.id && !readOnly && (
             <button onClick={() => setEditingId(f.id)} className="hover:text-[--color-primary]"
                     title="Move to another folder">
               Move…
@@ -483,17 +490,21 @@ export function TravelFilesTab({ tripId }: { tripId: string }) {
         <div onClick={(e) => e.stopPropagation()}>{categoryPill(f)}</div>
       ) : (
         <div className="absolute right-1 top-1 hidden items-center rounded-md bg-[--color-surface-raised] shadow-sm group-hover:flex">
-          <button onClick={(e) => { e.stopPropagation(); setEditingId(f.id); }} title="Move to folder"
-                  className={iconBtn}>
-            <Tag className="h-3.5 w-3.5" />
-          </button>
+          {!readOnly && (
+            <button onClick={(e) => { e.stopPropagation(); setEditingId(f.id); }} title="Move to folder"
+                    className={iconBtn}>
+              <Tag className="h-3.5 w-3.5" />
+            </button>
+          )}
           <button onClick={(e) => { e.stopPropagation(); void download(f); }} title="Download" className={iconBtn}>
             <Download className="h-3.5 w-3.5" />
           </button>
-          <button onClick={(e) => { e.stopPropagation(); void remove(f); }} title="Delete"
-                  className="rounded-md p-1.5 text-[--color-muted] hover:bg-red-500/10 hover:text-red-500">
-            <Trash2 className="h-3.5 w-3.5" />
-          </button>
+          {!readOnly && (
+            <button onClick={(e) => { e.stopPropagation(); void remove(f); }} title="Delete"
+                    className="rounded-md p-1.5 text-[--color-muted] hover:bg-red-500/10 hover:text-red-500">
+              <Trash2 className="h-3.5 w-3.5" />
+            </button>
+          )}
         </div>
       )}
     </div>
@@ -587,7 +598,9 @@ export function TravelFilesTab({ tripId }: { tripId: string }) {
         <div className="flex flex-col items-center gap-2 py-10 text-center">
           <span className="text-3xl opacity-40">📎</span>
           <p className="text-sm text-[--color-muted]">
-            No files yet — upload tickets, bookings or itineraries. Give them a category to group them into folders.
+            {readOnly
+              ? "No files have been added to this trip yet."
+              : "No files yet — upload tickets, bookings or itineraries. Give them a category to group them into folders."}
           </p>
         </div>
       );
@@ -607,12 +620,12 @@ export function TravelFilesTab({ tripId }: { tripId: string }) {
 
   return (
     <div className="space-y-3"
-         onDragOver={(e) => { if (!e.dataTransfer.types.includes(DRAG_TYPE)) { e.preventDefault(); setDragOver(true); } }}
+         onDragOver={(e) => { if (!readOnly && !e.dataTransfer.types.includes(DRAG_TYPE)) { e.preventDefault(); setDragOver(true); } }}
          onDragLeave={(e) => { if (e.currentTarget === e.target) setDragOver(false); }}
          onDrop={(e) => {
            e.preventDefault();
            setDragOver(false);
-           if (!e.dataTransfer.types.includes(DRAG_TYPE) && e.dataTransfer.files.length) {
+           if (!readOnly && !e.dataTransfer.types.includes(DRAG_TYPE) && e.dataTransfer.files.length) {
              void uploadFiles(e.dataTransfer.files);
            }
          }}>
@@ -621,6 +634,11 @@ export function TravelFilesTab({ tripId }: { tripId: string }) {
       </datalist>
 
       {/* Upload */}
+      {readOnly ? (
+        <p className="rounded-md bg-[--color-border]/40 px-3 py-1.5 text-xs text-[--color-muted]">
+          View only — you can preview and download these files.
+        </p>
+      ) : (
       <div className={`rounded-lg border border-dashed p-3 transition-colors ${
              dragOver ? "border-[--color-primary] bg-[--color-primary]/5" : "border-[--color-border]"
            }`}>
@@ -645,12 +663,13 @@ export function TravelFilesTab({ tripId }: { tripId: string }) {
             />
           </div>
           <p className="text-[11px] text-[--color-muted]">
-            or drop here · PDF, HTML, Markdown, TXT · max 8 MB each · private, not visible to chat
+            or drop here · PDF, HTML, Markdown, TXT · max 8 MB each · not visible to chat
           </p>
         </div>
         <input ref={inputRef} type="file" multiple accept={ACCEPT} className="hidden"
                onChange={(e) => e.target.files && void uploadFiles(e.target.files)} />
       </div>
+      )}
 
       {error && (
         <div className="flex items-start justify-between gap-2 rounded-md border border-red-500/30 bg-red-500/5 px-3 py-2">
@@ -706,7 +725,7 @@ export function TravelFilesTab({ tripId }: { tripId: string }) {
       {/* Content */}
       {renderContent()}
 
-      {files.length > 0 && !q && (
+      {files.length > 0 && !q && !readOnly && (
         <p className="text-[11px] text-[--color-muted]">
           Tip: drag a file onto a folder to move it{view === "grid" ? " (or onto “All files” to un-file it)" : ""}.
         </p>

@@ -88,8 +88,9 @@ function LiveBadge({ active = false }: { active?: boolean }) {
 
 // ── Viewer (lightbox) ──────────────────────────────────────────────────────────
 
-function Viewer({ tripId, list, index, setIndex, onClose, onChanged, onDeleted, locationSuggestions, suggestionsId }: {
+function Viewer({ tripId, list, index, setIndex, onClose, onChanged, onDeleted, locationSuggestions, suggestionsId, readOnly }: {
   tripId: string;
+  readOnly: boolean;
   list: Memory[];
   index: number;
   setIndex: (i: number) => void;
@@ -269,6 +270,16 @@ function Viewer({ tripId, list, index, setIndex, onClose, onChanged, onDeleted, 
         <datalist id={suggestionsId}>
           {locationSuggestions.map((l) => <option key={l} value={l} />)}
         </datalist>
+        {readOnly ? (
+          <div className="space-y-2.5 text-sm">
+            {m.caption && <p className="whitespace-pre-line">{m.caption}</p>}
+            {m.location && (
+              <p className="flex items-center gap-1.5 text-white/75"><MapPin className="h-3.5 w-3.5" /> {m.location}</p>
+            )}
+            {formatTaken(m) && <p className="text-white/60">{formatTaken(m)}</p>}
+            {!m.caption && !m.location && !formatTaken(m) && <p className="text-white/45">No details added.</p>}
+          </div>
+        ) : (
         <div className="space-y-3">
           <label className="block space-y-1">
             <span className="text-[11px] uppercase tracking-wide text-white/45">Caption</span>
@@ -298,6 +309,7 @@ function Viewer({ tripId, list, index, setIndex, onClose, onChanged, onDeleted, 
             {saving ? "Saving…" : "Save"}
           </button>
         </div>
+        )}
 
         {error && <p className="rounded-md bg-red-500/15 px-2.5 py-1.5 text-xs text-red-300">{error}</p>}
 
@@ -316,6 +328,7 @@ function Viewer({ tripId, list, index, setIndex, onClose, onChanged, onDeleted, 
              className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-white/10">
             <Download className="h-4 w-4" /> Download original
           </a>
+          {!readOnly && (<>
           <button onClick={() => movInput.current?.click()} disabled={busy}
                   className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-white/10 disabled:opacity-40">
             <LiveBadge /> {m.live ? "Replace Live video (.mov)" : "Add Live video (.mov)"}
@@ -332,6 +345,7 @@ function Viewer({ tripId, list, index, setIndex, onClose, onChanged, onDeleted, 
           </button>
           <input ref={movInput} type="file" accept="video/quicktime,.mov" className="hidden"
                  onChange={(e) => { const f = e.target.files?.[0]; if (f) void attachVideo(f); }} />
+          </>)}
         </div>
       </aside>
     </div>,
@@ -341,9 +355,10 @@ function Viewer({ tripId, list, index, setIndex, onClose, onChanged, onDeleted, 
 
 // ── Main tab ───────────────────────────────────────────────────────────────────
 
-export function TravelMemoryTab({ tripId, stops }: {
+export function TravelMemoryTab({ tripId, stops, readOnly = false }: {
   tripId: string;
   stops: { city: string; country: string }[];
+  readOnly?: boolean;
 }) {
   const [memories, setMemories] = useState<Memory[]>([]);
   const [loading, setLoading]   = useState(true);
@@ -441,7 +456,9 @@ export function TravelMemoryTab({ tripId, stops }: {
     content = (
       <div className="flex flex-col items-center gap-2 py-12 text-center">
         <span className="text-3xl opacity-40">📸</span>
-        <p className="text-sm text-[--color-muted]">No photos yet. Add the moments from this trip.</p>
+        <p className="text-sm text-[--color-muted]">
+          {readOnly ? "No photos have been added to this trip yet." : "No photos yet. Add the moments from this trip."}
+        </p>
       </div>
     );
   } else if (visible.length === 0) {
@@ -481,15 +498,20 @@ export function TravelMemoryTab({ tripId, stops }: {
   return (
     <div
       className="space-y-3"
-      onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
+      onDragOver={(e) => { if (readOnly) return; e.preventDefault(); setDragOver(true); }}
       onDragLeave={(e) => { if (e.currentTarget === e.target) setDragOver(false); }}
-      onDrop={(e) => { e.preventDefault(); setDragOver(false); if (!uploading) void upload(e.dataTransfer.files); }}
+      onDrop={(e) => { if (readOnly) return; e.preventDefault(); setDragOver(false); if (!uploading) void upload(e.dataTransfer.files); }}
     >
       <datalist id={`${suggestionsId}-batch`}>
         {locationSuggestions.map((l) => <option key={l} value={l} />)}
       </datalist>
 
       {/* Upload */}
+      {readOnly ? (
+        <p className="rounded-md bg-[--color-border]/40 px-3 py-1.5 text-xs text-[--color-muted]">
+          View only — you can browse and download these photos.
+        </p>
+      ) : (
       <div className={`rounded-lg border border-dashed p-3 transition-colors ${
         dragOver ? "border-[--color-primary] bg-[--color-primary]/5" : "border-[--color-border]"
       }`}>
@@ -511,7 +533,7 @@ export function TravelMemoryTab({ tripId, stops }: {
         </div>
         <p className="mt-2 text-[11px] text-[--color-muted]">
           or drop here · JPEG, PNG, HEIC/HEIF, RAW/DNG · max 8 MB each · Live Photos: include the .mov with the same name ·
-          location/date apply to this upload · private, not visible to chat
+          location/date apply to this upload · not visible to chat
         </p>
         <input ref={inputRef} type="file" multiple accept={PHOTO_ACCEPT} className="hidden"
                onChange={(e) => e.target.files && void upload(e.target.files)} />
@@ -527,6 +549,7 @@ export function TravelMemoryTab({ tripId, stops }: {
           </div>
         )}
       </div>
+      )}
 
       {error && (
         <div className="flex items-start justify-between gap-2 rounded-md border border-red-500/30 bg-red-500/5 px-3 py-2">
@@ -572,6 +595,7 @@ export function TravelMemoryTab({ tripId, stops }: {
           }}
           locationSuggestions={locationSuggestions}
           suggestionsId={suggestionsId}
+          readOnly={readOnly}
         />
       )}
     </div>

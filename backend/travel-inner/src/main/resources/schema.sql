@@ -59,3 +59,25 @@ CREATE TABLE IF NOT EXISTS travel_memories (
     created_at             TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP,
     INDEX idx_travel_memories_trip (trip_id, owner_uuid)
 );
+
+-- ── Travel shares (owner grants another registered user access to one trip) ──
+-- Basic info (detail + transport) is always visible to a grantee; expense, memories and
+-- files are each opt-in. permission READ = view only, WRITE = may also edit the trip's
+-- basic info and every shared section. Grantees can never delete the trip, change its
+-- shares or toggle allow_chat, and shared trips are never visible to a grantee's chat.
+CREATE TABLE IF NOT EXISTS travel_shares (
+    id              VARCHAR(36)   PRIMARY KEY,
+    trip_id         VARCHAR(36)   NOT NULL,
+    owner_uuid      VARCHAR(36)   NOT NULL,
+    owner_email     VARCHAR(255),
+    grantee_uuid    VARCHAR(36)   NOT NULL,
+    grantee_email   VARCHAR(255)  NOT NULL,
+    permission      VARCHAR(8)    NOT NULL DEFAULT 'READ',   -- READ | WRITE
+    share_expense   BOOLEAN       NOT NULL DEFAULT FALSE,
+    share_memories  BOOLEAN       NOT NULL DEFAULT FALSE,
+    share_files     BOOLEAN       NOT NULL DEFAULT FALSE,
+    created_at      TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at      TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE KEY uk_travel_share_grantee (trip_id, grantee_uuid),
+    INDEX idx_travel_shares_grantee (grantee_uuid)
+);

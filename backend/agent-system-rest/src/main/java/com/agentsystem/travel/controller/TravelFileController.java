@@ -1,6 +1,8 @@
 package com.agentsystem.travel.controller;
 
 import com.agentsystem.storage.StorageClient;
+import com.agentsystem.travel.TravelAccessService;
+import com.agentsystem.travel.TravelAccessService.Section;
 import com.agentsystem.travel.TravelInnerClient;
 import com.agentsystem.travel.TravelInnerClient.TravelFile;
 import io.swagger.v3.oas.annotations.Operation;
@@ -32,9 +34,11 @@ import java.util.Map;
  *
  * <p>Security model:
  * <ul>
- *   <li>Owner-only: every call is scoped to the JWT's user uuid; travel-inner returns 404 for
- *       trips/files the caller doesn't own, and content reads re-check the stored object's
- *       owner/entity in storage-inner as defence in depth.</li>
+ *   <li>Owner, or a user the owner shared the trip's Files section with (writes need WRITE
+ *       permission): {@link TravelAccessService} resolves the trip owner to act as, and
+ *       everything else gets 404. travel-inner re-scopes every call to that owner, and
+ *       content reads re-check the stored object's owner/entity in storage-inner as defence
+ *       in depth.</li>
  *   <li>Type allowlist by extension <em>and</em> content: PDFs must carry the {@code %PDF-}
  *       magic, text formats must be valid UTF-8 without NUL bytes. The client-supplied
  *       Content-Type is ignored.</li>
@@ -61,6 +65,7 @@ public class TravelFileController {
 
     private final TravelInnerClient client;
     private final StorageClient     storage;
+    private final TravelAccessService access;
 
     /** What the browser sees — deliberately omits the storage objectId. */
     public record FileView(String id, String tripId, String filename, String category,
@@ -117,8 +122,10 @@ public class TravelFileController {
     @GetMapping("/{tripId}/files")
     @Operation(summary = "List files attached to a trip")
     public ResponseEntity<?> list(@PathVariable String tripId, HttpServletRequest req) {
-        String owner = owner(req);
-        if (owner == null) return ResponseEntity.status(401).build();
+        String user = owner(req);
+        if (user == null) return ResponseEntity.status(401).build();
+        String owner = access.actingOwner(tripId, user, Section.FILES, false);
+        if (owner == null) return ResponseEntity.notFound().build();
         try {
             return ResponseEntity.ok(client.listFiles(tripId, owner).stream().map(FileView::of).toList());
         } catch (IllegalArgumentException | SecurityException e) {
@@ -136,8 +143,10 @@ public class TravelFileController {
             @RequestParam(value = "category", required = false) String category,
             HttpServletRequest req) {
 
-        String owner = owner(req);
-        if (owner == null) return ResponseEntity.status(401).build();
+        String user = owner(req);
+        if (user == null) return ResponseEntity.status(401).build();
+        String owner = access.actingOwner(tripId, user, Section.FILES, true);
+        if (owner == null) return ResponseEntity.notFound().build();
 
         if (file.isEmpty()) return bad("File is empty");
         if (file.getSize() > MAX_FILE_SIZE) {
@@ -206,8 +215,10 @@ public class TravelFileController {
     @Operation(summary = "Raw file bytes (owner only); always served as PDF or plain text")
     public ResponseEntity<?> content(@PathVariable String tripId, @PathVariable String fileId,
                                      HttpServletRequest req) {
-        String owner = owner(req);
-        if (owner == null) return ResponseEntity.status(401).build();
+        String user = owner(req);
+        if (user == null) return ResponseEntity.status(401).build();
+        String owner = access.actingOwner(tripId, user, Section.FILES, false);
+        if (owner == null) return ResponseEntity.notFound().build();
         try {
             TravelFile f = client.getFile(tripId, fileId, owner);
             if (f == null) return ResponseEntity.notFound().build();
@@ -246,8 +257,10 @@ public class TravelFileController {
     @Operation(summary = "Rename a file or change its category")
     public ResponseEntity<?> update(@PathVariable String tripId, @PathVariable String fileId,
                                     @RequestBody Map<String, Object> body, HttpServletRequest req) {
-        String owner = owner(req);
-        if (owner == null) return ResponseEntity.status(401).build();
+        String user = owner(req);
+        if (user == null) return ResponseEntity.status(401).build();
+        String owner = access.actingOwner(tripId, user, Section.FILES, true);
+        if (owner == null) return ResponseEntity.notFound().build();
 
         Map<String, Object> patch = new HashMap<>();
         if (body.containsKey("category")) {
@@ -290,8 +303,10 @@ public class TravelFileController {
     @Operation(summary = "Delete a file")
     public ResponseEntity<?> delete(@PathVariable String tripId, @PathVariable String fileId,
                                     HttpServletRequest req) {
-        String owner = owner(req);
-        if (owner == null) return ResponseEntity.status(401).build();
+        String user = owner(req);
+        if (user == null) return ResponseEntity.status(401).build();
+        String owner = access.actingOwner(tripId, user, Section.FILES, true);
+        if (owner == null) return ResponseEntity.notFound().build();
         try {
             TravelFile removed = client.deleteFile(tripId, fileId, owner);
             if (removed != null) deleteObjectQuietly(removed.objectId(), owner);

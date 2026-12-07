@@ -30,12 +30,13 @@ class TravelServiceImplTest {
     @Mock TravelRecordRepository repo;
     @Mock TravelFileRepository fileRepo;
     @Mock TravelMemoryRepository memoryRepo;
+    @Mock com.agentsystem.travel.repository.TravelShareRepository shareRepo;
 
     TravelServiceImpl service;
 
     @BeforeEach
     void setUp() {
-        service = new TravelServiceImpl(repo, fileRepo, memoryRepo, new ObjectMapper());
+        service = new TravelServiceImpl(repo, fileRepo, memoryRepo, shareRepo, new ObjectMapper());
     }
 
     private TravelRecord makeRecord(String id, String email) {

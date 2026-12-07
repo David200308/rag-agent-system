@@ -27,10 +27,15 @@ class TravelFileControllerTest {
     @Mock TravelInnerClient client;
     @Mock StorageClient storage;
     @Mock HttpServletRequest request;
+    @Mock com.agentsystem.travel.TravelAccessService access;
     @InjectMocks TravelFileController controller;
 
     private void as(String uuid) {
         when(request.getAttribute("authenticatedUserUuid")).thenReturn(uuid);
+        // The caller owns every trip unless a test says otherwise.
+        if (uuid != null) {
+            lenient().when(access.actingOwner(anyString(), eq(uuid), any(), anyBoolean())).thenReturn(uuid);
+        }
     }
 
     private TravelFile file(String contentType) {
@@ -186,5 +191,46 @@ class TravelFileControllerTest {
     void safeFilename_stripsPathsAndBidi() {
         assertThat(TravelFileController.safeFilename("C:\\Users\\x\\a\u202Etxt.md")).isEqualTo("atxt.md");
         assertThat(TravelFileController.safeFilename("/..")).isNull();
+    }
+
+    // ── shared access ─────────────────────────────────────────────────────────
+
+    @Test
+    void list_userWithoutFilesAccess_404_andNeverCallsDownstream() {
+        when(request.getAttribute("authenticatedUserUuid")).thenReturn("friend");
+        when(access.actingOwner("t1", "friend", com.agentsystem.travel.TravelAccessService.Section.FILES, false))
+                .thenReturn(null);
+
+        ResponseEntity<?> r = controller.list("t1", request);
+
+        assertThat(r.getStatusCode().value()).isEqualTo(404);
+        verifyNoInteractions(client, storage);
+    }
+
+    @Test
+    void delete_readOnlyGrantee_404() {
+        when(request.getAttribute("authenticatedUserUuid")).thenReturn("friend");
+        when(access.actingOwner("t1", "friend", com.agentsystem.travel.TravelAccessService.Section.FILES, true))
+                .thenReturn(null);
+
+        ResponseEntity<?> r = controller.delete("t1", "f1", request);
+
+        assertThat(r.getStatusCode().value()).isEqualTo(404);
+        verifyNoInteractions(client, storage);
+    }
+
+    @Test
+    void content_grantee_readsOwnersObject() {
+        when(request.getAttribute("authenticatedUserUuid")).thenReturn("friend");
+        when(access.actingOwner("t1", "friend", com.agentsystem.travel.TravelAccessService.Section.FILES, false))
+                .thenReturn("alice");
+        when(client.getFile("t1", "f1", "alice")).thenReturn(file("text/plain"));
+        when(storage.getObject("obj-1")).thenReturn(
+                new StorageClient.ObjectMetadata("obj-1", "key", "alice", TravelFileController.ENTITY_TYPE, "t1", "text/plain", 2, null));
+        when(storage.downloadObject("obj-1")).thenReturn("hi".getBytes());
+
+        ResponseEntity<?> r = controller.content("t1", "f1", request);
+
+        assertThat(r.getStatusCode().value()).isEqualTo(200);
     }
 }

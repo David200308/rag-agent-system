@@ -196,4 +196,66 @@ public class TravelInnerClient {
                 .uri("/internal/travel/{t}/memories/{m}?ownerUuid={o}", tripId, memoryId, ownerUuid)
                 .retrieve().body(TravelMemory.class);
     }
+    // ── Trip sharing ───────────────────────────────────────────────────────────
+    // Never used by TravelAgentTool — a grantee's chat never sees trips shared with them.
+
+    /** Mirrors travel-inner's TravelAccessDto. role is OWNER, READ or WRITE. */
+    public record TripAccess(String tripId, String ownerUuid, String role,
+                             boolean expense, boolean memories, boolean files) {
+        public boolean isOwner()  { return "OWNER".equals(role); }
+        public boolean canWrite() { return isOwner() || "WRITE".equals(role); }
+    }
+
+    /** Mirrors travel-inner's TravelShareDto. */
+    public record TripShare(String id, String tripId, String granteeEmail, String permission,
+                            boolean expense, boolean memories, boolean files,
+                            Instant createdAt, Instant updatedAt) {}
+
+    private static final ParameterizedTypeReference<List<TripShare>> SHARE_LIST_TYPE =
+            new ParameterizedTypeReference<>() {};
+
+    /** Throws IllegalArgumentException when the user has no access to the trip (or it doesn't exist). */
+    public TripAccess access(String tripId, String userUuid) {
+        return restClient.get()
+                .uri("/internal/travel/{t}/access?userUuid={u}", tripId, userUuid)
+                .retrieve().body(TripAccess.class);
+    }
+
+    public List<Object> sharedWith(String userUuid) {
+        List<Object> r = restClient.get()
+                .uri("/internal/travel/shared-with?userUuid={u}", userUuid)
+                .retrieve().body(LIST_TYPE);
+        return r != null ? r : List.of();
+    }
+
+    public void leave(String tripId, String userUuid) {
+        restClient.delete()
+                .uri("/internal/travel/{t}/membership?userUuid={u}", tripId, userUuid)
+                .retrieve().toBodilessEntity();
+    }
+
+    public List<TripShare> listShares(String tripId, String ownerUuid) {
+        List<TripShare> r = restClient.get()
+                .uri("/internal/travel/{t}/shares?ownerUuid={o}", tripId, ownerUuid)
+                .retrieve().body(SHARE_LIST_TYPE);
+        return r != null ? r : List.of();
+    }
+
+    public TripShare upsertShare(String tripId, String ownerUuid, Map<String, Object> body) {
+        return restClient.post()
+                .uri("/internal/travel/{t}/shares?ownerUuid={o}", tripId, ownerUuid)
+                .body(body).retrieve().body(TripShare.class);
+    }
+
+    public TripShare updateShare(String tripId, String shareId, String ownerUuid, Map<String, Object> body) {
+        return restClient.patch()
+                .uri("/internal/travel/{t}/shares/{s}?ownerUuid={o}", tripId, shareId, ownerUuid)
+                .body(body).retrieve().body(TripShare.class);
+    }
+
+    public void deleteShare(String tripId, String shareId, String ownerUuid) {
+        restClient.delete()
+                .uri("/internal/travel/{t}/shares/{s}?ownerUuid={o}", tripId, shareId, ownerUuid)
+                .retrieve().toBodilessEntity();
+    }
 }

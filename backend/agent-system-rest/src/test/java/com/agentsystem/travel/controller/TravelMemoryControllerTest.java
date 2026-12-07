@@ -28,12 +28,17 @@ class TravelMemoryControllerTest {
     @Mock TravelInnerClient client;
     @Mock StorageClient storage;
     @Mock HttpServletRequest request;
+    @Mock com.agentsystem.travel.TravelAccessService access;
     @InjectMocks TravelMemoryController controller;
 
     private static final byte[] JPEG = {(byte) 0xFF, (byte) 0xD8, (byte) 0xFF, (byte) 0xE0, 0, 0};
 
     private void as(String uuid) {
         when(request.getAttribute("authenticatedUserUuid")).thenReturn(uuid);
+        // The caller owns every trip unless a test says otherwise.
+        if (uuid != null) {
+            lenient().when(access.actingOwner(anyString(), eq(uuid), any(), anyBoolean())).thenReturn(uuid);
+        }
     }
 
     private TravelMemory memory(String video) {

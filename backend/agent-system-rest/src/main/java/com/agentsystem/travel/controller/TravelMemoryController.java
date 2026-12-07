@@ -3,6 +3,8 @@ package com.agentsystem.travel.controller;
 import com.agentsystem.storage.StorageClient;
 import com.agentsystem.travel.MediaSignature;
 import com.agentsystem.travel.MediaSignature.PhotoFormat;
+import com.agentsystem.travel.TravelAccessService;
+import com.agentsystem.travel.TravelAccessService.Section;
 import com.agentsystem.travel.TravelInnerClient;
 import com.agentsystem.travel.TravelInnerClient.TravelMemory;
 import io.swagger.v3.oas.annotations.Operation;
@@ -40,8 +42,8 @@ import java.util.Set;
  * The thumb/preview/video are sent as separate requests so no single request exceeds the
  * frontend proxy's 10 MB body limit.
  *
- * <p>Same security model as {@link TravelFileController}: owner-only (404 for anything not
- * owned), magic-byte validation of every part, objects re-checked in storage-inner before
+ * <p>Same security model as {@link TravelFileController}: owner, or a user the Memories
+ * section was shared with (writes need WRITE permission); 404 for anything else, magic-byte validation of every part, objects re-checked in storage-inner before
  * streaming, nosniff + sandbox CSP on every response, and never readable by the chat agent.
  */
 @Slf4j
@@ -63,6 +65,7 @@ public class TravelMemoryController {
 
     private final TravelInnerClient client;
     private final StorageClient     storage;
+    private final TravelAccessService access;
 
     /** What the browser sees — no storage object ids. */
     public record MemoryView(
@@ -91,8 +94,10 @@ public class TravelMemoryController {
     @GetMapping
     @Operation(summary = "List a trip's photo memories")
     public ResponseEntity<?> list(@PathVariable String tripId, HttpServletRequest req) {
-        String owner = owner(req);
-        if (owner == null) return ResponseEntity.status(401).build();
+        String user = owner(req);
+        if (user == null) return ResponseEntity.status(401).build();
+        String owner = access.actingOwner(tripId, user, Section.MEMORIES, false);
+        if (owner == null) return ResponseEntity.notFound().build();
         try {
             return ResponseEntity.ok(client.listMemories(tripId, owner).stream().map(MemoryView::of).toList());
         } catch (IllegalArgumentException | SecurityException e) {
@@ -116,8 +121,10 @@ public class TravelMemoryController {
             @RequestParam(value = "takenTime", required = false) String takenTime,
             HttpServletRequest req) {
 
-        String owner = owner(req);
-        if (owner == null) return ResponseEntity.status(401).build();
+        String user = owner(req);
+        if (user == null) return ResponseEntity.status(401).build();
+        String owner = access.actingOwner(tripId, user, Section.MEMORIES, true);
+        if (owner == null) return ResponseEntity.notFound().build();
 
         String filename = TravelFileController.safeFilename(original.getOriginalFilename());
         if (filename == null) return bad("Invalid filename");
@@ -181,8 +188,10 @@ public class TravelMemoryController {
                                         @RequestParam(value = "width", required = false) Integer width,
                                         @RequestParam(value = "height", required = false) Integer height,
                                         HttpServletRequest req) {
-        String owner = owner(req);
-        if (owner == null) return ResponseEntity.status(401).build();
+        String user = owner(req);
+        if (user == null) return ResponseEntity.status(401).build();
+        String owner = access.actingOwner(tripId, user, Section.MEMORIES, true);
+        if (owner == null) return ResponseEntity.notFound().build();
         Part p = read(file, MAX_PREVIEW, "Preview too large");
         if (p.error() != null) return p.error();
         if (!MediaSignature.isJpeg(p.bytes())) return bad("Preview must be a JPEG");
@@ -198,8 +207,10 @@ public class TravelMemoryController {
     @Operation(summary = "Attach the Live Photo video (.mov, max 8 MB)")
     public ResponseEntity<?> putVideo(@PathVariable String tripId, @PathVariable String memoryId,
                                       @RequestParam("file") MultipartFile file, HttpServletRequest req) {
-        String owner = owner(req);
-        if (owner == null) return ResponseEntity.status(401).build();
+        String user = owner(req);
+        if (user == null) return ResponseEntity.status(401).build();
+        String owner = access.actingOwner(tripId, user, Section.MEMORIES, true);
+        if (owner == null) return ResponseEntity.notFound().build();
         String name = TravelFileController.safeFilename(file.getOriginalFilename());
         Part p = read(file, MAX_VIDEO, "Live Photo video exceeds 8 MB limit");
         if (p.error() != null) return p.error();
@@ -215,8 +226,10 @@ public class TravelMemoryController {
     @Operation(summary = "Remove the Live Photo video (keeps the still photo)")
     public ResponseEntity<?> deleteVideo(@PathVariable String tripId, @PathVariable String memoryId,
                                          HttpServletRequest req) {
-        String owner = owner(req);
-        if (owner == null) return ResponseEntity.status(401).build();
+        String user = owner(req);
+        if (user == null) return ResponseEntity.status(401).build();
+        String owner = access.actingOwner(tripId, user, Section.MEMORIES, true);
+        if (owner == null) return ResponseEntity.notFound().build();
         try {
             TravelMemory m = client.getMemory(tripId, memoryId, owner);
             if (m == null) return ResponseEntity.notFound().build();
@@ -238,8 +251,10 @@ public class TravelMemoryController {
     @Operation(summary = "Edit caption, location, date (YYYY-MM-DD) or time (HH:mm); blank clears")
     public ResponseEntity<?> update(@PathVariable String tripId, @PathVariable String memoryId,
                                     @RequestBody Map<String, Object> body, HttpServletRequest req) {
-        String owner = owner(req);
-        if (owner == null) return ResponseEntity.status(401).build();
+        String user = owner(req);
+        if (user == null) return ResponseEntity.status(401).build();
+        String owner = access.actingOwner(tripId, user, Section.MEMORIES, true);
+        if (owner == null) return ResponseEntity.notFound().build();
 
         // Only user-editable fields pass through — object ids/sizes are set by this controller alone.
         Map<String, Object> patch = new HashMap<>();
@@ -265,8 +280,10 @@ public class TravelMemoryController {
     @Operation(summary = "Delete a photo memory and all its stored files")
     public ResponseEntity<?> delete(@PathVariable String tripId, @PathVariable String memoryId,
                                     HttpServletRequest req) {
-        String owner = owner(req);
-        if (owner == null) return ResponseEntity.status(401).build();
+        String user = owner(req);
+        if (user == null) return ResponseEntity.status(401).build();
+        String owner = access.actingOwner(tripId, user, Section.MEMORIES, true);
+        if (owner == null) return ResponseEntity.notFound().build();
         try {
             TravelMemory removed = client.deleteMemory(tripId, memoryId, owner);
             if (removed != null) objectIds(removed).forEach(id -> deleteQuietly(id, owner));
@@ -284,8 +301,10 @@ public class TravelMemoryController {
     @Operation(summary = "Stream a memory asset (owner only)")
     public ResponseEntity<?> asset(@PathVariable String tripId, @PathVariable String memoryId,
                                    @PathVariable String asset, HttpServletRequest req) {
-        String owner = owner(req);
-        if (owner == null) return ResponseEntity.status(401).build();
+        String user = owner(req);
+        if (user == null) return ResponseEntity.status(401).build();
+        String owner = access.actingOwner(tripId, user, Section.MEMORIES, false);
+        if (owner == null) return ResponseEntity.notFound().build();
         try {
             TravelMemory m = client.getMemory(tripId, memoryId, owner);
             if (m == null) return ResponseEntity.notFound().build();
