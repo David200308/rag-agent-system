@@ -12,9 +12,15 @@ final class TripMemoriesStore: ObservableObject {
     @Published var error: String?
     @Published var progress: (done: Int, total: Int, name: String)?
 
+    /// True on a trip shared with me without edit permission: browse and save only.
+    let readOnly: Bool
+
     private let service = TravelMediaService.shared
 
-    init(tripId: String) { self.tripId = tripId }
+    init(tripId: String, readOnly: Bool = false) {
+        self.tripId = tripId
+        self.readOnly = readOnly
+    }
 
     var sorted: [TravelMemory] { memories.sorted(by: TravelMemory.albumOrder) }
 
@@ -164,9 +170,11 @@ struct TripMemoriesView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                Button { adding = true } label: { Image(systemName: "plus") }
-                    .accessibilityLabel("Add photos")
-                    .disabled(store.progress != nil)
+                if !store.readOnly {
+                    Button { adding = true } label: { Image(systemName: "plus") }
+                        .accessibilityLabel("Add photos")
+                        .disabled(store.progress != nil)
+                }
             }
         }
         .sheet(isPresented: $adding) {
@@ -183,9 +191,14 @@ struct TripMemoriesView: View {
         VStack(spacing: 10) {
             Image(systemName: "photo.on.rectangle.angled").font(.largeTitle).foregroundStyle(Theme.inkFaint)
             Text("No photos yet").font(.headline).foregroundStyle(Theme.ink)
-            Text("Add the moments from this trip. Live Photos keep their motion.")
-                .font(.subheadline).foregroundStyle(Theme.inkSoft).multilineTextAlignment(.center)
-            Button("Add photos") { adding = true }.buttonStyle(.borderedProminent).tint(Theme.graphite)
+            if store.readOnly {
+                Text("No photos have been added to this trip yet.")
+                    .font(.subheadline).foregroundStyle(Theme.inkSoft).multilineTextAlignment(.center)
+            } else {
+                Text("Add the moments from this trip. Live Photos keep their motion.")
+                    .font(.subheadline).foregroundStyle(Theme.inkSoft).multilineTextAlignment(.center)
+                Button("Add photos") { adding = true }.buttonStyle(.borderedProminent).tint(Theme.graphite)
+            }
         }
         .frame(maxWidth: .infinity).padding(.top, 40).padding(.horizontal, 24)
     }
@@ -459,7 +472,11 @@ struct PhotoViewer: View {
             Spacer()
             Text("\(index + 1) of \(items.count)").font(.subheadline).foregroundStyle(.white.opacity(0.7))
             Spacer()
-            Button("Edit") { editing = current }.frame(minWidth: 44, minHeight: 44)
+            if store.readOnly {
+                Color.clear.frame(width: 44, height: 44)
+            } else {
+                Button("Edit") { editing = current }.frame(minWidth: 44, minHeight: 44)
+            }
         }
         .foregroundStyle(.white)
         .padding(.horizontal, 8)
@@ -497,11 +514,13 @@ struct PhotoViewer: View {
             }
             .accessibilityLabel("Save original")
             Spacer()
-            Button { editing = current } label: { Image(systemName: "info.circle") }.accessibilityLabel("Edit details")
-            Spacer()
-            Button { confirmDelete = true } label: { Image(systemName: "trash") }
-                .foregroundStyle(Color(red: 1, green: 0.54, blue: 0.5)).accessibilityLabel("Delete photo")
-            Spacer()
+            if !store.readOnly {
+                Button { editing = current } label: { Image(systemName: "info.circle") }.accessibilityLabel("Edit details")
+                Spacer()
+                Button { confirmDelete = true } label: { Image(systemName: "trash") }
+                    .foregroundStyle(Color(red: 1, green: 0.54, blue: 0.5)).accessibilityLabel("Delete photo")
+                Spacer()
+            }
             Button { if index < items.count - 1 { currentId = items[index + 1].id } } label: { Image(systemName: "chevron.right") }
                 .disabled(index >= items.count - 1).accessibilityLabel("Next photo")
         }

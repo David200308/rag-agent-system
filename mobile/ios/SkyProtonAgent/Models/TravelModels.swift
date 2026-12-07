@@ -246,6 +246,8 @@ struct TravelRecord: Codable, Identifiable {
     let allowChat: Bool
     let createdAt: String
     let updatedAt: String
+    /// Set only on trips someone else shared with me (built from `SharedTripDto`); nil on my own.
+    var shared: SharedAccess? = nil
 
     // `expenses` is deliberately absent here: `GET /api/v1/travel` (the list endpoint this struct
     // decodes) omits it entirely to avoid shipping every trip's expense history on load. Fetch a
@@ -297,4 +299,57 @@ struct TravelRecord: Codable, Identifiable {
     var routeLabel: String {
         stops.map(\.city).joined(separator: " → ")
     }
+}
+
+// MARK: – Sharing
+
+/// READ = view only; WRITE = view + edit basic info and every shared section.
+enum SharePermission: String, Codable, CaseIterable {
+    case read = "READ", write = "WRITE"
+
+    var label: String { self == .read ? "Can view" : "Can view & edit" }
+}
+
+/// What I may do with a trip someone shared with me. Detail + Transport are always included.
+struct SharedAccess: Codable, Equatable {
+    let ownerEmail: String?
+    let permission: SharePermission
+    let expense: Bool
+    let memories: Bool
+    let files: Bool
+}
+
+/// `GET /api/v1/travel/shared` — basic info only (no expenses, owner uuid or allowChat).
+struct SharedTripDto: Decodable {
+    let id: String
+    let title: String
+    let startDate: String
+    let endDate: String
+    let stops: [TravelStop]?
+    let notes: String?
+    let createdAt: String
+    let updatedAt: String
+    let ownerEmail: String?
+    let permission: SharePermission
+    let expense: Bool
+    let memories: Bool
+    let files: Bool
+
+    var record: TravelRecord {
+        TravelRecord(id: id, title: title, startDate: startDate, endDate: endDate, stops: stops ?? [],
+                     notes: notes, allowChat: false, createdAt: createdAt, updatedAt: updatedAt,
+                     shared: SharedAccess(ownerEmail: ownerEmail, permission: permission,
+                                          expense: expense, memories: memories, files: files))
+    }
+}
+
+/// A share as the trip owner sees it.
+struct TripShare: Decodable, Identifiable, Equatable {
+    let id: String
+    let tripId: String
+    let granteeEmail: String
+    var permission: SharePermission
+    var expense: Bool
+    var memories: Bool
+    var files: Bool
 }

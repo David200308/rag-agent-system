@@ -12,9 +12,15 @@ final class TripFilesStore: ObservableObject {
     @Published var uploading = false
     @Published var error: String?
 
+    /// True on a trip shared with me without edit permission: browse, preview and save only.
+    let readOnly: Bool
+
     private let service = TravelMediaService.shared
 
-    init(tripId: String) { self.tripId = tripId }
+    init(tripId: String, readOnly: Bool = false) {
+        self.tripId = tripId
+        self.readOnly = readOnly
+    }
 
     struct Folder: Identifiable, Hashable {
         var id: String { name }
@@ -149,9 +155,11 @@ struct TripFilesView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                Button { importing = true } label: { Image(systemName: "plus") }
-                    .accessibilityLabel("Upload files")
-                    .disabled(store.uploading)
+                if !store.readOnly {
+                    Button { importing = true } label: { Image(systemName: "plus") }
+                        .accessibilityLabel("Upload files")
+                        .disabled(store.uploading)
+                }
             }
         }
         .fileImporter(isPresented: $importing, allowedContentTypes: TripFilesStore.importTypes,
@@ -177,7 +185,9 @@ struct TripFilesView: View {
     }
 
     private var footer: some View {
-        Text("\(store.files.count) files · Touch and hold to move, rename or delete. Drag a file onto a folder to move it. Private — chat can never read these.")
+        Text(store.readOnly
+             ? "\(store.files.count) files · View only — tap a file to preview or save a copy. Chat can never read these."
+             : "\(store.files.count) files · Touch and hold to move, rename or delete. Drag a file onto a folder to move it. Chat can never read these.")
             .font(.footnote).foregroundStyle(Theme.inkSoft)
     }
 
@@ -214,7 +224,7 @@ struct TripFilesView: View {
                         set: { if $0 { expanded.insert(folder.name) } else { expanded.remove(folder.name) } })
                     ) {
                         ForEach(folder.files) { f in
-                            FileRow(file: f, showCategory: false, actions: $actions)
+                            FileRow(file: f, showCategory: false, readOnly: store.readOnly, actions: $actions)
                                 .listRowInsets(EdgeInsets(top: 0, leading: 8, bottom: 0, trailing: 0))
                         }
                     } label: {
@@ -225,10 +235,10 @@ struct TripFilesView: View {
                             Text("\(folder.files.count)").font(.subheadline).foregroundStyle(Theme.inkSoft)
                         }
                     }
-                    .dropDestination(for: String.self) { ids, _ in moveDropped(ids, to: folder.name) }
+                    .dropDestination(for: String.self) { ids, _ in !store.readOnly && moveDropped(ids, to: folder.name) }
                 }
                 ForEach(store.looseFiles) { f in
-                    FileRow(file: f, showCategory: false, actions: $actions)
+                    FileRow(file: f, showCategory: false, readOnly: store.readOnly, actions: $actions)
                         .listRowInsets(EdgeInsets())
                 }
             } footer: { footer }
@@ -242,9 +252,14 @@ struct TripFilesView: View {
         VStack(spacing: 10) {
             Image(systemName: "doc.on.doc").font(.largeTitle).foregroundStyle(Theme.inkFaint)
             Text("No files yet").font(.headline).foregroundStyle(Theme.ink)
-            Text("Upload tickets, bookings or itineraries — PDF, HTML, Markdown or TXT, up to 8 MB each. Give them a folder to group them.")
-                .font(.subheadline).foregroundStyle(Theme.inkSoft).multilineTextAlignment(.center)
-            Button("Upload files") { importing = true }.buttonStyle(.borderedProminent).tint(Theme.graphite)
+            if store.readOnly {
+                Text("Nothing has been added to this trip yet.")
+                    .font(.subheadline).foregroundStyle(Theme.inkSoft).multilineTextAlignment(.center)
+            } else {
+                Text("Upload tickets, bookings or itineraries — PDF, HTML, Markdown or TXT, up to 8 MB each. Give them a folder to group them.")
+                    .font(.subheadline).foregroundStyle(Theme.inkSoft).multilineTextAlignment(.center)
+                Button("Upload files") { importing = true }.buttonStyle(.borderedProminent).tint(Theme.graphite)
+            }
         }
         .frame(maxWidth: .infinity).padding(.top, 40)
     }
@@ -259,11 +274,11 @@ struct TripFilesView: View {
                 }
                 .buttonStyle(.plain)
                 .dropDestination(for: String.self) { ids, _ in
-                    moveDropped(ids, to: folder.name)
+                    !store.readOnly && moveDropped(ids, to: folder.name)
                 }
             }
             ForEach(store.looseFiles) { file in
-                FileTile(file: file, actions: $actions)
+                FileTile(file: file, readOnly: store.readOnly, actions: $actions)
             }
         }
     }
@@ -293,7 +308,7 @@ struct TripFolderView: View {
                 if let e = store.error { MediaErrorBanner(message: e) { store.error = nil } }
                 if store.uploading { ProgressView("Uploading…").frame(maxWidth: .infinity) }
                 LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8, alignment: .top), count: 3), spacing: 20) {
-                    ForEach(list) { file in FileTile(file: file, actions: $actions) }
+                    ForEach(list) { file in FileTile(file: file, readOnly: store.readOnly, actions: $actions) }
                 }
                 if list.isEmpty && !query.isEmpty {
                     Text("No files match.").font(.subheadline).foregroundStyle(Theme.inkSoft).frame(maxWidth: .infinity)
@@ -308,9 +323,11 @@ struct TripFolderView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                Button { importing = true } label: { Image(systemName: "plus") }
-                    .accessibilityLabel("Upload into \(folder)")
-                    .disabled(store.uploading)
+                if !store.readOnly {
+                    Button { importing = true } label: { Image(systemName: "plus") }
+                        .accessibilityLabel("Upload into \(folder)")
+                        .disabled(store.uploading)
+                }
             }
         }
         .fileImporter(isPresented: $importing, allowedContentTypes: TripFilesStore.importTypes,
@@ -342,6 +359,7 @@ private struct FolderTile: View {
 
 private struct FileTile: View {
     let file: TravelFile
+    var readOnly = false
     @Binding var actions: FileActions
     var body: some View {
         Button { actions.preview = file } label: {
@@ -356,13 +374,14 @@ private struct FileTile: View {
         }
         .buttonStyle(.plain)
         .draggable(file.id)
-        .contextMenu { FileMenu(file: file, actions: $actions) }
+        .contextMenu { FileMenu(file: file, readOnly: readOnly, actions: $actions) }
     }
 }
 
 private struct FileRow: View {
     let file: TravelFile
     let showCategory: Bool
+    var readOnly = false
     var indent: CGFloat = 0
     @Binding var actions: FileActions
 
@@ -386,10 +405,12 @@ private struct FileRow: View {
         }
         .buttonStyle(.plain)
         .draggable(file.id)
-        .contextMenu { FileMenu(file: file, actions: $actions) }
+        .contextMenu { FileMenu(file: file, readOnly: readOnly, actions: $actions) }
         .swipeActions(edge: .trailing) {
-            Button(role: .destructive) { actions.confirmDelete = file } label: { Label("Delete", systemImage: "trash") }
-            Button { actions.move = file } label: { Label("Move", systemImage: "folder") }.tint(Theme.graphite)
+            if !readOnly {
+                Button(role: .destructive) { actions.confirmDelete = file } label: { Label("Delete", systemImage: "trash") }
+                Button { actions.move = file } label: { Label("Move", systemImage: "folder") }.tint(Theme.graphite)
+            }
         }
     }
 }
@@ -407,7 +428,7 @@ private struct FileRowsList: View {
         } else {
             VStack(spacing: 0) {
                 ForEach(files) { f in
-                    FileRow(file: f, showCategory: showCategory, actions: $actions)
+                    FileRow(file: f, showCategory: showCategory, readOnly: store.readOnly, actions: $actions)
                     Divider().overlay(Theme.hairline)
                 }
             }
@@ -427,12 +448,15 @@ struct FileActions {
 
 private struct FileMenu: View {
     let file: TravelFile
+    var readOnly = false
     @Binding var actions: FileActions
     var body: some View {
         Button { actions.preview = file } label: { Label("Preview", systemImage: "eye") }
-        Button { actions.move = file } label: { Label("Move to Folder…", systemImage: "folder") }
-        Button { actions.rename = file } label: { Label("Rename", systemImage: "pencil") }
-        Button(role: .destructive) { actions.confirmDelete = file } label: { Label("Delete", systemImage: "trash") }
+        if !readOnly {
+            Button { actions.move = file } label: { Label("Move to Folder…", systemImage: "folder") }
+            Button { actions.rename = file } label: { Label("Rename", systemImage: "pencil") }
+            Button(role: .destructive) { actions.confirmDelete = file } label: { Label("Delete", systemImage: "trash") }
+        }
     }
 }
 
@@ -573,6 +597,7 @@ struct FilePreviewSheet: View {
                             .accessibilityLabel("Save a copy")
                     }
                 }
+                if !store.readOnly {
                 ToolbarItemGroup(placement: .bottomBar) {
                     Button { showMove = true } label: {
                         Label(current.category ?? "Add to folder", systemImage: "folder")
@@ -583,6 +608,7 @@ struct FilePreviewSheet: View {
                     Button(role: .destructive) { confirmDelete = true } label: { Image(systemName: "trash") }
                         .tint(Theme.negative)
                         .accessibilityLabel("Delete file")
+                }
                 }
             }
             .sheet(isPresented: $showMove) { MoveToFolderSheet(store: store, file: current) }

@@ -3,6 +3,8 @@ import MapKit
 
 struct TravelListView: View {
     @State private var trips: [TravelRecord] = []
+    @State private var sharedTrips: [TravelRecord] = []
+    @State private var pendingLeave: TravelRecord?
     @State private var isLoading = false
     @State private var loadError: String?
     @State private var showAnalysis = false
@@ -16,7 +18,7 @@ struct TravelListView: View {
     var body: some View {
         NavigationStack {
             Group {
-                if isLoading && trips.isEmpty {
+                if isLoading && trips.isEmpty && sharedTrips.isEmpty {
                     ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
                         .background(Theme.background)
                 } else {
@@ -33,8 +35,8 @@ struct TravelListView: View {
                                 .clipShape(RoundedRectangle(cornerRadius: 12))
                             }
 
-                            if trips.contains(where: { !$0.stops.isEmpty }) {
-                                TravelOverviewMap(trips: trips)
+                            if (trips + sharedTrips).contains(where: { !$0.stops.isEmpty }) {
+                                TravelOverviewMap(trips: trips + sharedTrips)
                                     .frame(height: 180)
                                     .background(Theme.chipFill)
                                     .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
@@ -42,7 +44,7 @@ struct TravelListView: View {
 
                             if !trips.isEmpty { statStrip }
 
-                            if trips.isEmpty {
+                            if trips.isEmpty && sharedTrips.isEmpty {
                                 Text(loadError == nil ? "No trips yet" : "No trips")
                                     .foregroundStyle(Theme.inkFaint)
                                     .frame(maxWidth: .infinity)
@@ -56,6 +58,26 @@ struct TravelListView: View {
                                     }
                                     .buttonStyle(.plain)
                                 }
+                                if !sharedTrips.isEmpty {
+                                    Label("Shared with me", systemImage: "person.2")
+                                        .font(.caption.weight(.semibold))
+                                        .textCase(.uppercase)
+                                        .foregroundStyle(Theme.inkSoft)
+                                        .padding(.top, 6)
+                                    ForEach(sharedTrips) { trip in
+                                        NavigationLink {
+                                            TravelDetailView(trip: trip)
+                                        } label: {
+                                            TripCard(trip: trip)
+                                        }
+                                        .buttonStyle(.plain)
+                                        .contextMenu {
+                                            Button(role: .destructive) { pendingLeave = trip } label: {
+                                                Label("Remove from My Trips", systemImage: "rectangle.portrait.and.arrow.right")
+                                            }
+                                        }
+                                    }
+                                }
                             }
                         }
                         .padding(.horizontal, 20)
@@ -68,6 +90,15 @@ struct TravelListView: View {
             }
             .navigationBarTitleDisplayMode(.inline)
             .sheet(isPresented: $showAnalysis) { TravelAnalysisView(trips: trips) }
+            .confirmationDialog(
+                "Remove “\(pendingLeave?.title ?? "")” from your trips?",
+                isPresented: Binding(get: { pendingLeave != nil }, set: { if !$0 { pendingLeave = nil } }),
+                titleVisibility: .visible, presenting: pendingLeave
+            ) { trip in
+                Button("Remove", role: .destructive) { Task { await leave(trip) } }
+            } message: { _ in
+                Text("You'll lose access until it's shared with you again.")
+            }
             .task { await load() }
         }
         .tint(Theme.travel)
@@ -120,7 +151,18 @@ struct TravelListView: View {
                 loadError = error.localizedDescription
             }
         }
+        // Shared trips are a bonus — failing to load them shouldn't hide my own.
+        if let shared = try? await service.listSharedTrips() { sharedTrips = shared }
         isLoading = false
+    }
+
+    private func leave(_ trip: TravelRecord) async {
+        do {
+            try await service.leaveSharedTrip(id: trip.id)
+            sharedTrips.removeAll { $0.id == trip.id }
+        } catch {
+            loadError = error.localizedDescription
+        }
     }
 }
 
@@ -136,7 +178,15 @@ private struct TripCard: View {
                 RouteSketch(stopCount: max(trip.stops.count, 1))
                     .frame(height: 84)
                     .clipped()
-                if trip.isUpcoming {
+                if let shared = trip.shared {
+                    Label(shared.permission == .write ? "Shared · Can edit" : "Shared · View only", systemImage: "person.2.fill")
+                        .font(.caption2.weight(.semibold))
+                        .padding(.horizontal, 9).padding(.vertical, 4)
+                        .background(Theme.surface.opacity(0.92))
+                        .foregroundStyle(Theme.travel)
+                        .clipShape(Capsule())
+                        .padding(10)
+                } else if trip.isUpcoming {
                     Text("Upcoming")
                         .font(.caption2.weight(.semibold))
                         .padding(.horizontal, 9).padding(.vertical, 4)
@@ -152,6 +202,9 @@ private struct TripCard: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(trip.title).font(Theme.serif(19, weight: .semibold)).foregroundStyle(Theme.ink)
                     Text(trip.dateRangeLabel).font(.caption).foregroundStyle(Theme.inkFaint)
+                    if let owner = trip.shared?.ownerEmail {
+                        Text("by \(owner)").font(.caption).foregroundStyle(Theme.inkSoft).lineLimit(1)
+                    }
                 }
                 if !trip.stops.isEmpty {
                     Text(trip.routeLabel)

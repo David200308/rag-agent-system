@@ -16,13 +16,18 @@ final class TripExpensesStore: ObservableObject {
 
     let trip: TravelRecord
 
+    /// Shared with me without edit permission (or without the Expense section's edit rights).
+    var readOnly: Bool { trip.shared.map { $0.permission != .write } ?? false }
+
     init(trip: TravelRecord) {
         self.trip = trip
     }
 
     func load() async {
         state = .loading
-        async let cardsTask = try? AgentService.shared.listCards()
+        // Card ids on a shared trip are the owner's financial records — never look them up.
+        let ownTrip = trip.shared == nil
+        async let cardsTask: [FinancialCard]? = ownTrip ? try? await AgentService.shared.listCards() : nil
         do {
             let raw = try await AgentService.shared.getTravelExpenses(id: trip.id)
             if raw.isEmpty {
@@ -90,7 +95,7 @@ struct TripExpensesSection: View {
             HStack {
                 SectionLabel(text: "Expenses")
                 Spacer()
-                if store.state == .ready && !data.currencies.isEmpty {
+                if store.state == .ready && !data.currencies.isEmpty && !store.readOnly {
                     currencyButton
                 }
             }
@@ -181,11 +186,14 @@ struct TripExpensesSection: View {
                     .foregroundStyle(Theme.inkFaint)
                     .padding(.bottom, 2)
                 Text("No expenses yet").font(Theme.serif(20, weight: .medium)).foregroundStyle(Theme.ink)
-                Text("Track flights, hotels and daily spending for this trip. Totals show in your default currency.")
+                Text(store.readOnly
+                     ? "Nothing has been recorded for this trip yet."
+                     : "Track flights, hotels and daily spending for this trip. Totals show in your default currency.")
                     .font(.footnote)
                     .foregroundStyle(Theme.inkSoft)
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: 260)
+                if !store.readOnly {
                 Button {
                     editorTarget = ExpenseEditorTarget(entry: nil, date: store.suggestedDate)
                 } label: {
@@ -198,6 +206,7 @@ struct TripExpensesSection: View {
                 }
                 .buttonStyle(.plain)
                 .padding(.top, 4)
+                }
             }
             .frame(maxWidth: .infinity)
         }
@@ -330,6 +339,7 @@ struct TripExpensesSection: View {
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(Theme.inkSoft)
                         .monospacedDigit()
+                    if !store.readOnly {
                     Button {
                         editorTarget = ExpenseEditorTarget(entry: nil, date: date)
                     } label: {
@@ -341,16 +351,21 @@ struct TripExpensesSection: View {
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel("Add expense")
+                    }
                 }
                 .padding(.leading, 16).padding(.trailing, 10)
                 .padding(.vertical, 10)
                 .background(Theme.chipFill)
 
                 ForEach(Array(entries.enumerated()), id: \.element.id) { idx, entry in
-                    SwipeToDeleteRow(onDelete: { pendingDelete = entry }) {
+                    if store.readOnly {
                         entryRow(entry)
-                            .contentShape(Rectangle())
-                            .onTapGesture { editorTarget = ExpenseEditorTarget(entry: entry, date: date) }
+                    } else {
+                        SwipeToDeleteRow(onDelete: { pendingDelete = entry }) {
+                            entryRow(entry)
+                                .contentShape(Rectangle())
+                                .onTapGesture { editorTarget = ExpenseEditorTarget(entry: entry, date: date) }
+                        }
                     }
                     if idx < entries.count - 1 {
                         Rectangle().fill(Theme.hairline).frame(height: 1).padding(.leading, 16)
@@ -428,7 +443,9 @@ struct TripExpensesSection: View {
                     .font(.caption)
                     .foregroundStyle(Theme.inkFaint)
                 Spacer()
-                Text("+ Add").font(.caption.weight(.semibold)).foregroundStyle(Theme.travel)
+                if !store.readOnly {
+                    Text("+ Add").font(.caption.weight(.semibold)).foregroundStyle(Theme.travel)
+                }
             }
             .padding(.horizontal, 16).padding(.vertical, 11)
             .overlay(
@@ -438,6 +455,7 @@ struct TripExpensesSection: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .disabled(store.readOnly)
     }
 }
 

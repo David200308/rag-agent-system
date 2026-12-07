@@ -7,12 +7,23 @@ struct TravelDetailView: View {
     @StateObject private var files: TripFilesStore
     @StateObject private var memories: TripMemoriesStore
     @State private var editorTarget: ExpenseEditorTarget?
+    @State private var showShare = false
 
     init(trip: TravelRecord) {
         self.trip = trip
+        let readOnly = trip.shared.map { $0.permission != .write } ?? false
         _expenses = StateObject(wrappedValue: TripExpensesStore(trip: trip))
-        _files = StateObject(wrappedValue: TripFilesStore(tripId: trip.id))
-        _memories = StateObject(wrappedValue: TripMemoriesStore(tripId: trip.id))
+        _files = StateObject(wrappedValue: TripFilesStore(tripId: trip.id, readOnly: readOnly))
+        _memories = StateObject(wrappedValue: TripMemoriesStore(tripId: trip.id, readOnly: readOnly))
+    }
+
+    // Owner sees everything; someone it's shared with sees basic info (itinerary/transport)
+    // plus only the sections the owner switched on.
+    private var showsExpenses: Bool { trip.shared?.expense ?? true }
+    private var showsMemories: Bool { trip.shared?.memories ?? true }
+    private var showsFiles: Bool { trip.shared?.files ?? true }
+    private var showsAddExpense: Bool {
+        showsExpenses && !expenses.readOnly && expenses.state == .ready && !expenses.data.isEmpty
     }
 
     var body: some View {
@@ -24,6 +35,8 @@ struct TravelDetailView: View {
                         Text(trip.title).font(Theme.serif(24, weight: .semibold)).foregroundStyle(Theme.ink)
                         Text(trip.dateRangeLabel).font(.subheadline).foregroundStyle(Theme.inkFaint)
                     }
+
+                    if let shared = trip.shared { sharedBanner(shared) }
 
                     if !trip.stops.isEmpty {
                         RouteMapView(stops: trip.stops, trip: trip)
@@ -37,24 +50,26 @@ struct TravelDetailView: View {
                         itineraryCard
                     }
 
-                    TripMemoriesSection(store: memories, trip: trip)
-                    TripFilesSection(store: files)
+                    if showsMemories { TripMemoriesSection(store: memories, trip: trip) }
+                    if showsFiles { TripFilesSection(store: files) }
 
-                    TripExpensesSection(
-                        store: expenses,
-                        scrollTo: { id in withAnimation(.easeInOut) { proxy.scrollTo(id, anchor: .top) } },
-                        editorTarget: $editorTarget
-                    )
+                    if showsExpenses {
+                        TripExpensesSection(
+                            store: expenses,
+                            scrollTo: { id in withAnimation(.easeInOut) { proxy.scrollTo(id, anchor: .top) } },
+                            editorTarget: $editorTarget
+                        )
+                    }
                 }
                 .padding(20)
                 // Room for the floating add button above the tab bar.
-                .padding(.bottom, expenses.state == .ready && !expenses.data.isEmpty ? 56 : 0)
+                .padding(.bottom, showsAddExpense ? 56 : 0)
             }
         }
         .background(Theme.background)
         .tabBarSafeArea()
         .overlay(alignment: .bottomTrailing) {
-            if expenses.state == .ready && !expenses.data.isEmpty {
+            if showsAddExpense {
                 AddExpenseButton {
                     editorTarget = ExpenseEditorTarget(entry: nil, date: expenses.suggestedDate)
                 }
@@ -68,12 +83,38 @@ struct TravelDetailView: View {
         }
         .navigationTitle("Trip")
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            if trip.shared == nil {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button { showShare = true } label: { Image(systemName: "person.crop.circle.badge.plus") }
+                        .accessibilityLabel("Share trip")
+                }
+            }
+        }
+        .sheet(isPresented: $showShare) { TripShareSheet(trip: trip) }
         .task {
             // The trip list omits expenses (see `TravelRecord`), so fetch them on first appearance.
-            if expenses.state == .loading { await expenses.load() }
+            if showsExpenses && expenses.state == .loading { await expenses.load() }
         }
-        .task { await memories.load() }
-        .task { await files.load() }
+        .task { if showsMemories { await memories.load() } }
+        .task { if showsFiles { await files.load() } }
+    }
+
+    private func sharedBanner(_ shared: SharedAccess) -> some View {
+        HStack(spacing: 10) {
+            Image(systemName: "person.2.fill").foregroundStyle(Theme.travel)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(shared.ownerEmail.map { "Shared by \($0)" } ?? "Shared with you")
+                    .font(.subheadline.weight(.semibold)).foregroundStyle(Theme.ink)
+                    .lineLimit(1).truncationMode(.middle)
+                Text(shared.permission == .write ? "You can view and edit" : "View only")
+                    .font(.caption).foregroundStyle(Theme.inkSoft)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(12)
+        .background(Theme.surface)
+        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
     }
 
     private var itineraryCard: some View {
@@ -192,7 +233,7 @@ private struct TripMemoriesSection: View {
                 NavigationLink {
                     TripMemoriesView(store: store, stops: trip.stops)
                 } label: {
-                    Text(photos.isEmpty ? "Add photos" : "See all \(photos.count)")
+                    Text(photos.isEmpty ? (store.readOnly ? "Open" : "Add photos") : "See all \(photos.count)")
                         .font(.subheadline).foregroundStyle(Theme.travel)
                 }
             }
@@ -203,7 +244,7 @@ private struct TripMemoriesSection: View {
                     ThemeCard {
                         HStack(spacing: 10) {
                             Image(systemName: "photo.on.rectangle.angled").foregroundStyle(Theme.travel)
-                            Text(store.loading ? "Loading…" : "No photos yet — add the moments from this trip")
+                            Text(store.loading ? "Loading…" : (store.readOnly ? "No photos yet" : "No photos yet — add the moments from this trip"))
                                 .font(.subheadline).foregroundStyle(Theme.inkSoft)
                         }
                     }
@@ -237,7 +278,7 @@ private struct TripFilesSection: View {
                 SectionLabel(text: "Files")
                 Spacer()
                 NavigationLink { TripFilesView(store: store) } label: {
-                    Text(store.files.isEmpty ? "Add files" : "See all \(store.files.count)")
+                    Text(store.files.isEmpty ? (store.readOnly ? "Open" : "Add files") : "See all \(store.files.count)")
                         .font(.subheadline).foregroundStyle(Theme.travel)
                 }
             }
@@ -267,7 +308,7 @@ private struct TripFilesSection: View {
                 }
             }
             .buttonStyle(.plain)
-            Label("Files and photos are private. Chat can never read them.", systemImage: "lock")
+            Label("Only you and people you share this trip with can see these. Chat can never read them.", systemImage: "lock")
                 .font(.caption).foregroundStyle(Theme.inkSoft)
         }
     }
