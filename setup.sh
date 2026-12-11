@@ -323,6 +323,12 @@ if [ "$MODE" = "local" ]; then
   TRAVEL_SERVICE_KEY="$(openssl rand -base64 32 | tr -d '\n')"
   echo -e "  ${DIM}Travel-inner service key auto-generated.${NC}"
 
+  header "Travel — AeroDataBox flight details (optional)"
+  echo -e "  ${DIM}Terminal, gate and aircraft for flights. Get a free key at https://rapidapi.com/aedbx-aedbx/api/aerodatabox/pricing${NC}"
+  echo -e "  ${DIM}Leave blank to skip — flight details will not be fetched.${NC}"
+  AERODATABOX_API_KEY=""
+  prompt AERODATABOX_API_KEY "AeroDataBox RapidAPI key" "" true
+
   # ── Connector token encryption key ────────────────────────────────────────
   # Reused from an existing .env: a new key would make every stored connector
   # token unreadable (users would have to reconnect Google/Figma/Telegram).
@@ -473,6 +479,7 @@ FINANCE_SERVICE_KEY=$FINANCE_SERVICE_KEY
 
 # ── Travel ────────────────────────────────────────────────────────────────────
 TRAVEL_SERVICE_KEY=$TRAVEL_SERVICE_KEY
+AERODATABOX_API_KEY=$AERODATABOX_API_KEY
 # AES-256-GCM key for connector tokens at rest — never change it (tokens become unreadable)
 CONNECTOR_TOKEN_ENCRYPTION_KEY=$CONNECTOR_TOKEN_ENCRYPTION_KEY
 # Optional — blank uses the free Esri map. Browser-visible; restrict by HTTP referrer.
@@ -997,6 +1004,20 @@ else
     write_secret travel_service_key "$TRAVEL_SERVICE_KEY"
     echo ""
     echo -e "  ${DIM}Travel-inner service key auto-generated.${NC}"
+  fi
+
+  header "Travel — AeroDataBox flight details (optional)"
+  UPDATE_ADB=true
+  if has_secret aerodatabox_api_key; then
+    echo -e "  ${DIM}AeroDataBox already configured.${NC}"
+    if ! confirm "Update AeroDataBox API key?"; then UPDATE_ADB=false; fi
+  fi
+  if $UPDATE_ADB; then
+    echo -e "  ${DIM}Get a free key at https://rapidapi.com/aedbx-aedbx/api/aerodatabox/pricing${NC}"
+    echo -e "  ${DIM}Leave blank to skip — flight details will not be fetched.${NC}"
+    AERODATABOX_API_KEY=""
+    prompt AERODATABOX_API_KEY "AeroDataBox RapidAPI key" "" true
+    write_secret aerodatabox_api_key "$AERODATABOX_API_KEY"
   fi
 
   # ── Connector token encryption ───────────────────────────────────────────

@@ -81,3 +81,34 @@ CREATE TABLE IF NOT EXISTS travel_shares (
     UNIQUE KEY uk_travel_share_grantee (trip_id, grantee_uuid),
     INDEX idx_travel_shares_grantee (grantee_uuid)
 );
+
+-- ── Flight details (looked up from AeroDataBox) ───────────────────────────────
+-- One row per upcoming flight in a trip, derived from the flight numbers in stops_json.
+-- details_json is provider data: looked up once when the flight is added, again when the user
+-- presses Refresh, and cleared 7 days after the last lookup (the provider's caching limit).
+CREATE TABLE IF NOT EXISTS travel_flights (
+    id               VARCHAR(36)   PRIMARY KEY,
+    trip_id          VARCHAR(36)   NOT NULL,
+    owner_uuid       VARCHAR(36)   NOT NULL,
+    flight_number    VARCHAR(10)   NOT NULL,   -- normalized, e.g. CX725
+    flight_date      VARCHAR(10)   NOT NULL,   -- YYYY-MM-DD, local date at the departure airport
+    date_assumed     BOOLEAN       NOT NULL DEFAULT FALSE,  -- inferred from the trip dates
+    from_city        VARCHAR(255),
+    to_city          VARCHAR(255),
+    remind_hours     INT,                      -- NULL = no reminder
+    status           VARCHAR(16)   NOT NULL DEFAULT 'PENDING',  -- PENDING | OK | NOT_FOUND
+    details_json     TEXT,
+    departure_utc    TIMESTAMP     NULL,       -- best known departure time
+    last_attempt_at  TIMESTAMP     NULL,
+    fetched_at       TIMESTAMP     NULL,       -- last successful lookup
+    claimed_at       TIMESTAMP     NULL,       -- reminder delivery lease
+    reminder_sent_at TIMESTAMP     NULL,
+    UNIQUE KEY uk_travel_flight (trip_id, flight_number, flight_date),
+    INDEX idx_travel_flights_departure (departure_utc)
+);
+
+-- Monthly AeroDataBox spend, so the free quota is never exceeded.
+CREATE TABLE IF NOT EXISTS flight_api_usage (
+    month  CHAR(7)  PRIMARY KEY,   -- YYYY-MM (UTC)
+    units  INT      NOT NULL DEFAULT 0
+);

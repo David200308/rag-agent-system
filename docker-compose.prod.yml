@@ -15,6 +15,7 @@
 #      echo "$(openssl rand -base64 32)"   > secrets/alert_service_key
 #      echo "$(openssl rand -base64 32)"   > secrets/finance_service_key
 #      echo "$(openssl rand -base64 32)"   > secrets/travel_service_key
+#      touch secrets/aerodatabox_api_key   # optional flight lookup key; may be empty
 #      echo "$(openssl rand -base64 32)"   > secrets/connector_token_encryption_key   # never rotate
 #      echo "..."                          > secrets/garage_access_key   # pre-seeded via `garage key import`
 #      echo "..."                          > secrets/garage_secret_key
@@ -80,6 +81,8 @@ secrets:
     file: ./secrets/finance_service_key
   travel_service_key:
     file: ./secrets/travel_service_key
+  aerodatabox_api_key:
+    file: ./secrets/aerodatabox_api_key
   scheduler_service_key:
     file: ./secrets/scheduler_service_key
   storage_service_key:
@@ -386,6 +389,7 @@ services:
     secrets:
       - mysql_password
       - travel_service_key
+      - aerodatabox_api_key
     environment:
       MYSQL_HOST: mysql
       MYSQL_PORT: 3306

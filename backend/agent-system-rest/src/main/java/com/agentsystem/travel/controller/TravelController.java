@@ -55,6 +55,30 @@ public class TravelController {
         }
     }
 
+    /** Flight details are part of the always-shared basic info. */
+    @GetMapping("/{id}/flights")
+    public ResponseEntity<List<Object>> flights(@PathVariable String id, HttpServletRequest req) {
+        String actAs = access.actingOwner(id, ownerUuid(req), Section.BASIC, false);
+        if (actAs == null) return ResponseEntity.notFound().build();
+        return ResponseEntity.ok(client.listFlights(id, actAs));
+    }
+
+    /** Starts a background lookup (202); the client polls GET /flights. It spends quota, so it needs edit rights. */
+    @PostMapping("/{id}/flights/{flightId}/refresh")
+    public ResponseEntity<Void> refreshFlight(
+            @PathVariable String id, @PathVariable String flightId, HttpServletRequest req) {
+        String actAs = access.actingOwner(id, ownerUuid(req), Section.BASIC, true);
+        if (actAs == null) return ResponseEntity.notFound().build();
+        try {
+            client.refreshFlight(id, flightId, actAs);
+            return ResponseEntity.accepted().build();
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.notFound().build();
+        } catch (IllegalStateException e) {
+            return ResponseEntity.status(409).build();
+        }
+    }
+
     @PostMapping
     public ResponseEntity<Object> create(
             @RequestBody Map<String, Object> body, HttpServletRequest req) {

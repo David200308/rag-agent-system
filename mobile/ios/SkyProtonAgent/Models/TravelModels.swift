@@ -23,6 +23,9 @@ struct TravelStop: Codable, Identifiable {
     let lon: Double
     let transport: TransportType?
     let flightNumber: String?
+    /// yyyy-MM-dd, local date at the departure airport.
+    let flightDate: String?
+    let flightRemindHours: Int?
     let seatNumber: String?
     /// Connection cities passed through (not visited) on the way to this stop, in travel order.
     /// Each transfer's flight/seat is the onward segment departing that city.
@@ -34,7 +37,45 @@ struct TransferPoint: Codable {
     let city: String
     let country: String?
     let flightNumber: String?
+    let flightDate: String?
+    let flightRemindHours: Int?
     let seatNumber: String?
+}
+
+/// `GET /api/v1/travel/{id}/flights` — looked-up details for the trip's flights.
+struct TripFlight: Codable {
+    struct Movement: Codable {
+        let iata, airport, city, terminal, gate, checkInDesk, baggageBelt, scheduled, estimated: String?
+
+        /// Airport-local "HH:mm", read from the text so it isn't shifted into the phone's time zone.
+        private static func clock(_ iso: String?) -> String? {
+            guard let iso, iso.count >= 16 else { return nil }
+            return String(iso.dropFirst(11).prefix(5))
+        }
+        var time: String? { Self.clock(estimated) ?? Self.clock(scheduled) }
+        var changedFrom: String? {
+            guard let s = Self.clock(scheduled), let t = time, s != t else { return nil }
+            return s
+        }
+    }
+    struct Details: Codable {
+        let status, airline, codeshare, aircraftModel: String?
+        let distanceKm, durationMinutes: Int?
+        let departure, arrival: Movement
+    }
+    let id: String
+    /// A background lookup is running.
+    var refreshing: Bool
+    let lookupEnabled: Bool
+    let fetchedAt: String?
+    let flightNumber: String
+    let flightDate: String
+    let dateAssumed: Bool
+    let details: Details?
+
+    static func normalize(_ number: String) -> String {
+        number.uppercased().filter { !$0.isWhitespace && $0 != "-" }
+    }
 }
 
 /// A minimal, permissive JSON tree used to read a trip's expenses (`GET /api/v1/travel/{id}/expenses`) —

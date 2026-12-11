@@ -11,4 +11,7 @@ public interface TravelRecordRepository extends JpaRepository<TravelRecord, Stri
     List<TravelRecordSummaryProjection> findSummaryByOwnerUuidOrderByStartDateDesc(String ownerUuid);
 
     List<TravelRecord> findByOwnerUuidAndAllowChatTrueOrderByStartDateDesc(String ownerUuid);
+
+    /** Dates are YYYY-MM-DD strings, so this compares correctly. */
+    List<TravelRecord> findByEndDateGreaterThanEqual(String date);
 }

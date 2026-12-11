@@ -77,6 +77,15 @@ final class AgentService {
         try await client.get("/api/v1/travel")
     }
 
+    func getTripFlights(id: String) async throws -> [TripFlight] {
+        try await client.get("/api/v1/travel/\(id)/flights")
+    }
+
+    /// Starts a background lookup; poll `getTripFlights` for the result.
+    func refreshTripFlight(tripId: String, flightId: String) async throws {
+        try await client.postRaw("/api/v1/travel/\(tripId)/flights/\(flightId)/refresh", body: [:])
+    }
+
     /// Fetched separately from the list — see the note on `TravelRecord`.
     func getTravelExpenses(id: String) async throws -> [JSONValue] {
         try await client.get("/api/v1/travel/\(id)/expenses")

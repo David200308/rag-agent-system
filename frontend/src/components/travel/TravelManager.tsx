@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/Button";
 import { TravelFilesTab } from "./TravelFilesTab";
 import { TravelMemoryTab } from "./TravelMemoryTab";
 import { TripShareModal } from "./TripShareModal";
+import { FlightCard, useTripFlights } from "./FlightCard";
 import {
   type TravelRecord, type TransportType, type RichExpenseEntry, type TripExpenseData,
   TRANSPORT_TYPES, TRANSPORT_LABELS, TRANSPORT_EMOJI,
@@ -141,6 +142,8 @@ interface StopDraft {
   lon:          string;
   transport:    TransportType | "";
   flightNumber: string;
+  flightDate:   string;
+  remindHours:  string;
   seatNumber:   string;
   transfers:    TransferDraft[];
   notes:        string;
@@ -150,15 +153,46 @@ interface TransferDraft {
   city:         string;
   country:      string;
   flightNumber: string;
+  flightDate:   string;
+  remindHours:  string;
   seatNumber:   string;
 }
 
 function emptyStop(): StopDraft {
-  return { city: "", country: "", lat: "", lon: "", transport: "", flightNumber: "", seatNumber: "", transfers: [], notes: "" };
+  return { city: "", country: "", lat: "", lon: "", transport: "", flightNumber: "", flightDate: "", remindHours: "", seatNumber: "", transfers: [], notes: "" };
 }
 
 function emptyTransfer(): TransferDraft {
-  return { city: "", country: "", flightNumber: "", seatNumber: "" };
+  return { city: "", country: "", flightNumber: "", flightDate: "", remindHours: "", seatNumber: "" };
+}
+
+const REMIND_OPTIONS = [1, 2, 3, 4, 6, 12, 24, 48, 72];
+
+/** Date and reminder for one flight; shown once a flight number is entered. */
+function FlightScheduleFields({ date, remindHours, onChange }: {
+  date: string; remindHours: string;
+  onChange: (patch: { flightDate?: string; remindHours?: string }) => void;
+}) {
+  return (
+    <div className="grid grid-cols-2 gap-2">
+      <Field label="Flight Date">
+        <input
+          className={inputCls}
+          type="date"
+          value={date}
+          onChange={(e) => onChange({ flightDate: e.target.value })}
+        />
+      </Field>
+      <Field label="Remind me">
+        <select className={selectCls} value={remindHours} onChange={(e) => onChange({ remindHours: e.target.value })}>
+          <option value="">No reminder</option>
+          {REMIND_OPTIONS.map((h) => (
+            <option key={h} value={h}>{h} hour{h === 1 ? "" : "s"} before</option>
+          ))}
+        </select>
+      </Field>
+    </div>
+  );
 }
 
 function TransferRow({
@@ -215,6 +249,13 @@ function TransferRow({
           />
         </Field>
       </div>
+      {isPlane && transfer.flightNumber && (
+        <FlightScheduleFields
+          date={transfer.flightDate}
+          remindHours={transfer.remindHours}
+          onChange={(patch) => onChange({ ...transfer, ...patch })}
+        />
+      )}
     </div>
   );
 }
@@ -283,6 +324,14 @@ function StopRow({
             />
           </Field>
         </div>
+      )}
+
+      {!isFirst && stop.transport === "PLANE" && stop.flightNumber && (
+        <FlightScheduleFields
+          date={stop.flightDate}
+          remindHours={stop.remindHours}
+          onChange={(patch) => onChange({ ...stop, ...patch })}
+        />
       )}
 
       {!isFirst && stop.transport && (
@@ -379,11 +428,15 @@ function draftFromRecord(r: TravelRecord): TripDraft {
       lon:          String(s.lon),
       transport:    (s.transport ?? "") as TransportType | "",
       flightNumber: s.flightNumber ?? "",
+      flightDate:   s.flightDate ?? "",
+      remindHours:  s.flightRemindHours ? String(s.flightRemindHours) : "",
       seatNumber:   s.seatNumber ?? "",
       transfers:    (s.transfers ?? []).map((t) => ({
         city:         t.city,
         country:      t.country ?? "",
         flightNumber: t.flightNumber ?? "",
+        flightDate:   t.flightDate ?? "",
+        remindHours:  t.flightRemindHours ? String(t.flightRemindHours) : "",
         seatNumber:   t.seatNumber ?? "",
       })),
       notes:        s.notes ?? "",
@@ -404,6 +457,8 @@ function draftToPayload(d: TripDraft) {
       lon:          parseFloat(s.lon) || 0,
       transport:    s.transport || null,
       flightNumber: s.flightNumber || null,
+      flightDate:   (s.transport === "PLANE" && s.flightNumber && s.flightDate) || null,
+      flightRemindHours: (s.transport === "PLANE" && s.flightNumber && Number(s.remindHours)) || null,
       seatNumber:   s.seatNumber || null,
       // Transfers only make sense with a transport mode; blank-city rows are dropped.
       transfers:    s.transport
@@ -413,6 +468,8 @@ function draftToPayload(d: TripDraft) {
               city:         t.city.trim(),
               country:      t.country.trim() || null,
               flightNumber: (s.transport === "PLANE" && t.flightNumber) || null,
+              flightDate:   (s.transport === "PLANE" && t.flightNumber && t.flightDate) || null,
+              flightRemindHours: (s.transport === "PLANE" && t.flightNumber && Number(t.remindHours)) || null,
               seatNumber:   t.seatNumber || null,
             }))
         : [],
@@ -1373,6 +1430,8 @@ function TravelDetailPanel({
   useEffect(() => { setMounted(true); }, []);
   useEffect(() => { setTab("detail"); }, [record.id]);
 
+  const tripFlights = useTripFlights(record, tab === "transport");
+
   const onResizeStart = useCallback((e: React.MouseEvent | React.TouchEvent) => {
     const clientX = "touches" in e ? e.touches[0]!.clientX : e.clientX;
     dragRef.current = { startX: clientX, startW: width };
@@ -1409,6 +1468,8 @@ function TravelDetailPanel({
     to:           s.city,
     transport:    s.transport,
     flightNumber: s.flightNumber,
+    flightDate:   s.flightDate,
+    flightRemindHours: s.flightRemindHours,
     seatNumber:   s.seatNumber,
     transfers:    s.transfers ?? [],
     notes:        s.notes,
@@ -1596,6 +1657,15 @@ function TravelDetailPanel({
                           })}
                         </ul>
                       )}
+                      {leg.transport === "PLANE" && [leg, ...leg.transfers].map((seg, si) => (
+                        <FlightCard
+                          key={si}
+                          segment={seg}
+                          trip={tripFlights}
+                          canEdit={!readOnly}
+                          tripEnded={record.endDate < new Date().toISOString().slice(0, 10)}
+                        />
+                      ))}
                     </div>
                   </div>
                 ))}

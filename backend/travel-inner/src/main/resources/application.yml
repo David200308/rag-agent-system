@@ -46,3 +46,10 @@ management:
 logging:
   level:
     com.agentsystem.travel: DEBUG
+
+# ── Flight lookup (AeroDataBox via RapidAPI). Blank key = lookups disabled. ──
+flight:
+  api-key: ${AERODATABOX_API_KEY:}
+  base-url: ${AERODATABOX_URL:https://aerodatabox.p.rapidapi.com}
+  # Free plan = 400 units/month, 2 per lookup.
+  monthly-units: ${FLIGHT_MONTHLY_UNITS:380}

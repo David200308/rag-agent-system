@@ -46,7 +46,7 @@ spring:
       properties:
         # Keys here must stay in sync with notification-consumer's mapping —
         # see that module's application.yml for why this exists (different FQCNs per side).
-        spring.json.type.mapping: otpRequested:com.agentsystem.notification.NotificationClient$OtpRequestedEvent,workflowCompleted:com.agentsystem.notification.NotificationClient$WorkflowCompletedEvent
+        spring.json.type.mapping: otpRequested:com.agentsystem.notification.NotificationClient$OtpRequestedEvent,workflowCompleted:com.agentsystem.notification.NotificationClient$WorkflowCompletedEvent,flightReminder:com.agentsystem.notification.NotificationClient$FlightReminderEvent
         max.block.ms: 5000
 
   sql:

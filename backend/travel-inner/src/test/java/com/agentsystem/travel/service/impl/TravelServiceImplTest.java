@@ -31,12 +31,14 @@ class TravelServiceImplTest {
     @Mock TravelFileRepository fileRepo;
     @Mock TravelMemoryRepository memoryRepo;
     @Mock com.agentsystem.travel.repository.TravelShareRepository shareRepo;
+    @Mock com.agentsystem.travel.flight.TravelFlightRepository flightRepo;
+    @Mock org.springframework.context.ApplicationEventPublisher events;
 
     TravelServiceImpl service;
 
     @BeforeEach
     void setUp() {
-        service = new TravelServiceImpl(repo, fileRepo, memoryRepo, shareRepo, new ObjectMapper());
+        service = new TravelServiceImpl(repo, fileRepo, memoryRepo, shareRepo, flightRepo, events, new ObjectMapper());
     }
 
     private TravelRecord makeRecord(String id, String email) {

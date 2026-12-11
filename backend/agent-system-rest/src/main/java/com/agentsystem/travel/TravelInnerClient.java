@@ -196,6 +196,47 @@ public class TravelInnerClient {
                 .uri("/internal/travel/{t}/memories/{m}?ownerUuid={o}", tripId, memoryId, ownerUuid)
                 .retrieve().body(TravelMemory.class);
     }
+
+    // ── Flights ────────────────────────────────────────────────────────────────
+
+    public List<Object> listFlights(String tripId, String ownerUuid) {
+        List<Object> r = restClient.get()
+                .uri("/internal/travel/{t}/flights?ownerUuid={o}", tripId, ownerUuid)
+                .retrieve().body(LIST_TYPE);
+        return r != null ? r : List.of();
+    }
+
+    /** IllegalArgumentException = no such flight; IllegalStateException = refresh refused for now. */
+    public void refreshFlight(String tripId, String flightId, String ownerUuid) {
+        restClient.post()
+                .uri("/internal/travel/{t}/flights/{f}/refresh?ownerUuid={o}", tripId, flightId, ownerUuid)
+                .retrieve().toBodilessEntity();
+    }
+
+    /** Mirrors travel-inner's FlightService.ReminderDto; details fields may all be null. */
+    public record FlightReminder(String id, String ownerUuid, String flightNumber, String flightDate,
+                                 String fromCity, String toCity, Instant departureUtc, FlightDetails details) {}
+    public record FlightDetails(String status, String airline, String aircraftModel,
+                                FlightMovement departure, FlightMovement arrival) {}
+    public record FlightMovement(String iata, String airport, String terminal, String gate,
+                                 String checkInDesk, String scheduled, String estimated) {}
+
+    private static final ParameterizedTypeReference<List<FlightReminder>> REMINDER_LIST_TYPE =
+            new ParameterizedTypeReference<>() {};
+
+    /** Leases the flight reminders that are due; each must be acked once delivered. */
+    public List<FlightReminder> claimFlightReminders() {
+        List<FlightReminder> r = restClient.post()
+                .uri("/internal/travel/flight-reminders/claim")
+                .retrieve().body(REMINDER_LIST_TYPE);
+        return r != null ? r : List.of();
+    }
+
+    public void ackFlightReminder(String id) {
+        restClient.post().uri("/internal/travel/flight-reminders/{id}/ack", id)
+                .retrieve().toBodilessEntity();
+    }
+
     // ── Trip sharing ───────────────────────────────────────────────────────────
     // Never used by TravelAgentTool — a grantee's chat never sees trips shared with them.
 

@@ -266,4 +266,20 @@ class TravelControllerTest {
         verify(storage).deleteObject("p1", "user@test.com");
         verify(storage).deleteObject("v1", "user@test.com");
     }
+
+    // ── flight refresh ────────────────────────────────────────────────────────
+
+    @Test
+    void refreshFlight_needsEditAccessAndRelaysRefusal() {
+        stubGrantee("u", "READ", false);
+        assertThat(controller.refreshFlight("id-1", "f", request).getStatusCode().value()).isEqualTo(404);
+        verify(client, never()).refreshFlight(any(), any(), any());
+
+        stubGrantee("w", "WRITE", false);
+        assertThat(controller.refreshFlight("id-1", "f", request).getStatusCode().value()).isEqualTo(202);
+        verify(client).refreshFlight("id-1", "f", "owner-uuid");
+
+        doThrow(new IllegalStateException()).when(client).refreshFlight(any(), any(), any());
+        assertThat(controller.refreshFlight("id-1", "f", request).getStatusCode().value()).isEqualTo(409);
+    }
 }

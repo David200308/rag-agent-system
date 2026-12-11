@@ -20,6 +20,8 @@ public class EmailEventListener {
     public static final String TOPIC_WORKFLOW_COMPLETE = "notifications.workflow-complete";
     public static final String TOPIC_ALERT_TRIGGERED = "notifications.alert-triggered";
 
+    public static final String TOPIC_FLIGHT_REMINDER = "notifications.flight-reminder";
+
     private final EmailService emailService;
 
     public record OtpRequestedEvent(String to, String code, int expiryMinutes) {}
@@ -27,6 +29,8 @@ public class EmailEventListener {
     public record WorkflowCompletedEvent(String to, String workflowName, String status, String output) {}
 
     public record AlertTriggeredEvent(String to, String ruleType, String symbolOrProtocol, String message) {}
+
+    public record FlightReminderEvent(String to, String title, String message) {}
 
     @KafkaListener(topics = TOPIC_OTP, groupId = "notification-consumer")
     public void onOtpRequested(OtpRequestedEvent event) {
@@ -41,5 +45,10 @@ public class EmailEventListener {
     @KafkaListener(topics = TOPIC_ALERT_TRIGGERED, groupId = "notification-consumer")
     public void onAlertTriggered(AlertTriggeredEvent event) {
         emailService.sendAlertTriggered(event.to(), event.ruleType(), event.symbolOrProtocol(), event.message());
+    }
+
+    @KafkaListener(topics = TOPIC_FLIGHT_REMINDER, groupId = "notification-consumer")
+    public void onFlightReminder(FlightReminderEvent event) {
+        emailService.sendFlightReminder(event.to(), event.title(), event.message());
     }
 }

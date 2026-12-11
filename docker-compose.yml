@@ -383,6 +383,8 @@ services:
       MYSQL_USER: ${MYSQL_USER:-ragagent}
       MYSQL_PASSWORD: ${MYSQL_PASSWORD:-ragagent}
       TRAVEL_SERVICE_KEY: ${TRAVEL_SERVICE_KEY:-travel-secret-key}
+      # Optional: flight details (AeroDataBox); blank disables lookups
+      AERODATABOX_API_KEY: ${AERODATABOX_API_KEY:-}
     healthcheck:
       test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://localhost:8088/actuator/health || exit 1"]
       interval: 15s

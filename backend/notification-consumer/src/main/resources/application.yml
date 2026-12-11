@@ -27,7 +27,7 @@ spring:
         # alertTriggered is produced directly by the Go investment-alert-task service (not
         # agent-system-rest) — see investment-alert-task/notify/client.go — but uses the same
         # logical-name convention so it resolves to this module's own record.
-        spring.json.type.mapping: otpRequested:com.agentsystem.notification.email.listener.EmailEventListener$OtpRequestedEvent,workflowCompleted:com.agentsystem.notification.email.listener.EmailEventListener$WorkflowCompletedEvent,alertTriggered:com.agentsystem.notification.email.listener.EmailEventListener$AlertTriggeredEvent
+        spring.json.type.mapping: otpRequested:com.agentsystem.notification.email.listener.EmailEventListener$OtpRequestedEvent,workflowCompleted:com.agentsystem.notification.email.listener.EmailEventListener$WorkflowCompletedEvent,alertTriggered:com.agentsystem.notification.email.listener.EmailEventListener$AlertTriggeredEvent,flightReminder:com.agentsystem.notification.email.listener.EmailEventListener$FlightReminderEvent
 
 server:
   port: 8084

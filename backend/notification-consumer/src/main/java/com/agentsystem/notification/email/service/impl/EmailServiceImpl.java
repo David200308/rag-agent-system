@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.web.util.HtmlUtils;
 
 import com.agentsystem.notification.email.service.EmailService;
 import com.resend.Resend;
@@ -163,6 +164,29 @@ public class EmailServiceImpl implements EmailService {
             log.info("[EmailService] Alert-triggered notification sent to {}", to);
         } catch (ResendException e) {
             log.warn("[EmailService] Failed to send alert-triggered notification to {}: {}", to, e.getMessage());
+        }
+    }
+
+    @Override
+    public void sendFlightReminder(String to, String title, String message) {
+        String body = """
+                <h2 class="email-heading" style="margin:0 0 16px;color:#111827;font-size:20px;font-weight:600">✈ %s</h2>
+                <div class="email-panel" style="background:#f8fafc;border:1px solid #e5e7eb;border-radius:8px;padding:16px;
+                            margin:0;font-size:14px;line-height:1.6;color:#334155;white-space:pre-wrap">%s</div>
+                """.formatted(HtmlUtils.htmlEscape(title), HtmlUtils.htmlEscape(message));
+
+        CreateEmailOptions options = CreateEmailOptions.builder()
+                .from(fromEmail)
+                .to(List.of(to))
+                .subject(title)
+                .html(buildShell(body, "Agent System"))
+                .build();
+
+        try {
+            resend.emails().send(options);
+            log.info("[EmailService] Flight reminder sent to {}", to);
+        } catch (ResendException e) {
+            log.warn("[EmailService] Failed to send flight reminder to {}: {}", to, e.getMessage());
         }
     }
 

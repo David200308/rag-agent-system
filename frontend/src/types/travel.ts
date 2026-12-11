@@ -28,6 +28,8 @@ export interface TransferPoint {
   city:          string;
   country?:      string;
   flightNumber?: string;
+  flightDate?:   string;  // YYYY-MM-DD, local date at the departure airport
+  flightRemindHours?: number;  // remind the trip owner this many hours before departure
   seatNumber?:   string;
 }
 
@@ -39,9 +41,46 @@ export interface TravelStop {
   transport:    TransportType | null;
   // flightNumber/seatNumber describe the first segment of the leg (departing the previous stop).
   flightNumber?: string;
+  flightDate?:   string;
+  flightRemindHours?: number;
   seatNumber?:   string;
   transfers?:   TransferPoint[];  // in travel order; empty/absent = direct
   notes?:       string;
+}
+
+export interface FlightMovement {
+  iata?:        string | null;
+  airport?:     string | null;
+  city?:        string | null;
+  terminal?:    string | null;
+  gate?:        string | null;
+  checkInDesk?: string | null;
+  baggageBelt?: string | null;
+  scheduled?:   string | null;  // ISO-8601, airport-local time with offset
+  estimated?:   string | null;
+}
+
+/** GET /api/travel/{id}/flights: looked-up details for the trip's flights. */
+export interface TripFlight {
+  id:            string;
+  refreshing:    boolean;  // a background lookup is running
+  flightNumber:  string;   // normalized: upper case, no spaces
+  flightDate:    string;
+  dateAssumed:   boolean;  // inferred from the trip dates, not entered by the user
+  status:        "PENDING" | "OK" | "NOT_FOUND";
+  lookupEnabled: boolean;
+  fetchedAt?:    string | null;
+  details?: {
+    status?:          string | null;
+    airline?:         string | null;
+    codeshare?:       string | null;
+    aircraftModel?:   string | null;
+    aircraftReg?:     string | null;
+    distanceKm?:      number | null;
+    durationMinutes?: number | null;
+    departure:        FlightMovement;
+    arrival:          FlightMovement;
+  } | null;
 }
 
 export interface RichExpenseEntry {

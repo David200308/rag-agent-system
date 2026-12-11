@@ -18,4 +18,7 @@ public interface EmailService {
      * prediction-market) has fired.
      */
     void sendAlertTriggered(String to, String ruleType, String symbolOrProtocol, String message);
+
+    /** Reminds a user of an upcoming flight. {@code message} is plain text. */
+    void sendFlightReminder(String to, String title, String message);
 }
