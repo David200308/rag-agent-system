@@ -43,6 +43,6 @@ export default tseslint.config(
   },
 
   {
-    ignores: [".next/**", "node_modules/**", "dist/**", "src/components/liquid-glass/**"],
+    ignores: [".next/**", "node_modules/**", "dist/**"],
   },
 );
