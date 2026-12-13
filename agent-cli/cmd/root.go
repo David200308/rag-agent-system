@@ -30,8 +30,8 @@ Commands:
   chat         Send queries to the agent (interactive or single-shot)
   conversation Manage your conversations
   workflow     View workflows and their run history
-  financial    Manage your financial portfolio
-  travel       Manage your travel records`,
+  financial    Manage your financial portfolio (deposits, stocks, crypto, futures, cards, salary)
+  travel       Manage your travel records, sharing, flights and files`,
 	SilenceUsage: true,
 }
 

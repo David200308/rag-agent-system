@@ -10,15 +10,16 @@
 | ------------- | ---------------------------------------------------------------------------------------------------------- |
 | Frontend      | Next.js 16 (App Router) · React 19 · TypeScript 6 · Zustand 5 · Tailwind CSS 4 · Google Maps         |
 | iOS app       | SwiftUI · MapKit                                                                                          |
-| Backend       | Java 21 (virtual threads) · Spring Boot 3.4.5 · Spring Data JPA · Resilience4j 2.2 · SpringDoc OpenAPI |
+| Backend       | Java 21 (virtual threads) · Spring Boot 3.5 · Spring Data JPA · Resilience4j 2.2 · SpringDoc OpenAPI |
 | AI            | Spring AI 1.1 · LangGraph4j 1.7 · MCP server (SSE) · Apache Tika · Jsoup                               |
 | LLM providers | OpenAI · Anthropic · OpenRouter · DeepSeek · local (Ollama)                                            |
-| Go services   | Go 1.25 · Asynq (Redis-backed task queue)                                                                 |
-| Agent CLI     | Go 1.22 · Cobra                                                                                           |
+| Go services   | Go 1.26 · Asynq (Redis-backed task queue)                                                                 |
+| Agent CLI     | Go 1.26 · Cobra                                                                                           |
 | Auth          | JJWT · WebAuthn (passkeys) · OTP email via Resend · Ed25519 CLI keys                                    |
 | Data          | MySQL 8 · Weaviate (vectors) · Redis 7 (Lettuce, Redisson, Bucket4j) · Garage (S3-compatible storage)   |
 | Messaging     | Apache Kafka (KRaft, single node)                                                                          |
 | Web search    | SearXNG (self-hosted) · Lightpanda headless browser (CDP) · Google Web Risk                             |
+| Travel data   | AeroDataBox via RapidAPI (flight details) · HEIC / RAW / Live Photo previews (`heic-to`, ImageIO)        |
 | Observability | Prometheus · Grafana · Loki · Promtail                                                                  |
 | Deployment    | Docker Compose · GitHub Actions (CLI cross-compile releases)                                              |
 
@@ -34,6 +35,9 @@
 
 External services are connected via OAuth (Google, Figma) or the Telegram Login Widget. Connector tokens are **org-scoped**: connecting Google in personal mode and in team mode produces two separate, isolated tokens.
 
+- **Encrypted at rest** — access tokens and Telegram chat ids are stored with AES-256-GCM in both MySQL and the Redis cache (`CONNECTOR_TOKEN_ENCRYPTION_KEY`, base64 of 32 bytes). Legacy plaintext rows are re-encrypted at startup.
+- **No refresh** — tokens live in Redis for their lifetime; once the provider token expires (Google: ~1h) the connection is dropped and the user reconnects.
+
 | Connector       | Provider key | Features                                         |
 | --------------- | ------------ | ------------------------------------------------ |
 | Google Docs     | `google`   | Read documents, write new docs                   |
@@ -42,6 +46,25 @@ External services are connected via OAuth (Google, Figma) or the Telegram Login 
 | Google Calendar | `google`   | List upcoming events, create new events          |
 | Figma           | `figma`    | OAuth token for Figma file access                |
 | Telegram        | `telegram` | Send messages to the user's linked Telegram chat |
+
+---
+
+## Chat Agent
+
+The chat agent can ask the user to pick from options mid-answer (`ChoicePromptAgentTool`): the choices render as a selectable list in the web chat, and the selection is stored with the conversation message. Tool calls made while answering (web search, web fetch, connectors, travel, etc.) are shown inline in the chat.
+
+---
+
+## Travel
+
+| Feature   | Details                                                                                                                     |
+| --------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Trips     | Stops, expenses and totals, map view                                                                                         |
+| Files     | Per-trip folders and search for tickets / bookings / documents (8 MB per file); bytes stored in `storage-inner`             |
+| Memories  | Photo album with HEIC, RAW and Live Photo support; previews generated in the browser / ImageIO                              |
+| Flights   | Flight details from AeroDataBox, fetched once on add plus a manual refresh; upcoming flights only                          |
+| Sharing   | Share a trip with specific users as READ or WRITE, with per-section switches for expenses, memories and files               |
+| Chat      | Per-trip `allow_chat` opt-in (off by default) lets the chat agent read that trip; files and photos are never visible to chat |
 
 ---
 
@@ -87,7 +110,7 @@ Go Scheduler (:8082)
 | `storage-inner` | `:8083` | Garage (S3-compatible) object storage                                            | `X-Storage-Key` |
 | `auth-inner`    | `:8086` | JWT mint/validate, OTP, WebAuthn passkeys, CLI Ed25519 key auth                  | `X-Auth-Key`    |
 | `finance-inner` | `:8087` | Financial portfolio (cash/stocks/crypto/futures/cards/salary) + live market data | `X-Finance-Key` |
-| `travel-inner`  | `:8088` | Trips, stops, expenses, chat-visibility opt-in                                   | `X-Travel-Key`  |
+| `travel-inner`  | `:8088` | Trips, stops, expenses, files, photo memories, flights (AeroDataBox), chat opt-in | `X-Travel-Key`  |
 
 ---
 
@@ -135,7 +158,7 @@ agent-cli auth login
 | `chat`                          | *(interactive REPL)* `ask <question>`               | Chat with the RAG agent;`-c <id>` continues a conversation |
 | `conversation` (alias `conv`) | `list` `get` `delete` `archive` `unarchive`   | Manage conversations                                         |
 | `workflow` (alias `wf`)       | `list` `get` `delete` `runs` `logs`           | View workflows, run history, and agent logs                  |
-| `financial` (alias `fin`)     | `deposits` `stocks` `crypto` `cards` `prices` | Manage financial portfolio entries                           |
+| `financial` (alias `fin`)     | `deposits` `stocks` `crypto` `futures` `cards` `prices` | Manage financial portfolio entries (incl. futures positions) |
 
 #### Examples
 

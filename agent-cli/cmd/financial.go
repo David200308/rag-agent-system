@@ -3,7 +3,9 @@ package cmd
 import (
 	"encoding/json"
 	"fmt"
+	"net/url"
 	"os"
+	"strconv"
 	"text/tabwriter"
 
 	"github.com/spf13/cobra"
@@ -126,6 +128,21 @@ var stocksDeleteCmd = &cobra.Command{
 	RunE:  financialDelete("/api/v1/financial/stocks"),
 }
 
+var stocksLookupCmd = &cobra.Command{
+	Use:   "lookup <symbol>",
+	Short: "Look up a ticker's company name",
+	Args:  cobra.ExactArgs(1),
+	RunE: func(cmd *cobra.Command, args []string) error {
+		c := newClient()
+		var result map[string]any
+		if err := c.JSON("GET", "/api/v1/financial/stocks/lookup?symbol="+url.QueryEscape(args[0]), nil, &result); err != nil {
+			return err
+		}
+		printJSON(result)
+		return nil
+	},
+}
+
 // ── Crypto ────────────────────────────────────────────────────────────────────
 
 var cryptoCmd = &cobra.Command{Use: "crypto", Short: "Manage crypto investments"}
@@ -182,6 +199,69 @@ var cryptoDeleteCmd = &cobra.Command{
 	Short: "Delete a crypto investment",
 	Args:  cobra.ExactArgs(1),
 	RunE:  financialDelete("/api/v1/financial/crypto"),
+}
+
+// ── Futures ───────────────────────────────────────────────────────────────────
+
+var futuresCmd = &cobra.Command{Use: "futures", Short: "Manage futures positions (manual Security/CEX + tracked DEX)"}
+
+var futuresListCmd = &cobra.Command{
+	Use:   "list",
+	Short: "List futures positions with live prices",
+	RunE: func(cmd *cobra.Command, args []string) error {
+		c := newClient()
+		var items []map[string]any
+		if err := c.JSON("GET", "/api/v1/financial/futures", nil, &items); err != nil {
+			return err
+		}
+		if len(items) == 0 {
+			fmt.Println("No futures positions found.")
+			return nil
+		}
+		w := tabwriter.NewWriter(os.Stdout, 0, 0, 2, ' ', 0)
+		fmt.Fprintln(w, style.Header("ID\tSOURCE\tEXCHANGE\tSYMBOL\tSIDE\tQTY\tLEV\tENTRY\tMARK\tLIQ\tPNL%"))
+		for _, f := range items {
+			pnl := "N/A"
+			if v, ok := f["pnlPercent"].(float64); ok {
+				pnl = style.PnL(v, fmt.Sprintf("%+.2f%%", v))
+			}
+			side := str(f, "side")
+			switch side {
+			case "LONG":
+				side = style.Green(side)
+			case "SHORT":
+				side = style.Red(side)
+			}
+			fmt.Fprintf(w, "%s\t%s\t%s\t%s\t%s\t%s\t%sx\t%s\t%s\t%s\t%s\n",
+				str(f, "id"), str(f, "source"), str(f, "exchange"), style.Bold(str(f, "symbol")), side,
+				num(f["quantity"]), num(f["leverage"]), num(f["entryPrice"]),
+				num(f["currentPrice"]), num(f["liquidationPrice"]), pnl)
+		}
+		w.Flush()
+		return nil
+	},
+}
+
+var futuresAddCmd = &cobra.Command{
+	Use:   "add",
+	Short: "Add a manual futures position (Security/CEX)",
+	Long: "Add a manual futures position.\n\nExample:\n  agent-cli financial futures add --data '{\"exchangeKind\":\"CRYPTO_CEX\",\"exchange\":\"BINANCE\"," +
+		"\"symbol\":\"BTCUSDT\",\"side\":\"LONG\",\"quantity\":0.1,\"entryPrice\":60000,\"leverage\":5,\"currency\":\"USDT\"}'",
+	RunE: financialCreate("POST", "/api/v1/financial/futures"),
+}
+
+var futuresUpdateCmd = &cobra.Command{
+	Use:   "update <id>",
+	Short: "Update a futures position",
+	Args:  cobra.ExactArgs(1),
+	RunE:  financialUpdate("PUT", "/api/v1/financial/futures"),
+}
+
+var futuresDeleteCmd = &cobra.Command{
+	Use:   "delete <id>",
+	Short: "Delete a futures position",
+	Args:  cobra.ExactArgs(1),
+	RunE:  financialDelete("/api/v1/financial/futures"),
 }
 
 // ── Cards ─────────────────────────────────────────────────────────────────────
@@ -366,12 +446,25 @@ func str(m map[string]any, key string) string {
 	return v
 }
 
+// num formats a JSON number compactly; nil/missing values render as "—".
+func num(v any) string {
+	switch n := v.(type) {
+	case nil:
+		return "—"
+	case float64:
+		return strconv.FormatFloat(n, 'f', -1, 64)
+	default:
+		return fmt.Sprint(n)
+	}
+}
+
 func init() {
 	// data flag on add/update commands
 	for _, cmd := range []*cobra.Command{
 		depositsAddCmd, depositsUpdateCmd,
 		stocksAddCmd, stocksUpdateCmd,
 		cryptoAddCmd, cryptoUpdateCmd,
+		futuresAddCmd, futuresUpdateCmd,
 		cardsAddCmd, cardsUpdateCmd,
 		salaryAddCmd, salaryUpdateCmd,
 	} {
@@ -379,12 +472,13 @@ func init() {
 	}
 
 	depositsCmd.AddCommand(depositsListCmd, depositsAddCmd, depositsUpdateCmd, depositsDeleteCmd)
-	stocksCmd.AddCommand(stocksListCmd, stocksAddCmd, stocksUpdateCmd, stocksDeleteCmd)
+	stocksCmd.AddCommand(stocksListCmd, stocksAddCmd, stocksUpdateCmd, stocksDeleteCmd, stocksLookupCmd)
 	cryptoCmd.AddCommand(cryptoListCmd, cryptoAddCmd, cryptoUpdateCmd, cryptoDeleteCmd)
+	futuresCmd.AddCommand(futuresListCmd, futuresAddCmd, futuresUpdateCmd, futuresDeleteCmd)
 	cardsCmd.AddCommand(cardsListCmd, cardsAddCmd, cardsUpdateCmd, cardsDeleteCmd)
 	salaryCmd.AddCommand(salaryListCmd, salaryAddCmd, salaryUpdateCmd, salaryDeleteCmd)
 	pricesCmd.AddCommand(pricesRefreshCmd)
 
-	financialCmd.AddCommand(depositsCmd, stocksCmd, cryptoCmd, cardsCmd, salaryCmd, pricesCmd)
+	financialCmd.AddCommand(depositsCmd, stocksCmd, cryptoCmd, futuresCmd, cardsCmd, salaryCmd, pricesCmd)
 	rootCmd.AddCommand(financialCmd)
 }

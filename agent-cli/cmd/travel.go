@@ -33,45 +33,74 @@ var travelListCmd = &cobra.Command{
 			return nil
 		}
 		w := tabwriter.NewWriter(os.Stdout, 0, 0, 2, ' ', 0)
-		fmt.Fprintln(w, style.Header("ID\tTITLE\tSTART\tEND\tSTOPS\tEXPENSES"))
+		fmt.Fprintln(w, style.Header("ID\tTITLE\tSTART\tEND\tSTOPS\tCHAT"))
 		for _, r := range items {
 			stops, _ := r["stops"].([]any)
-			expenses, _ := r["expenses"].([]any)
+			chat := style.Gray("off")
+			if b, _ := r["allowChat"].(bool); b {
+				chat = style.Green("on")
+			}
 			fmt.Fprintf(w, "%s\t%s\t%s\t%s\t%d\t%s\n",
 				str(r, "id"), style.Bold(str(r, "title")), str(r, "startDate"), str(r, "endDate"),
-				len(stops), expenseTotals(expenses))
+				len(stops), chat)
 		}
 		w.Flush()
+		fmt.Println(style.Dim("Trips shared with you: agent-cli travel shared"))
 		return nil
 	},
 }
 
 var travelGetCmd = &cobra.Command{
 	Use:   "get <id>",
-	Short: "Get a travel record's full detail, including stops and expenses",
+	Short: "Get a travel record's full detail (yours or shared with you), including stops and expenses",
 	Args:  cobra.ExactArgs(1),
 	RunE: func(cmd *cobra.Command, args []string) error {
 		c := newClient()
-		var items []map[string]any
-		if err := c.JSON("GET", "/api/v1/travel", nil, &items); err != nil {
+		var trip map[string]any
+		var own []map[string]any
+		if err := c.JSON("GET", "/api/v1/travel", nil, &own); err != nil {
 			return err
 		}
-		for _, r := range items {
+		for _, r := range own {
 			if str(r, "id") == args[0] {
-				printJSON(r)
-				return nil
+				trip = r
+				break
 			}
 		}
-		return fmt.Errorf("travel record %s not found", args[0])
+		canSeeExpenses := trip != nil
+		if trip == nil {
+			var shared []map[string]any
+			if err := c.JSON("GET", "/api/v1/travel/shared", nil, &shared); err != nil {
+				return err
+			}
+			for _, r := range shared {
+				if str(r, "id") == args[0] {
+					trip = r
+					canSeeExpenses, _ = r["expense"].(bool)
+					break
+				}
+			}
+		}
+		if trip == nil {
+			return fmt.Errorf("travel record %s not found", args[0])
+		}
+		// The list endpoints omit expenses; fetch them separately when visible.
+		if canSeeExpenses {
+			var expenses []any
+			if err := c.JSON("GET", "/api/v1/travel/"+args[0]+"/expenses", nil, &expenses); err == nil {
+				trip["expenses"] = expenses
+			}
+		}
+		printJSON(trip)
+		return nil
 	},
 }
 
 var travelAddCmd = &cobra.Command{
 	Use:   "add",
 	Short: "Create a travel record",
-	Long: "Create a travel record.\n\nExample:\n  agent-cli travel add --data '{\"title\":\"Japan Trip\",\"startDate\":\"2026-04-01\",\"endDate\":\"2026-04-10\"," +
-		"\"stops\":[{\"city\":\"Tokyo\",\"country\":\"Japan\",\"lat\":35.6762,\"lon\":139.6503,\"transport\":null}]," +
-		"\"expenses\":[{\"category\":\"Flight\",\"amount\":800,\"currency\":\"USD\"}]}'",
+	Long: "Create a travel record. Set \"allowChat\":true to let the chat agent read this trip (off by default).\n\nExample:\n  agent-cli travel add --data '{\"title\":\"Japan Trip\",\"startDate\":\"2026-04-01\",\"endDate\":\"2026-04-10\"," +
+		"\"stops\":[{\"city\":\"Tokyo\",\"country\":\"Japan\",\"lat\":35.6762,\"lon\":139.6503,\"transport\":null}]}'",
 	RunE: travelCreate("POST", "/api/v1/travel"),
 }
 
@@ -144,6 +173,24 @@ func travelDelete(basePath string) func(*cobra.Command, []string) error {
 
 func expenseTotals(expenses []any) string {
 	totals := map[string]float64{}
+	if v2 := expenseV2(expenses); v2 != nil {
+		add := func(e map[string]any) {
+			m, _ := e["amounts"].(map[string]any)
+			for cur, amt := range m {
+				f, _ := amt.(float64)
+				totals[cur] += f
+			}
+		}
+		for _, e := range asMaps(v2["itemExpenses"]) {
+			add(e)
+		}
+		for _, g := range asMaps(v2["dateExpenses"]) {
+			for _, e := range asMaps(g["entries"]) {
+				add(e)
+			}
+		}
+		expenses = nil
+	}
 	for _, e := range expenses {
 		em, ok := e.(map[string]any)
 		if !ok {
