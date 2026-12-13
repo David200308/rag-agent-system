@@ -38,8 +38,7 @@ var convListCmd = &cobra.Command{
 		w := tabwriter.NewWriter(os.Stdout, 0, 0, 2, ' ', 0)
 		fmt.Fprintln(w, style.Header("ID\tTITLE\tMESSAGES\tCREATED"))
 		for _, conv := range convs {
-			id, _ := conv["id"].(string)
-			title, _ := conv["title"].(string)
+			id, title := str(conv, "id"), str(conv, "title")
 			if title == "" {
 				title = style.Dim("(untitled)")
 			}
@@ -47,7 +46,7 @@ var convListCmd = &cobra.Command{
 			if msgs, ok := conv["messageCount"].(float64); ok {
 				msgCount = fmt.Sprintf("%d", int(msgs))
 			}
-			createdAt, _ := conv["createdAt"].(string)
+			createdAt := str(conv, "createdAt")
 			fmt.Fprintf(w, "%s\t%s\t%s\t%s\n", id, title, msgCount, createdAt)
 		}
 		w.Flush()
@@ -56,13 +55,17 @@ var convListCmd = &cobra.Command{
 }
 
 var convGetCmd = &cobra.Command{
-	Use:   "get <id>",
+	Use:   "get [conversation]",
 	Short: "Get messages in a conversation",
-	Args:  cobra.ExactArgs(1),
+	Args:  cobra.MaximumNArgs(1),
 	RunE: func(cmd *cobra.Command, args []string) error {
+		id, err := resolveID(conversationPicker(false), argAt(args, 0))
+		if err != nil {
+			return err
+		}
 		c := newClient()
 		var messages []map[string]any
-		if err := c.JSON("GET", "/api/v1/agent/conversations/"+args[0], nil, &messages); err != nil {
+		if err := c.JSON("GET", "/api/v1/agent/conversations/"+id, nil, &messages); err != nil {
 			return err
 		}
 		if len(messages) == 0 {
@@ -70,9 +73,7 @@ var convGetCmd = &cobra.Command{
 			return nil
 		}
 		for _, msg := range messages {
-			role, _ := msg["role"].(string)
-			content, _ := msg["content"].(string)
-			ts, _ := msg["createdAt"].(string)
+			role, content, ts := str(msg, "role"), str(msg, "content"), str(msg, "createdAt")
 			roleLabel := style.Bold(role)
 			if role == "user" {
 				roleLabel = style.Cyan(style.Bold(role))
@@ -86,53 +87,69 @@ var convGetCmd = &cobra.Command{
 }
 
 var convDeleteCmd = &cobra.Command{
-	Use:   "delete <id>",
+	Use:   "delete [conversation]",
 	Short: "Delete a conversation",
-	Args:  cobra.ExactArgs(1),
+	Args:  cobra.MaximumNArgs(1),
 	RunE: func(cmd *cobra.Command, args []string) error {
-		c := newClient()
-		if err := c.JSON("DELETE", "/api/v1/agent/conversations/"+args[0], nil, nil); err != nil {
+		id, err := resolveID(conversationPicker(false), argAt(args, 0))
+		if err != nil {
 			return err
 		}
-		fmt.Println(style.OK(fmt.Sprintf("Conversation %s deleted.", args[0])))
+		c := newClient()
+		if err := c.JSON("DELETE", "/api/v1/agent/conversations/"+id, nil, nil); err != nil {
+			return err
+		}
+		fmt.Println(style.OK(fmt.Sprintf("Conversation %s deleted.", id)))
 		return nil
 	},
 }
 
 var convArchiveCmd = &cobra.Command{
-	Use:   "archive <id>",
+	Use:   "archive [conversation]",
 	Short: "Archive a conversation",
-	Args:  cobra.ExactArgs(1),
+	Args:  cobra.MaximumNArgs(1),
 	RunE: func(cmd *cobra.Command, args []string) error {
-		c := newClient()
-		if err := c.JSON("PATCH", "/api/v1/agent/conversations/"+args[0]+"/archive", nil, nil); err != nil {
+		id, err := resolveID(conversationPicker(false), argAt(args, 0))
+		if err != nil {
 			return err
 		}
-		fmt.Println(style.OK(fmt.Sprintf("Conversation %s archived.", args[0])))
+		c := newClient()
+		if err := c.JSON("PATCH", "/api/v1/agent/conversations/"+id+"/archive", nil, nil); err != nil {
+			return err
+		}
+		fmt.Println(style.OK(fmt.Sprintf("Conversation %s archived.", id)))
 		return nil
 	},
 }
 
 var convUnarchiveCmd = &cobra.Command{
-	Use:   "unarchive <id>",
+	Use:   "unarchive [conversation]",
 	Short: "Unarchive a conversation",
-	Args:  cobra.ExactArgs(1),
+	Args:  cobra.MaximumNArgs(1),
 	RunE: func(cmd *cobra.Command, args []string) error {
-		c := newClient()
-		if err := c.JSON("PATCH", "/api/v1/agent/conversations/"+args[0]+"/unarchive", nil, nil); err != nil {
+		id, err := resolveID(conversationPicker(true), argAt(args, 0))
+		if err != nil {
 			return err
 		}
-		fmt.Println(style.OK(fmt.Sprintf("Conversation %s unarchived.", args[0])))
+		c := newClient()
+		if err := c.JSON("PATCH", "/api/v1/agent/conversations/"+id+"/unarchive", nil, nil); err != nil {
+			return err
+		}
+		fmt.Println(style.OK(fmt.Sprintf("Conversation %s unarchived.", id)))
 		return nil
 	},
 }
 
 var convModelCmd = &cobra.Command{
-	Use:   "model <id> [model-name]",
+	Use:   "model <conversation> [model-name]",
 	Short: "Set (or reset) the model for a conversation",
 	Long:  "Set the model for a conversation. Omit [model-name] or pass --reset to fall back to the user/system default.",
 	Args:  cobra.RangeArgs(1, 2),
 	RunE: func(cmd *cobra.Command, args []string) error {
+		id, err := resolveID(conversationPicker(false), args[0])
+		if err != nil {
+			return err
+		}
 		reset, _ := cmd.Flags().GetBool("reset")
 		body := map[string]any{}
 		if !reset && len(args) == 2 {
@@ -143,13 +160,13 @@ var convModelCmd = &cobra.Command{
 
 		c := newClient()
 		var resp map[string]any
-		if err := c.JSON("PATCH", "/api/v1/agent/conversations/"+args[0]+"/model", body, &resp); err != nil {
+		if err := c.JSON("PATCH", "/api/v1/agent/conversations/"+id+"/model", body, &resp); err != nil {
 			return err
 		}
 		if selected, _ := resp["selectedModel"].(string); selected != "" {
-			fmt.Println(style.OK(fmt.Sprintf("Conversation %s model set to %s.", args[0], style.Bold(selected))))
+			fmt.Println(style.OK(fmt.Sprintf("Conversation %s model set to %s.", id, style.Bold(selected))))
 		} else {
-			fmt.Println(style.OK(fmt.Sprintf("Conversation %s model reset to default.", args[0])))
+			fmt.Println(style.OK(fmt.Sprintf("Conversation %s model reset to default.", id)))
 		}
 		return nil
 	},
@@ -180,10 +197,14 @@ func printShare(share map[string]any) {
 }
 
 var convShareCreateCmd = &cobra.Command{
-	Use:   "create <id>",
+	Use:   "create [conversation]",
 	Short: "Create (or replace) a read-only share link for a conversation",
-	Args:  cobra.ExactArgs(1),
+	Args:  cobra.MaximumNArgs(1),
 	RunE: func(cmd *cobra.Command, args []string) error {
+		id, err := resolveID(conversationPicker(false), argAt(args, 0))
+		if err != nil {
+			return err
+		}
 		accessType, _ := cmd.Flags().GetString("access")
 		expireDays, _ := cmd.Flags().GetInt("expire-days")
 		whitelistCSV, _ := cmd.Flags().GetString("whitelist")
@@ -198,7 +219,7 @@ var convShareCreateCmd = &cobra.Command{
 
 		c := newClient()
 		var share map[string]any
-		if err := c.JSON("POST", "/api/v1/agent/conversations/"+args[0]+"/share", body, &share); err != nil {
+		if err := c.JSON("POST", "/api/v1/agent/conversations/"+id+"/share", body, &share); err != nil {
 			return err
 		}
 		fmt.Println(style.OK("Share link created."))
@@ -208,13 +229,17 @@ var convShareCreateCmd = &cobra.Command{
 }
 
 var convShareGetCmd = &cobra.Command{
-	Use:   "get <id>",
+	Use:   "get [conversation]",
 	Short: "Get the current share link for a conversation",
-	Args:  cobra.ExactArgs(1),
+	Args:  cobra.MaximumNArgs(1),
 	RunE: func(cmd *cobra.Command, args []string) error {
+		id, err := resolveID(conversationPicker(false), argAt(args, 0))
+		if err != nil {
+			return err
+		}
 		c := newClient()
 		var share map[string]any
-		if err := c.JSON("GET", "/api/v1/agent/conversations/"+args[0]+"/share", nil, &share); err != nil {
+		if err := c.JSON("GET", "/api/v1/agent/conversations/"+id+"/share", nil, &share); err != nil {
 			return err
 		}
 		printShare(share)
@@ -223,15 +248,19 @@ var convShareGetCmd = &cobra.Command{
 }
 
 var convShareRevokeCmd = &cobra.Command{
-	Use:   "revoke <id>",
+	Use:   "revoke [conversation]",
 	Short: "Revoke the share link for a conversation",
-	Args:  cobra.ExactArgs(1),
+	Args:  cobra.MaximumNArgs(1),
 	RunE: func(cmd *cobra.Command, args []string) error {
-		c := newClient()
-		if err := c.JSON("DELETE", "/api/v1/agent/conversations/"+args[0]+"/share", nil, nil); err != nil {
+		id, err := resolveID(conversationPicker(false), argAt(args, 0))
+		if err != nil {
 			return err
 		}
-		fmt.Println(style.OK(fmt.Sprintf("Share link for conversation %s revoked.", args[0])))
+		c := newClient()
+		if err := c.JSON("DELETE", "/api/v1/agent/conversations/"+id+"/share", nil, nil); err != nil {
+			return err
+		}
+		fmt.Println(style.OK(fmt.Sprintf("Share link for conversation %s revoked.", id)))
 		return nil
 	},
 }

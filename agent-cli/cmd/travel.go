@@ -51,43 +51,25 @@ var travelListCmd = &cobra.Command{
 }
 
 var travelGetCmd = &cobra.Command{
-	Use:   "get <id>",
+	Use:   "get [trip]",
 	Short: "Get a travel record's full detail (yours or shared with you), including stops and expenses",
-	Args:  cobra.ExactArgs(1),
+	Args:  cobra.MaximumNArgs(1),
 	RunE: func(cmd *cobra.Command, args []string) error {
 		c := newClient()
-		var trip map[string]any
-		var own []map[string]any
-		if err := c.JSON("GET", "/api/v1/travel", nil, &own); err != nil {
+		trip, err := resolve(tripPicker(), argAt(args, 0))
+		if err != nil {
 			return err
 		}
-		for _, r := range own {
-			if str(r, "id") == args[0] {
-				trip = r
-				break
-			}
-		}
-		canSeeExpenses := trip != nil
-		if trip == nil {
-			var shared []map[string]any
-			if err := c.JSON("GET", "/api/v1/travel/shared", nil, &shared); err != nil {
-				return err
-			}
-			for _, r := range shared {
-				if str(r, "id") == args[0] {
-					trip = r
-					canSeeExpenses, _ = r["expense"].(bool)
-					break
-				}
-			}
-		}
-		if trip == nil {
-			return fmt.Errorf("travel record %s not found", args[0])
+		shared, _ := trip["_shared"].(bool)
+		delete(trip, "_shared")
+		canSeeExpenses := !shared
+		if shared {
+			canSeeExpenses, _ = trip["expense"].(bool)
 		}
 		// The list endpoints omit expenses; fetch them separately when visible.
 		if canSeeExpenses {
 			var expenses []any
-			if err := c.JSON("GET", "/api/v1/travel/"+args[0]+"/expenses", nil, &expenses); err == nil {
+			if err := c.JSON("GET", "/api/v1/travel/"+str(trip, "id")+"/expenses", nil, &expenses); err == nil {
 				trip["expenses"] = expenses
 			}
 		}
@@ -105,16 +87,16 @@ var travelAddCmd = &cobra.Command{
 }
 
 var travelUpdateCmd = &cobra.Command{
-	Use:   "update <id>",
+	Use:   "update [trip]",
 	Short: "Update a travel record",
-	Args:  cobra.ExactArgs(1),
+	Args:  cobra.MaximumNArgs(1),
 	RunE:  travelUpdate("PUT", "/api/v1/travel"),
 }
 
 var travelDeleteCmd = &cobra.Command{
-	Use:   "delete <id>",
+	Use:   "delete [trip]",
 	Short: "Delete a travel record",
-	Args:  cobra.ExactArgs(1),
+	Args:  cobra.MaximumNArgs(1),
 	RunE:  travelDelete("/api/v1/travel"),
 }
 
@@ -150,9 +132,13 @@ func travelUpdate(method, basePath string) func(*cobra.Command, []string) error 
 		if err := json.Unmarshal([]byte(data), &body); err != nil {
 			return fmt.Errorf("invalid JSON: %w", err)
 		}
+		id, err := resolveID(tripPicker(), argAt(args, 0))
+		if err != nil {
+			return err
+		}
 		c := newClient()
 		var result map[string]any
-		if err := c.JSON(method, basePath+"/"+args[0], body, &result); err != nil {
+		if err := c.JSON(method, basePath+"/"+id, body, &result); err != nil {
 			return err
 		}
 		printJSON(result)
@@ -162,11 +148,18 @@ func travelUpdate(method, basePath string) func(*cobra.Command, []string) error 
 
 func travelDelete(basePath string) func(*cobra.Command, []string) error {
 	return func(cmd *cobra.Command, args []string) error {
-		c := newClient()
-		if err := c.JSON("DELETE", basePath+"/"+args[0], nil, nil); err != nil {
+		trip, err := resolve(tripPicker(), argAt(args, 0))
+		if err != nil {
 			return err
 		}
-		fmt.Println(style.OK(fmt.Sprintf("Deleted %s.", args[0])))
+		if shared, _ := trip["_shared"].(bool); shared {
+			return fmt.Errorf("%q was shared with you; use: agent-cli travel leave", str(trip, "title"))
+		}
+		c := newClient()
+		if err := c.JSON("DELETE", basePath+"/"+str(trip, "id"), nil, nil); err != nil {
+			return err
+		}
+		fmt.Println(style.OK(fmt.Sprintf("Deleted %q.", str(trip, "title"))))
 		return nil
 	}
 }

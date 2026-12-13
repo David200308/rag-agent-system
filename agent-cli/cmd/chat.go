@@ -75,7 +75,7 @@ func runREPL() error {
 			continue
 		}
 
-		answer, _ := resp["answer"].(string)
+		answer := str(resp, "answer")
 		fmt.Printf("\n%s %s\n\n", style.Green(style.Bold("Agent:")), answer)
 
 		// Persist conversation ID across turns
@@ -99,7 +99,7 @@ func askAgent(question, conversationID string) error {
 		return err
 	}
 
-	answer, _ := resp["answer"].(string)
+	answer := str(resp, "answer")
 	fmt.Println(answer)
 
 	if meta, ok := resp["metadata"].(map[string]any); ok {

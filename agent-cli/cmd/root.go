@@ -25,7 +25,10 @@ var rootCmd = &cobra.Command{
 	Short: "CLI for the RAG Agent System",
 	Long: `agent-cli — interact with your RAG Agent System from the terminal.
 
-Commands:
+Start here:
+  ui           Full-screen app — arrow keys, no IDs needed
+
+Commands (leave out an ID to pick from a list, or type a name instead):
   auth         Login, logout, and check authentication status
   chat         Send queries to the agent (interactive or single-shot)
   conversation Manage your conversations

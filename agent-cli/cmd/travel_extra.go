@@ -41,14 +41,18 @@ var travelSharedCmd = &cobra.Command{
 }
 
 var travelLeaveCmd = &cobra.Command{
-	Use:   "leave <trip-id>",
+	Use:   "leave [trip]",
 	Short: "Remove a trip someone shared with you from your list",
-	Args:  cobra.ExactArgs(1),
+	Args:  cobra.MaximumNArgs(1),
 	RunE: func(cmd *cobra.Command, args []string) error {
-		if err := newClient().JSON("DELETE", "/api/v1/travel/"+args[0]+"/membership", nil, nil); err != nil {
+		trip, err := resolveID(tripPicker(), argAt(args, 0))
+		if err != nil {
 			return err
 		}
-		fmt.Println(style.OK("Left trip " + args[0] + "."))
+		if err := newClient().JSON("DELETE", "/api/v1/travel/"+trip+"/membership", nil, nil); err != nil {
+			return err
+		}
+		fmt.Println(style.OK("Left trip " + trip + "."))
 		return nil
 	},
 }
@@ -58,12 +62,16 @@ var travelLeaveCmd = &cobra.Command{
 var travelShareCmd = &cobra.Command{Use: "share", Short: "Manage who a trip you own is shared with"}
 
 var travelShareListCmd = &cobra.Command{
-	Use:   "list <trip-id>",
+	Use:   "list [trip]",
 	Short: "List who a trip is shared with",
-	Args:  cobra.ExactArgs(1),
+	Args:  cobra.MaximumNArgs(1),
 	RunE: func(cmd *cobra.Command, args []string) error {
+		trip, err := resolveID(tripPicker(), argAt(args, 0))
+		if err != nil {
+			return err
+		}
 		var items []map[string]any
-		if err := newClient().JSON("GET", "/api/v1/travel/"+args[0]+"/shares", nil, &items); err != nil {
+		if err := newClient().JSON("GET", "/api/v1/travel/"+trip+"/shares", nil, &items); err != nil {
 			return err
 		}
 		if len(items) == 0 {
@@ -81,13 +89,17 @@ var travelShareListCmd = &cobra.Command{
 }
 
 var travelShareAddCmd = &cobra.Command{
-	Use:   "add <trip-id> <email>",
+	Use:   "add <trip> <email>",
 	Short: "Share a trip with a registered user (or update their access)",
 	Long: "Share a trip with a registered user. Basic info and flights are always visible;\n" +
 		"expenses, memories and files are opt-in.\n\nExample:\n" +
-		"  agent-cli travel share add <trip-id> friend@example.com --permission WRITE --expense --files",
+		"  agent-cli travel share add \"Japan Trip\" friend@example.com --permission WRITE --expense --files",
 	Args: cobra.ExactArgs(2),
 	RunE: func(cmd *cobra.Command, args []string) error {
+		trip, err := resolveID(tripPicker(), args[0])
+		if err != nil {
+			return err
+		}
 		perm, _ := cmd.Flags().GetString("permission")
 		body := map[string]any{"email": args[1], "permission": strings.ToUpper(perm)}
 		for _, k := range []string{"expense", "memories", "files"} {
@@ -95,7 +107,7 @@ var travelShareAddCmd = &cobra.Command{
 			body[k] = v
 		}
 		var result map[string]any
-		if err := newClient().JSON("POST", "/api/v1/travel/"+args[0]+"/shares", body, &result); err != nil {
+		if err := newClient().JSON("POST", "/api/v1/travel/"+trip+"/shares", body, &result); err != nil {
 			return err
 		}
 		fmt.Println(style.OK(fmt.Sprintf("Shared with %s (%s; %s).", str(result, "granteeEmail"), str(result, "permission"), sections(result))))
@@ -104,12 +116,20 @@ var travelShareAddCmd = &cobra.Command{
 }
 
 var travelShareUpdateCmd = &cobra.Command{
-	Use:   "update <trip-id> <share-id>",
+	Use:   "update [trip] [person]",
 	Short: "Change a share's permission or sections",
 	Long: "Change a share's permission or sections; only the flags you pass change.\n\nExample:\n" +
-		"  agent-cli travel share update <trip-id> <share-id> --permission READ --files=false",
-	Args: cobra.ExactArgs(2),
+		"  agent-cli travel share update \"Japan Trip\" friend@example.com --permission READ --files=false",
+	Args: cobra.MaximumNArgs(2),
 	RunE: func(cmd *cobra.Command, args []string) error {
+		trip, err := resolveID(tripPicker(), argAt(args, 0))
+		if err != nil {
+			return err
+		}
+		share, err := resolveID(sharePicker(trip), argAt(args, 1))
+		if err != nil {
+			return err
+		}
 		body := map[string]any{}
 		if cmd.Flags().Changed("permission") {
 			perm, _ := cmd.Flags().GetString("permission")
@@ -125,7 +145,7 @@ var travelShareUpdateCmd = &cobra.Command{
 			return fmt.Errorf("nothing to update: pass --permission, --expense, --memories or --files")
 		}
 		var result map[string]any
-		if err := newClient().JSON("PATCH", "/api/v1/travel/"+args[0]+"/shares/"+args[1], body, &result); err != nil {
+		if err := newClient().JSON("PATCH", "/api/v1/travel/"+trip+"/shares/"+share, body, &result); err != nil {
 			return err
 		}
 		fmt.Println(style.OK(fmt.Sprintf("Updated %s (%s; %s).", str(result, "granteeEmail"), str(result, "permission"), sections(result))))
@@ -134,11 +154,19 @@ var travelShareUpdateCmd = &cobra.Command{
 }
 
 var travelShareRemoveCmd = &cobra.Command{
-	Use:   "remove <trip-id> <share-id>",
+	Use:   "remove [trip] [person]",
 	Short: "Stop sharing a trip with someone",
-	Args:  cobra.ExactArgs(2),
+	Args:  cobra.MaximumNArgs(2),
 	RunE: func(cmd *cobra.Command, args []string) error {
-		if err := newClient().JSON("DELETE", "/api/v1/travel/"+args[0]+"/shares/"+args[1], nil, nil); err != nil {
+		trip, err := resolveID(tripPicker(), argAt(args, 0))
+		if err != nil {
+			return err
+		}
+		share, err := resolveID(sharePicker(trip), argAt(args, 1))
+		if err != nil {
+			return err
+		}
+		if err := newClient().JSON("DELETE", "/api/v1/travel/"+trip+"/shares/"+share, nil, nil); err != nil {
 			return err
 		}
 		fmt.Println(style.OK("Share removed."))
@@ -149,12 +177,16 @@ var travelShareRemoveCmd = &cobra.Command{
 // ── Expenses ──────────────────────────────────────────────────────────────────
 
 var travelExpensesCmd = &cobra.Command{
-	Use:   "expenses <trip-id>",
+	Use:   "expenses [trip]",
 	Short: "Show a trip's expenses (works for shared trips with the expense section)",
-	Args:  cobra.ExactArgs(1),
+	Args:  cobra.MaximumNArgs(1),
 	RunE: func(cmd *cobra.Command, args []string) error {
+		trip, err := resolveID(tripPicker(), argAt(args, 0))
+		if err != nil {
+			return err
+		}
 		var items []any
-		if err := newClient().JSON("GET", "/api/v1/travel/"+args[0]+"/expenses", nil, &items); err != nil {
+		if err := newClient().JSON("GET", "/api/v1/travel/"+trip+"/expenses", nil, &items); err != nil {
 			return err
 		}
 		if asJSON, _ := cmd.Flags().GetBool("json"); asJSON {
@@ -255,12 +287,16 @@ func amountsString(v any) string {
 var travelFlightsCmd = &cobra.Command{Use: "flights", Short: "View and refresh flight details for a trip"}
 
 var travelFlightsListCmd = &cobra.Command{
-	Use:   "list <trip-id>",
+	Use:   "list [trip]",
 	Short: "List a trip's flights with looked-up details",
-	Args:  cobra.ExactArgs(1),
+	Args:  cobra.MaximumNArgs(1),
 	RunE: func(cmd *cobra.Command, args []string) error {
+		trip, err := resolveID(tripPicker(), argAt(args, 0))
+		if err != nil {
+			return err
+		}
 		var items []map[string]any
-		if err := newClient().JSON("GET", "/api/v1/travel/"+args[0]+"/flights", nil, &items); err != nil {
+		if err := newClient().JSON("GET", "/api/v1/travel/"+trip+"/flights", nil, &items); err != nil {
 			return err
 		}
 		if len(items) == 0 {
@@ -294,14 +330,22 @@ var travelFlightsListCmd = &cobra.Command{
 }
 
 var travelFlightsRefreshCmd = &cobra.Command{
-	Use:   "refresh <trip-id> <flight-id>",
+	Use:   "refresh [trip] [flight]",
 	Short: "Start a background lookup of a flight's latest details (uses API quota)",
-	Args:  cobra.ExactArgs(2),
+	Args:  cobra.MaximumNArgs(2),
 	RunE: func(cmd *cobra.Command, args []string) error {
-		if err := newClient().JSON("POST", "/api/v1/travel/"+args[0]+"/flights/"+args[1]+"/refresh", nil, nil); err != nil {
+		trip, err := resolveID(tripPicker(), argAt(args, 0))
+		if err != nil {
 			return err
 		}
-		fmt.Println(style.OK("Refresh started. Check back with: agent-cli travel flights list " + args[0]))
+		flight, err := resolveID(flightPicker(trip), argAt(args, 1))
+		if err != nil {
+			return err
+		}
+		if err := newClient().JSON("POST", "/api/v1/travel/"+trip+"/flights/"+flight+"/refresh", nil, nil); err != nil {
+			return err
+		}
+		fmt.Println(style.OK("Refresh started. Check back with: agent-cli travel flights list"))
 		return nil
 	},
 }
@@ -311,12 +355,16 @@ var travelFlightsRefreshCmd = &cobra.Command{
 var travelFilesCmd = &cobra.Command{Use: "files", Short: "Manage files attached to a trip"}
 
 var travelFilesListCmd = &cobra.Command{
-	Use:   "list <trip-id>",
+	Use:   "list [trip]",
 	Short: "List a trip's files",
-	Args:  cobra.ExactArgs(1),
+	Args:  cobra.MaximumNArgs(1),
 	RunE: func(cmd *cobra.Command, args []string) error {
+		trip, err := resolveID(tripPicker(), argAt(args, 0))
+		if err != nil {
+			return err
+		}
 		var items []map[string]any
-		if err := newClient().JSON("GET", "/api/v1/travel/"+args[0]+"/files", nil, &items); err != nil {
+		if err := newClient().JSON("GET", "/api/v1/travel/"+trip+"/files", nil, &items); err != nil {
 			return err
 		}
 		if len(items) == 0 {
@@ -356,13 +404,17 @@ var travelFilesCategoriesCmd = &cobra.Command{
 }
 
 var travelFilesUploadCmd = &cobra.Command{
-	Use:   "upload <trip-id> <path>",
+	Use:   "upload <trip> <path>",
 	Short: "Upload a PDF, HTML, Markdown or TXT file (max 8 MB)",
 	Args:  cobra.ExactArgs(2),
 	RunE: func(cmd *cobra.Command, args []string) error {
+		trip, err := resolveID(tripPicker(), args[0])
+		if err != nil {
+			return err
+		}
 		category, _ := cmd.Flags().GetString("category")
 		var result map[string]any
-		err := newClient().Upload("/api/v1/travel/"+args[0]+"/files", "file", args[1],
+		err = newClient().Upload("/api/v1/travel/"+trip+"/files", "file", args[1],
 			map[string]string{"category": category}, &result)
 		if err != nil {
 			return err
@@ -373,13 +425,21 @@ var travelFilesUploadCmd = &cobra.Command{
 }
 
 var travelFilesDownloadCmd = &cobra.Command{
-	Use:   "download <trip-id> <file-id>",
+	Use:   "download [trip] [file]",
 	Short: "Download a file's contents",
 	Long:  "Download a file's contents. Writes to --out, or to stdout when --out is \"-\".",
-	Args:  cobra.ExactArgs(2),
+	Args:  cobra.MaximumNArgs(2),
 	RunE: func(cmd *cobra.Command, args []string) error {
+		trip, err := resolveID(tripPicker(), argAt(args, 0))
+		if err != nil {
+			return err
+		}
+		file, err := resolve(filePicker(trip), argAt(args, 1))
+		if err != nil {
+			return err
+		}
 		out, _ := cmd.Flags().GetString("out")
-		status, data, err := newClient().Raw("GET", "/api/v1/travel/"+args[0]+"/files/"+args[1]+"/content", nil)
+		status, data, err := newClient().Raw("GET", "/api/v1/travel/"+trip+"/files/"+str(file, "id")+"/content", nil)
 		if err != nil {
 			return err
 		}
@@ -393,10 +453,24 @@ var travelFilesDownloadCmd = &cobra.Command{
 			_, err = os.Stdout.Write(data)
 			return err
 		}
+		flags := os.O_WRONLY | os.O_CREATE | os.O_TRUNC
 		if out == "" {
-			out = args[1]
+			// A name chosen by the server never overwrites an existing file.
+			out = safeBase(str(file, "filename"))
+			flags = os.O_WRONLY | os.O_CREATE | os.O_EXCL
 		}
-		if err := os.WriteFile(filepath.Clean(out), data, 0o600); err != nil {
+		f, err := os.OpenFile(filepath.Clean(out), flags, 0o600)
+		if os.IsExist(err) {
+			return fmt.Errorf("%s already exists; choose a path with -o", out)
+		}
+		if err != nil {
+			return err
+		}
+		if _, err := f.Write(data); err != nil {
+			f.Close()
+			return err
+		}
+		if err := f.Close(); err != nil {
 			return err
 		}
 		fmt.Fprintln(os.Stderr, style.OK(fmt.Sprintf("Saved %s (%s).", out, humanSize(float64(len(data))))))
@@ -405,10 +479,18 @@ var travelFilesDownloadCmd = &cobra.Command{
 }
 
 var travelFilesUpdateCmd = &cobra.Command{
-	Use:   "update <trip-id> <file-id>",
+	Use:   "update [trip] [file]",
 	Short: "Rename a file or change its category",
-	Args:  cobra.ExactArgs(2),
+	Args:  cobra.MaximumNArgs(2),
 	RunE: func(cmd *cobra.Command, args []string) error {
+		trip, err := resolveID(tripPicker(), argAt(args, 0))
+		if err != nil {
+			return err
+		}
+		file, err := resolveID(filePicker(trip), argAt(args, 1))
+		if err != nil {
+			return err
+		}
 		body := map[string]any{}
 		if cmd.Flags().Changed("name") {
 			v, _ := cmd.Flags().GetString("name")
@@ -422,7 +504,7 @@ var travelFilesUpdateCmd = &cobra.Command{
 			return fmt.Errorf("nothing to update: pass --name or --category")
 		}
 		var result map[string]any
-		if err := newClient().JSON("PATCH", "/api/v1/travel/"+args[0]+"/files/"+args[1], body, &result); err != nil {
+		if err := newClient().JSON("PATCH", "/api/v1/travel/"+trip+"/files/"+file, body, &result); err != nil {
 			return err
 		}
 		fmt.Println(style.OK(fmt.Sprintf("Updated %s.", str(result, "filename"))))
@@ -431,14 +513,22 @@ var travelFilesUpdateCmd = &cobra.Command{
 }
 
 var travelFilesDeleteCmd = &cobra.Command{
-	Use:   "delete <trip-id> <file-id>",
+	Use:   "delete [trip] [file]",
 	Short: "Delete a file from a trip",
-	Args:  cobra.ExactArgs(2),
+	Args:  cobra.MaximumNArgs(2),
 	RunE: func(cmd *cobra.Command, args []string) error {
-		if err := newClient().JSON("DELETE", "/api/v1/travel/"+args[0]+"/files/"+args[1], nil, nil); err != nil {
+		trip, err := resolveID(tripPicker(), argAt(args, 0))
+		if err != nil {
 			return err
 		}
-		fmt.Println(style.OK(fmt.Sprintf("Deleted %s.", args[1])))
+		file, err := resolveID(filePicker(trip), argAt(args, 1))
+		if err != nil {
+			return err
+		}
+		if err := newClient().JSON("DELETE", "/api/v1/travel/"+trip+"/files/"+file, nil, nil); err != nil {
+			return err
+		}
+		fmt.Println(style.OK("File deleted."))
 		return nil
 	},
 }
@@ -496,7 +586,7 @@ func init() {
 	travelFilesUploadCmd.Flags().String("category", "", "optional category label")
 	travelFilesUpdateCmd.Flags().String("name", "", "new filename")
 	travelFilesUpdateCmd.Flags().String("category", "", "new category (empty clears it)")
-	travelFilesDownloadCmd.Flags().StringP("out", "o", "", "output path (default: the file id; \"-\" for stdout)")
+	travelFilesDownloadCmd.Flags().StringP("out", "o", "", "output path (default: the file name; \"-\" for stdout)")
 
 	travelShareCmd.AddCommand(travelShareListCmd, travelShareAddCmd, travelShareUpdateCmd, travelShareRemoveCmd)
 	travelFlightsCmd.AddCommand(travelFlightsListCmd, travelFlightsRefreshCmd)
@@ -505,4 +595,13 @@ func init() {
 
 	travelCmd.AddCommand(travelSharedCmd, travelLeaveCmd, travelShareCmd, travelExpensesCmd,
 		travelFlightsCmd, travelFilesCmd)
+}
+
+// safeBase reduces a server-supplied filename to a plain name in the current folder.
+func safeBase(name string) string {
+	name = filepath.Base(strings.ReplaceAll(name, "\\", "/"))
+	if name == "." || name == "/" || name == ".." || name == "" {
+		return "download"
+	}
+	return name
 }

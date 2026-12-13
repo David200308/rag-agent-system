@@ -124,9 +124,27 @@ var authStatusCmd = &cobra.Command{
 
 var authConfigCmd = &cobra.Command{
 	Use:   "config",
-	Short: "Show or set the server URL",
+	Short: "Show or set the server URL and file-opening policy",
 	RunE: func(cmd *cobra.Command, args []string) error {
 		url, _ := cmd.Flags().GetString("url")
+		if cmd.Flags().Changed("open-files") {
+			mode, _ := cmd.Flags().GetString("open-files")
+			if mode != "ask" && mode != "allow" && mode != "never" {
+				return fmt.Errorf("--open-files must be ask, allow or never")
+			}
+			cfg.OpenFiles = mode
+			if url != "" {
+				cfg.Server = url
+			}
+			if err := cfg.Save(); err != nil {
+				return err
+			}
+			fmt.Printf("Opening files in external apps: %s\n", mode)
+			if url != "" {
+				fmt.Printf("Server set to: %s\n", url)
+			}
+			return nil
+		}
 		if url != "" {
 			cfg.Server = url
 			if err := cfg.Save(); err != nil {
@@ -141,12 +159,14 @@ var authConfigCmd = &cobra.Command{
 		} else {
 			fmt.Println("Token:  (not set)")
 		}
+		fmt.Printf("Open files in external apps: %s\n", cfg.OpenFilesMode())
 		return nil
 	},
 }
 
 func init() {
 	authConfigCmd.Flags().String("url", "", "Set the API server URL")
+	authConfigCmd.Flags().String("open-files", "", "Let the TUI open files in external apps: ask, allow or never")
 
 	authCmd.AddCommand(authLoginCmd)
 	authCmd.AddCommand(authLogoutCmd)

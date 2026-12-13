@@ -11,6 +11,7 @@ import (
 	"github.com/spf13/cobra"
 
 	"agent-cli/internal/style"
+	"agent-cli/internal/tui"
 )
 
 var financialCmd = &cobra.Command{
@@ -57,16 +58,16 @@ var depositsAddCmd = &cobra.Command{
 }
 
 var depositsUpdateCmd = &cobra.Command{
-	Use:   "update <id>",
+	Use:   "update [name-or-id]",
 	Short: "Update a cash deposit",
-	Args:  cobra.ExactArgs(1),
+	Args:  cobra.MaximumNArgs(1),
 	RunE:  financialUpdate("PUT", "/api/v1/financial/deposits"),
 }
 
 var depositsDeleteCmd = &cobra.Command{
-	Use:   "delete <id>",
+	Use:   "delete [name-or-id]",
 	Short: "Delete a cash deposit",
-	Args:  cobra.ExactArgs(1),
+	Args:  cobra.MaximumNArgs(1),
 	RunE:  financialDelete("/api/v1/financial/deposits"),
 }
 
@@ -115,16 +116,16 @@ var stocksAddCmd = &cobra.Command{
 }
 
 var stocksUpdateCmd = &cobra.Command{
-	Use:   "update <id>",
+	Use:   "update [name-or-id]",
 	Short: "Update a stock investment",
-	Args:  cobra.ExactArgs(1),
+	Args:  cobra.MaximumNArgs(1),
 	RunE:  financialUpdate("PUT", "/api/v1/financial/stocks"),
 }
 
 var stocksDeleteCmd = &cobra.Command{
-	Use:   "delete <id>",
+	Use:   "delete [name-or-id]",
 	Short: "Delete a stock investment",
-	Args:  cobra.ExactArgs(1),
+	Args:  cobra.MaximumNArgs(1),
 	RunE:  financialDelete("/api/v1/financial/stocks"),
 }
 
@@ -188,16 +189,16 @@ var cryptoAddCmd = &cobra.Command{
 }
 
 var cryptoUpdateCmd = &cobra.Command{
-	Use:   "update <id>",
+	Use:   "update [name-or-id]",
 	Short: "Update a crypto investment",
-	Args:  cobra.ExactArgs(1),
+	Args:  cobra.MaximumNArgs(1),
 	RunE:  financialUpdate("PUT", "/api/v1/financial/crypto"),
 }
 
 var cryptoDeleteCmd = &cobra.Command{
-	Use:   "delete <id>",
+	Use:   "delete [name-or-id]",
 	Short: "Delete a crypto investment",
-	Args:  cobra.ExactArgs(1),
+	Args:  cobra.MaximumNArgs(1),
 	RunE:  financialDelete("/api/v1/financial/crypto"),
 }
 
@@ -251,16 +252,16 @@ var futuresAddCmd = &cobra.Command{
 }
 
 var futuresUpdateCmd = &cobra.Command{
-	Use:   "update <id>",
+	Use:   "update [name-or-id]",
 	Short: "Update a futures position",
-	Args:  cobra.ExactArgs(1),
+	Args:  cobra.MaximumNArgs(1),
 	RunE:  financialUpdate("PUT", "/api/v1/financial/futures"),
 }
 
 var futuresDeleteCmd = &cobra.Command{
-	Use:   "delete <id>",
+	Use:   "delete [name-or-id]",
 	Short: "Delete a futures position",
-	Args:  cobra.ExactArgs(1),
+	Args:  cobra.MaximumNArgs(1),
 	RunE:  financialDelete("/api/v1/financial/futures"),
 }
 
@@ -305,16 +306,16 @@ var cardsAddCmd = &cobra.Command{
 }
 
 var cardsUpdateCmd = &cobra.Command{
-	Use:   "update <id>",
+	Use:   "update [name-or-id]",
 	Short: "Update a payment card",
-	Args:  cobra.ExactArgs(1),
+	Args:  cobra.MaximumNArgs(1),
 	RunE:  financialUpdate("PUT", "/api/v1/financial/cards"),
 }
 
 var cardsDeleteCmd = &cobra.Command{
-	Use:   "delete <id>",
+	Use:   "delete [name-or-id]",
 	Short: "Delete a payment card",
-	Args:  cobra.ExactArgs(1),
+	Args:  cobra.MaximumNArgs(1),
 	RunE:  financialDelete("/api/v1/financial/cards"),
 }
 
@@ -358,16 +359,16 @@ var salaryAddCmd = &cobra.Command{
 }
 
 var salaryUpdateCmd = &cobra.Command{
-	Use:   "update <id>",
+	Use:   "update [name-or-id]",
 	Short: "Update a salary usage record",
-	Args:  cobra.ExactArgs(1),
+	Args:  cobra.MaximumNArgs(1),
 	RunE:  financialUpdate("PUT", "/api/v1/financial/salary"),
 }
 
 var salaryDeleteCmd = &cobra.Command{
-	Use:   "delete <id>",
+	Use:   "delete [name-or-id]",
 	Short: "Delete a salary usage record",
-	Args:  cobra.ExactArgs(1),
+	Args:  cobra.MaximumNArgs(1),
 	RunE:  financialDelete("/api/v1/financial/salary"),
 }
 
@@ -420,9 +421,13 @@ func financialUpdate(method, basePath string) func(*cobra.Command, []string) err
 		if err := json.Unmarshal([]byte(data), &body); err != nil {
 			return fmt.Errorf("invalid JSON: %w", err)
 		}
+		id, err := resolveID(financialPicker(basePath), argAt(args, 0))
+		if err != nil {
+			return err
+		}
 		c := newClient()
 		var result map[string]any
-		if err := c.JSON(method, basePath+"/"+args[0], body, &result); err != nil {
+		if err := c.JSON(method, basePath+"/"+id, body, &result); err != nil {
 			return err
 		}
 		printJSON(result)
@@ -432,18 +437,29 @@ func financialUpdate(method, basePath string) func(*cobra.Command, []string) err
 
 func financialDelete(basePath string) func(*cobra.Command, []string) error {
 	return func(cmd *cobra.Command, args []string) error {
-		c := newClient()
-		if err := c.JSON("DELETE", basePath+"/"+args[0], nil, nil); err != nil {
+		item, err := resolve(financialPicker(basePath), argAt(args, 0))
+		if err != nil {
 			return err
 		}
-		fmt.Println(style.OK(fmt.Sprintf("Deleted %s.", args[0])))
+		id := str(item, "id")
+		// Auto-tracked DEX futures are removed by deleting the tracked wallet.
+		if src := str(item, "source"); src != "" && src != "MANUAL" && str(item, "sourceConnectionId") != "" {
+			id = str(item, "sourceConnectionId")
+		}
+		c := newClient()
+		if err := c.JSON("DELETE", basePath+"/"+id, nil, nil); err != nil {
+			return err
+		}
+		fmt.Println(style.OK("Deleted."))
 		return nil
 	}
 }
 
+// str reads a string field with control characters removed, so server text
+// (e.g. a trip title someone shared with you) can't inject terminal escapes.
 func str(m map[string]any, key string) string {
 	v, _ := m[key].(string)
-	return v
+	return tui.SanitizeText(v)
 }
 
 // num formats a JSON number compactly; nil/missing values render as "—".

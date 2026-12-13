@@ -10,6 +10,19 @@ type Config struct {
 	Server string `json:"server"`
 	Token  string `json:"token"`
 	Email  string `json:"email"`
+	// OpenFiles controls whether the TUI may hand downloaded files to an
+	// external app (PDF viewer, browser): "ask" (default), "allow" or "never".
+	OpenFiles string `json:"openFiles,omitempty"`
+}
+
+// OpenFilesMode returns the normalized open-files policy.
+func (cfg *Config) OpenFilesMode() string {
+	switch cfg.OpenFiles {
+	case "allow", "never":
+		return cfg.OpenFiles
+	default:
+		return "ask"
+	}
 }
 
 func dir() (string, error) {

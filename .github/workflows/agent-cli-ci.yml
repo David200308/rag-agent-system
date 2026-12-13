@@ -32,7 +32,7 @@ jobs:
       - name: Set up Go
         uses: actions/setup-go@v5
         with:
-          # go.mod's `go 1.22` is the module's minimum, not the build toolchain — building
+          # go.mod's `go` line is the module's minimum, not the build toolchain — building
           # release binaries with it would ship an EOL, unpatched stdlib (net/http, crypto/tls).
           go-version: "1.26.x"
           check-latest: true
@@ -50,6 +50,14 @@ jobs:
             exit 1
           fi
 
+      - name: Verify module checksums
+        run: go mod verify
+
+      # Fails the build when the code reaches a known vulnerability in a
+      # dependency or the Go standard library. Pinned for reproducibility.
+      - name: govulncheck
+        run: go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 ./...
+
   # ── Test ──────────────────────────────────────────────────────────────────────
   test:
     name: Test
@@ -65,7 +73,7 @@ jobs:
       - name: Set up Go
         uses: actions/setup-go@v5
         with:
-          # go.mod's `go 1.22` is the module's minimum, not the build toolchain — building
+          # go.mod's `go` line is the module's minimum, not the build toolchain — building
           # release binaries with it would ship an EOL, unpatched stdlib (net/http, crypto/tls).
           go-version: "1.26.x"
           check-latest: true
@@ -113,7 +121,7 @@ jobs:
       - name: Set up Go
         uses: actions/setup-go@v5
         with:
-          # go.mod's `go 1.22` is the module's minimum, not the build toolchain — building
+          # go.mod's `go` line is the module's minimum, not the build toolchain — building
           # release binaries with it would ship an EOL, unpatched stdlib (net/http, crypto/tls).
           go-version: "1.26.x"
           check-latest: true
