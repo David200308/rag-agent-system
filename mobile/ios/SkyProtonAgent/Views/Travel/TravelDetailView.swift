@@ -41,7 +41,7 @@ struct TravelDetailView: View {
 
                     if let shared = trip.shared { sharedBanner(shared) }
 
-                    if !trip.stops.isEmpty {
+                    if trip.stops.contains(where: \.hasCoords) {
                         RouteMapView(stops: trip.stops, trip: trip)
                             .frame(height: 190)
                             .background(Theme.chipFill)
@@ -349,14 +349,11 @@ private struct RouteMapView: View {
     var body: some View {
         Map(initialPosition: fitRegion(for: [trip])) {
             ForEach(Array(legs(for: stops).enumerated()), id: \.offset) { _, leg in
-                MapPolyline(coordinates: [
-                    CLLocationCoordinate2D(latitude: leg.from.lat, longitude: leg.from.lon),
-                    CLLocationCoordinate2D(latitude: leg.to.lat, longitude: leg.to.lon),
-                ])
+                MapPolyline(coordinates: [leg.from.coordinate, leg.to.coordinate], contourStyle: .geodesic)
                 .stroke(Theme.travel, style: StrokeStyle(lineWidth: 2.5, lineCap: .round, dash: mapDashPattern(for: leg.to.transport)))
             }
-            ForEach(Array(stops.enumerated()), id: \.offset) { _, stop in
-                Annotation(stop.city, coordinate: CLLocationCoordinate2D(latitude: stop.lat, longitude: stop.lon)) {
+            ForEach(Array(mappableStops(stops).enumerated()), id: \.offset) { _, stop in
+                Annotation(stop.city, coordinate: stop.coordinate) {
                     VStack(spacing: 3) {
                         Circle()
                             .fill(Theme.surface)
@@ -373,7 +370,7 @@ private struct RouteMapView: View {
                 .annotationTitles(.hidden)
             }
         }
-        .mapStyle(.standard(pointsOfInterest: .excludingAll))
+        .mapStyle(travelMapStyle)
     }
 }
 

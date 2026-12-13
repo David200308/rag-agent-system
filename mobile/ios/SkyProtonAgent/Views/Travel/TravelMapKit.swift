@@ -18,16 +18,62 @@ func mapDashPattern(for transport: TransportType?) -> [CGFloat] {
     }
 }
 
-/// A trip's stops as consecutive (from, to) legs, e.g. for drawing one polyline per leg.
+extension TravelStop {
+    /// Ungeocoded stops come back as 0/0 ("Null Island", off West Africa); the web maps skip
+    /// them the same way (`if (!s.lat || !s.lon) continue`).
+    var hasCoords: Bool { lat != 0 && lon != 0 }
+    var coordinate: CLLocationCoordinate2D { CLLocationCoordinate2D(latitude: lat, longitude: lon) }
+}
+
+/// Only the stops that can actually be placed on a map.
+func mappableStops(_ stops: [TravelStop]) -> [TravelStop] { stops.filter(\.hasCoords) }
+
+/// A trip's placeable stops as consecutive (from, to) legs, e.g. one polyline per leg.
 func legs(for stops: [TravelStop]) -> [(from: TravelStop, to: TravelStop)] {
+    let stops = mappableStops(stops)
     guard stops.count > 1 else { return [] }
     return Array(zip(stops, stops.dropFirst()))
 }
 
+/// Shared look for travel maps: muted, flat, no POIs, so the colored routes carry the card.
+let travelMapStyle: MapStyle = .standard(elevation: .flat, emphasis: .muted, pointsOfInterest: .excludingAll)
+
 /// Smallest region containing every stop across the given trips, with a little padding —
 /// used to auto-fit the camera on both the single-trip and multi-trip overview maps.
 func fitRegion(for trips: [TravelRecord]) -> MapCameraPosition {
-    let coords = trips.flatMap(\.stops).map { CLLocationCoordinate2D(latitude: $0.lat, longitude: $0.lon) }
+    fitRegion(coords: trips.flatMap { mappableStops($0.stops) }.map(\.coordinate))
+}
+
+/// Camera on the user's "home region" instead of every stop: the densest cluster of visited
+/// cities, weighted by visit count, so one-off long-haul trips don't zoom the card out to the
+/// whole world. Port of the web app's `corePoints` (components/travel/mapFocus.ts).
+func focusRegion(for trips: [TravelRecord]) -> MapCameraPosition {
+    let coreRadiusKm = 3000.0
+    var visits: [String: (coord: CLLocationCoordinate2D, count: Int)] = [:]
+    for stop in trips.flatMap({ mappableStops($0.stops) }) {
+        let key = "\(stop.city)__\(stop.country)"
+        visits[key, default: (stop.coordinate, 0)].count += 1
+    }
+    let cities = Array(visits.values)
+    var center: CLLocationCoordinate2D?
+    var best = -1
+    for c in cities {
+        let score = cities.reduce(0) { distanceKm(c.coord, $1.coord) <= coreRadiusKm ? $0 + $1.count : $0 }
+        if score > best { best = score; center = c.coord }
+    }
+    guard let center else { return .automatic }
+    return fitRegion(coords: cities.map(\.coord).filter { distanceKm(center, $0) <= coreRadiusKm })
+}
+
+private func distanceKm(_ a: CLLocationCoordinate2D, _ b: CLLocationCoordinate2D) -> Double {
+    let rad = Double.pi / 180
+    let dLat = (b.latitude - a.latitude) * rad
+    let dLon = (b.longitude - a.longitude) * rad
+    let h = pow(sin(dLat / 2), 2) + cos(a.latitude * rad) * cos(b.latitude * rad) * pow(sin(dLon / 2), 2)
+    return 2 * 6371 * asin(min(1, sqrt(h)))
+}
+
+private func fitRegion(coords: [CLLocationCoordinate2D]) -> MapCameraPosition {
     guard let first = coords.first else { return .automatic }
     var minLat = first.latitude, maxLat = first.latitude
     var minLon = first.longitude, maxLon = first.longitude

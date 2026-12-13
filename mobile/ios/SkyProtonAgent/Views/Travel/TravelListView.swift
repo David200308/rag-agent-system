@@ -35,7 +35,7 @@ struct TravelListView: View {
                                 .clipShape(RoundedRectangle(cornerRadius: 12))
                             }
 
-                            if (trips + sharedTrips).contains(where: { !$0.stops.isEmpty }) {
+                            if (trips + sharedTrips).contains(where: { $0.stops.contains(where: \.hasCoords) }) {
                                 TravelOverviewMap(trips: trips + sharedTrips)
                                     .frame(height: 180)
                                     .background(Theme.chipFill)
@@ -258,18 +258,15 @@ private struct TravelOverviewMap: View {
     let trips: [TravelRecord]
 
     var body: some View {
-        Map(initialPosition: fitRegion(for: trips)) {
+        Map(initialPosition: focusRegion(for: trips)) {
             ForEach(Array(trips.enumerated()), id: \.element.id) { idx, trip in
                 let color = tripColors[idx % tripColors.count]
                 ForEach(Array(legs(for: trip.stops).enumerated()), id: \.offset) { _, leg in
-                    MapPolyline(coordinates: [
-                        CLLocationCoordinate2D(latitude: leg.from.lat, longitude: leg.from.lon),
-                        CLLocationCoordinate2D(latitude: leg.to.lat, longitude: leg.to.lon),
-                    ])
+                    MapPolyline(coordinates: [leg.from.coordinate, leg.to.coordinate], contourStyle: .geodesic)
                     .stroke(color, style: StrokeStyle(lineWidth: 2, lineCap: .round, dash: mapDashPattern(for: leg.to.transport)))
                 }
-                ForEach(Array(trip.stops.enumerated()), id: \.offset) { _, stop in
-                    Annotation(stop.city, coordinate: CLLocationCoordinate2D(latitude: stop.lat, longitude: stop.lon)) {
+                ForEach(Array(mappableStops(trip.stops).enumerated()), id: \.offset) { _, stop in
+                    Annotation(stop.city, coordinate: stop.coordinate) {
                         Circle()
                             .fill(color)
                             .frame(width: 8, height: 8)
@@ -279,6 +276,6 @@ private struct TravelOverviewMap: View {
                 }
             }
         }
-        .mapStyle(.standard(pointsOfInterest: .excludingAll))
+        .mapStyle(travelMapStyle)
     }
 }

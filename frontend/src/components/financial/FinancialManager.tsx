@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Plus, Pencil, Trash2, RefreshCw, ChevronDown, Eye, EyeOff, Search, Bell } from "lucide-react";
 import { Button } from "@/components/ui/Button";
+import { GlassTabs } from "@/components/liquid-glass/glass-tabs";
 import {
   CURRENCIES,
   FUTURE_EXCHANGE_KIND_LABELS,
@@ -378,13 +379,6 @@ export function FinancialManager() {
 
   const maskAmount = (formatted: string) => hideAmounts ? "***" : formatted;
 
-  const tabCls = (t: Tab) =>
-    `px-4 py-2 text-xs font-medium rounded-md transition-colors ${
-      tab === t
-        ? "bg-black text-white dark:bg-white dark:text-black"
-        : "text-[--color-muted] hover:bg-[--color-border]/50"
-    }`;
-
   const thCls = "border-b border-[--color-border] bg-[--color-surface-raised] text-xs text-[--color-muted]";
 
   return (
@@ -457,13 +451,25 @@ export function FinancialManager() {
           ))}
         </div>
 
-        <div className="mt-4 flex items-center gap-1">
-          <button className={tabCls("deposits")} onClick={() => setTab("deposits")}>Cash Deposits</button>
-          <button className={tabCls("stocks")}   onClick={() => setTab("stocks")}>Stocks</button>
-          <button className={tabCls("crypto")}   onClick={() => setTab("crypto")}>Crypto</button>
-          <button className={tabCls("futures")}  onClick={() => setTab("futures")}>Futures</button>
-          <button className={tabCls("cards")}    onClick={() => { setTab("cards");  void ensureCards();  }}>Cards</button>
-          <button className={tabCls("salary")}   onClick={() => { setTab("salary"); void ensureSalary(); }}>Salary &amp; Expense</button>
+        <div className="mt-4">
+          <GlassTabs<Tab>
+            aria-label="Asset category"
+            size="sm"
+            value={tab}
+            onValueChange={(t) => {
+              setTab(t);
+              if (t === "cards") void ensureCards();
+              else if (t === "salary") void ensureSalary();
+            }}
+            options={[
+              { value: "deposits", label: "Cash Deposits" },
+              { value: "stocks", label: "Stocks" },
+              { value: "crypto", label: "Crypto" },
+              { value: "futures", label: "Futures" },
+              { value: "cards", label: "Cards" },
+              { value: "salary", label: "Salary & Expense" },
+            ]}
+          />
         </div>
       </div>
 
