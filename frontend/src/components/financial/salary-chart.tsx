@@ -71,7 +71,7 @@ export function SalaryLineChart({ records, hide }: { records: SalaryUsageRecord[
       </svg>
       <div className="mt-2 flex justify-center gap-5">
         {series.map((s) => (
-          <span key={s.label} className="flex items-center gap-1.5 text-xs text-(--color-muted)">
+          <span key={s.label} className="flex items-center gap-1.5 text-xs text-[--color-muted]">
             <span className="inline-block h-2 w-5 rounded-full" style={{ backgroundColor: s.color }} />
             {s.label}
           </span>
@@ -85,16 +85,16 @@ export function SalaryLineChart({ records, hide }: { records: SalaryUsageRecord[
       {/* Mobile: 2-col summary cards + full-width chart */}
       <div className="flex flex-col gap-4 sm:hidden">
         <div className="grid grid-cols-2 gap-4">
-          <div className="rounded-xl border border-(--color-border) bg-(--color-surface-raised) px-4 py-3">
-            <p className="text-xs text-(--color-muted)">Total Salary &amp; Bonus</p>
+          <div className="rounded-xl border border-[--color-border] bg-[--color-surface-raised] px-4 py-3">
+            <p className="text-xs text-[--color-muted]">Total Salary &amp; Bonus</p>
             <p className="mt-1 text-base font-semibold tabular-nums">{fmtTotal(totalSalaryBonus)}</p>
           </div>
-          <div className="rounded-xl border border-(--color-border) bg-(--color-surface-raised) px-4 py-3">
-            <p className="text-xs text-(--color-muted)">Total Expense</p>
+          <div className="rounded-xl border border-[--color-border] bg-[--color-surface-raised] px-4 py-3">
+            <p className="text-xs text-[--color-muted]">Total Expense</p>
             <p className="mt-1 text-base font-semibold tabular-nums">{fmtTotal(totalExpense)}</p>
           </div>
         </div>
-        <div className="rounded-xl border border-(--color-border) bg-(--color-surface-raised) p-4">
+        <div className="rounded-xl border border-[--color-border] bg-[--color-surface-raised] p-4">
           {chartInner}
         </div>
       </div>
@@ -102,16 +102,16 @@ export function SalaryLineChart({ records, hide }: { records: SalaryUsageRecord[
       {/* Desktop: 1/3 stacked cards + 2/3 chart */}
       <div className="hidden sm:grid sm:grid-cols-3 sm:gap-4">
         <div className="flex flex-col gap-4">
-          <div className="flex flex-1 flex-col justify-center rounded-xl border border-(--color-border) bg-(--color-surface-raised) px-5 py-4">
-            <p className="text-xs text-(--color-muted)">Total Salary &amp; Bonus</p>
+          <div className="flex flex-1 flex-col justify-center rounded-xl border border-[--color-border] bg-[--color-surface-raised] px-5 py-4">
+            <p className="text-xs text-[--color-muted]">Total Salary &amp; Bonus</p>
             <p className="mt-1.5 text-lg font-semibold tabular-nums">{fmtTotal(totalSalaryBonus)}</p>
           </div>
-          <div className="flex flex-1 flex-col justify-center rounded-xl border border-(--color-border) bg-(--color-surface-raised) px-5 py-4">
-            <p className="text-xs text-(--color-muted)">Total Expense</p>
+          <div className="flex flex-1 flex-col justify-center rounded-xl border border-[--color-border] bg-[--color-surface-raised] px-5 py-4">
+            <p className="text-xs text-[--color-muted]">Total Expense</p>
             <p className="mt-1.5 text-lg font-semibold tabular-nums">{fmtTotal(totalExpense)}</p>
           </div>
         </div>
-        <div className="col-span-2 rounded-xl border border-(--color-border) bg-(--color-surface-raised) p-4">
+        <div className="col-span-2 rounded-xl border border-[--color-border] bg-[--color-surface-raised] p-4">
           {chartInner}
         </div>
       </div>

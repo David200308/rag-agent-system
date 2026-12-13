@@ -70,18 +70,18 @@ async function apiGetExpenses(id: string): Promise<unknown[]> {
 // ── Shared styles ──────────────────────────────────────────────────────────────
 
 const inputCls =
-  "w-full rounded-md border border-(--color-border) bg-(--color-surface) px-3 py-1.5 text-sm " +
-  "outline-none focus:border-(--color-primary) focus:ring-1 focus:ring-(--color-primary)/30";
+  "w-full rounded-md border border-[--color-border] bg-[--color-surface] px-3 py-1.5 text-sm " +
+  "outline-none focus:border-[--color-primary] focus:ring-1 focus:ring-[--color-primary]/30";
 
 const selectCls =
-  "w-full rounded-md border border-(--color-border) bg-white dark:bg-neutral-900 px-3 py-1.5 text-sm " +
-  "outline-none focus:border-(--color-primary) focus:ring-1 focus:ring-(--color-primary)/30 " +
+  "w-full rounded-md border border-[--color-border] bg-white dark:bg-neutral-900 px-3 py-1.5 text-sm " +
+  "outline-none focus:border-[--color-primary] focus:ring-1 focus:ring-[--color-primary]/30 " +
   "cursor-pointer appearance-none";
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="flex flex-col gap-1">
-      <label className="text-xs text-(--color-muted)">{label}</label>
+      <label className="text-xs text-[--color-muted]">{label}</label>
       {children}
     </div>
   );
@@ -117,14 +117,14 @@ function CityInput({ value, onChange }: { value: string; onChange: (v: string) =
         onFocus={() => setOpen(true)}
       />
       {open && filtered.length > 0 && (
-        <ul className="absolute z-50 mt-1 w-full rounded-md border border-(--color-border) bg-white dark:bg-neutral-900 py-1 shadow-lg max-h-48 overflow-y-auto">
+        <ul className="absolute z-50 mt-1 w-full rounded-md border border-[--color-border] bg-white dark:bg-neutral-900 py-1 shadow-lg max-h-48 overflow-y-auto">
           {filtered.map((c) => (
             <li
               key={c}
-              className="cursor-pointer px-3 py-1.5 text-sm hover:bg-(--color-border)/50"
+              className="cursor-pointer px-3 py-1.5 text-sm hover:bg-[--color-border]/50"
               onMouseDown={(e) => { e.preventDefault(); onChange(c); setOpen(false); }}
             >
-              {c} <span className="text-(--color-muted) text-xs">— {CITY_LOOKUP[c]?.country}</span>
+              {c} <span className="text-[--color-muted] text-xs">— {CITY_LOOKUP[c]?.country}</span>
             </li>
           ))}
         </ul>
@@ -207,12 +207,12 @@ function TransferRow({
   };
 
   return (
-    <div className="rounded-md border border-dashed border-(--color-border) p-2 space-y-2">
+    <div className="rounded-md border border-dashed border-[--color-border] p-2 space-y-2">
       <div className="flex items-center justify-between">
-        <span className="text-[11px] font-medium text-(--color-muted)">
+        <span className="text-[11px] font-medium text-[--color-muted]">
           Transfer {index + 1} · connection only, not visited
         </span>
-        <button onClick={onRemove} className="text-(--color-muted) hover:text-red-400 p-0.5 rounded">
+        <button onClick={onRemove} className="text-[--color-muted] hover:text-red-400 p-0.5 rounded">
           <X className="h-3 w-3" />
         </button>
       </div>
@@ -276,13 +276,13 @@ function StopRow({
   };
 
   return (
-    <div className="rounded-lg border border-(--color-border) bg-(--color-surface) p-3 space-y-2">
+    <div className="rounded-lg border border-[--color-border] bg-[--color-surface] p-3 space-y-2">
       <div className="flex items-center justify-between">
-        <span className="text-xs font-medium text-(--color-muted)">
+        <span className="text-xs font-medium text-[--color-muted]">
           Stop {index + 1}{isFirst ? " (origin)" : ""}
         </span>
         {!isFirst && (
-          <button onClick={onRemove} className="text-(--color-muted) hover:text-red-400 p-0.5 rounded">
+          <button onClick={onRemove} className="text-[--color-muted] hover:text-red-400 p-0.5 rounded">
             <X className="h-3.5 w-3.5" />
           </button>
         )}
@@ -353,7 +353,7 @@ function StopRow({
           <button
             type="button"
             onClick={() => onChange({ ...stop, transfers: [...stop.transfers, emptyTransfer()] })}
-            className="flex items-center gap-1 text-[11px] text-(--color-muted) hover:text-(--color-foreground)"
+            className="flex items-center gap-1 text-[11px] text-[--color-muted] hover:text-[--color-foreground]"
           >
             <Plus className="h-3 w-3" /> Add transfer (layover city)
           </button>
@@ -387,10 +387,10 @@ function Modal({ title, onClose, children }: {
   if (!mounted) return null;
   return createPortal(
     <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/20 backdrop-blur-sm p-4">
-      <div className="w-full max-w-lg rounded-xl border border-(--color-border) bg-(--color-surface-raised) p-6 shadow-xl max-h-[90vh] overflow-y-auto">
+      <div className="w-full max-w-lg rounded-xl border border-[--color-border] bg-(--color-surface-raised) p-6 shadow-xl max-h-[90vh] overflow-y-auto">
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-sm font-semibold">{title}</h2>
-          <button onClick={onClose} className="rounded-md p-1 text-(--color-muted) hover:bg-(--color-border)/50">
+          <button onClick={onClose} className="rounded-md p-1 text-[--color-muted] hover:bg-[--color-border]/50">
             <X className="h-4 w-4" />
           </button>
         </div>
@@ -531,7 +531,7 @@ function TripForm({
       </div>
 
       <div>
-        <p className="text-xs text-(--color-muted) mb-2">
+        <p className="text-xs text-[--color-muted] mb-2">
           Stops — add each city in order, with how you got there
         </p>
         <div className="flex flex-col gap-2">
@@ -549,7 +549,7 @@ function TripForm({
         <button
           type="button"
           onClick={addStop}
-          className="mt-2 flex items-center gap-1.5 text-xs text-(--color-primary) hover:underline"
+          className="mt-2 flex items-center gap-1.5 text-xs text-[--color-primary] hover:underline"
         >
           <Plus className="h-3 w-3" /> Add stop
         </button>
@@ -580,7 +580,7 @@ function SharedBadge({ record }: { record: TravelRecord }) {
   const edit = record.shared.permission === "WRITE";
   return (
     <span
-      className="inline-flex items-center gap-1 rounded-full bg-(--color-border)/60 px-2 py-0.5 text-[10px] font-medium text-(--color-muted)"
+      className="inline-flex items-center gap-1 rounded-full bg-[--color-border]/60 px-2 py-0.5 text-[10px] font-medium text-[--color-muted]"
       title={record.shared.ownerEmail ? `Shared by ${record.shared.ownerEmail}` : "Shared with you"}
     >
       <Users className="h-2.5 w-2.5" />
@@ -608,9 +608,9 @@ function TripCard({
       onKeyDown={(e) => { if (e.key === "Enter") onSelect(); }}
       className={`group relative rounded-xl border cursor-pointer transition-all outline-none ${
         selected
-          ? "border-(--color-primary) ring-1 ring-(--color-primary)/30"
-          : "border-(--color-border) hover:border-(--color-border)"
-      } bg-(--color-surface-raised) p-4`}
+          ? "border-[--color-primary] ring-1 ring-[--color-primary]/30"
+          : "border-[--color-border] hover:border-[--color-border]"
+      } bg-[--color-surface-raised] p-4`}
     >
       {/* Color accent */}
       <div className="absolute left-0 top-4 w-1 rounded-r-full h-8" style={{ backgroundColor: color }} />
@@ -618,14 +618,14 @@ function TripCard({
       <div className="flex items-start justify-between gap-2 pl-3">
         <div className="min-w-0 flex-1">
           <p className="font-medium text-sm truncate">{record.title}</p>
-          <p className="text-xs text-(--color-muted) mt-0.5">
+          <p className="text-xs text-[--color-muted] mt-0.5">
             {year} · {days} day{days !== 1 ? "s" : ""}
           </p>
           {shared && (
             <div className="mt-1.5 flex min-w-0 items-center gap-1.5">
               <SharedBadge record={record} />
               {record.shared?.ownerEmail && (
-                <span className="truncate text-[10px] text-(--color-muted)">by {record.shared.ownerEmail}</span>
+                <span className="truncate text-[10px] text-[--color-muted]">by {record.shared.ownerEmail}</span>
               )}
             </div>
           )}
@@ -646,7 +646,7 @@ function TripCard({
             title={shared ? "Remove from my list" : "Delete"}
           >
             {shared
-              ? <LogOut className="h-3 w-3 text-(--color-muted)" />
+              ? <LogOut className="h-3 w-3 text-[--color-muted]" />
               : <Trash2 className="h-3 w-3 text-red-400" />}
           </Button>
         </div>
@@ -658,7 +658,7 @@ function TripCard({
           {stops.map((s, i) => (
             <span key={i} className="flex items-center gap-1">
               {i > 0 && s.transport && (
-                <span className="text-(--color-muted) text-[11px]" title={TRANSPORT_LABELS[s.transport]}>
+                <span className="text-[--color-muted] text-[11px]" title={TRANSPORT_LABELS[s.transport]}>
                   {TRANSPORT_EMOJI[s.transport]}
                 </span>
               )}
@@ -675,7 +675,7 @@ function TripCard({
       )}
 
       {record.notes && (
-        <p className="mt-2 pl-3 text-xs text-(--color-muted) line-clamp-2">{record.notes}</p>
+        <p className="mt-2 pl-3 text-xs text-[--color-muted] line-clamp-2">{record.notes}</p>
       )}
     </div>
   );
@@ -685,7 +685,7 @@ function TripCard({
 
 function Legend() {
   return (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-(--color-muted) px-4 py-2 border-b border-(--color-border)">
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-[--color-muted] px-4 py-2 border-b border-[--color-border]">
       <span className="font-medium text-xs">Transport:</span>
       <span className="flex items-center gap-1">
         <span style={{ display: "inline-block", width: 20, borderBottom: "2px dashed #6b7280" }} /> ✈ Plane
@@ -706,8 +706,8 @@ function Legend() {
 // ── Expense components ─────────────────────────────────────────────────────────
 
 const tinyInput =
-  "w-full rounded border border-(--color-border) bg-(--color-surface) px-1.5 py-1 text-xs " +
-  "outline-none focus:border-(--color-primary)";
+  "w-full rounded border border-[--color-border] bg-[--color-surface] px-1.5 py-1 text-xs " +
+  "outline-none focus:border-[--color-primary]";
 
 const COMMON_CURRENCIES = [
   "HKD", "USD", "EUR", "GBP", "JPY", "CNY", "TWD",
@@ -762,15 +762,15 @@ function CardMultiSelect({
     <div
       ref={dropRef}
       style={{ position: "fixed", top: dropPos.top, left: dropPos.left, minWidth: dropPos.width, zIndex: 99999 }}
-      className="rounded-md border border-(--color-border) bg-white dark:bg-neutral-900 shadow-xl py-1 max-h-48 overflow-y-auto"
+      className="rounded-md border border-[--color-border] bg-white dark:bg-neutral-900 shadow-xl py-1 max-h-48 overflow-y-auto"
     >
       {options.length === 0 ? (
-        <p className="px-3 py-2 text-xs text-(--color-muted)">No cards in financial section</p>
+        <p className="px-3 py-2 text-xs text-[--color-muted]">No cards in financial section</p>
       ) : (
         options.map((card) => (
           <label
             key={card.id}
-            className="flex items-center gap-2 px-3 py-1.5 text-xs cursor-pointer hover:bg-(--color-border)/30 whitespace-nowrap"
+            className="flex items-center gap-2 px-3 py-1.5 text-xs cursor-pointer hover:bg-[--color-border]/30 whitespace-nowrap"
           >
             <input
               type="checkbox"
@@ -794,8 +794,8 @@ function CardMultiSelect({
         onClick={handleToggle}
         className={`${tinyInput} text-left flex items-center justify-between gap-1 cursor-pointer`}
       >
-        <span className={`truncate ${selected.length === 0 ? "text-(--color-muted)" : ""}`}>{label}</span>
-        <span className="text-(--color-muted) text-[10px] shrink-0">▾</span>
+        <span className={`truncate ${selected.length === 0 ? "text-[--color-muted]" : ""}`}>{label}</span>
+        <span className="text-[--color-muted] text-[10px] shrink-0">▾</span>
       </button>
       {dropdown}
     </div>
@@ -809,7 +809,7 @@ function ExpenseEntryRow({
   onChange: (e: RichExpenseEntry) => void; onRemove: () => void; hideCards?: boolean;
 }) {
   return (
-    <tr className="border-t border-(--color-border)/50">
+    <tr className="border-t border-[--color-border]/50">
       <td className="px-2 py-1">
         <input
           className={tinyInput}
@@ -856,7 +856,7 @@ function ExpenseEntryRow({
         />
       </td>}
       <td className="px-2 py-1">
-        <button onClick={onRemove} className="text-(--color-muted) hover:text-red-400 p-0.5">
+        <button onClick={onRemove} className="text-[--color-muted] hover:text-red-400 p-0.5">
           <X className="h-3 w-3" />
         </button>
       </td>
@@ -872,18 +872,18 @@ function ExpenseTable({
 }) {
   if (entries.length === 0) return null;
   return (
-    <div className="overflow-x-auto rounded-lg border border-(--color-border)">
+    <div className="overflow-x-auto rounded-lg border border-[--color-border]">
       <table className="min-w-full text-xs">
-        <thead className="bg-(--color-surface)/80">
+        <thead className="bg-[--color-surface]/80">
           <tr>
-            <th className="text-left px-2 py-1.5 text-(--color-muted) font-medium min-w-[110px]">Name</th>
+            <th className="text-left px-2 py-1.5 text-[--color-muted] font-medium min-w-[110px]">Name</th>
             {currencies.map((c) => (
-              <th key={c} className="text-right px-2 py-1.5 text-(--color-muted) font-medium min-w-[70px]">{c}</th>
+              <th key={c} className="text-right px-2 py-1.5 text-[--color-muted] font-medium min-w-[70px]">{c}</th>
             ))}
-            <th className="text-right px-2 py-1.5 text-(--color-muted) font-medium min-w-[80px]">
+            <th className="text-right px-2 py-1.5 text-[--color-muted] font-medium min-w-[80px]">
               Cashback{primaryCur ? ` (${primaryCur})` : ""}
             </th>
-            {!hideCards && <th className="text-left px-2 py-1.5 text-(--color-muted) font-medium min-w-[120px]">Card</th>}
+            {!hideCards && <th className="text-left px-2 py-1.5 text-[--color-muted] font-medium min-w-[120px]">Card</th>}
             <th className="w-6" />
           </tr>
         </thead>
@@ -1058,22 +1058,22 @@ function ExpenseTab({
   const availableCurrencies = COMMON_CURRENCIES.filter((c) => !data.currencies.includes(c));
 
   if (loadingExpenses) {
-    return <p className="text-xs text-(--color-muted) px-1 py-2">Loading expenses…</p>;
+    return <p className="text-xs text-[--color-muted] px-1 py-2">Loading expenses…</p>;
   }
 
   return (
     // A disabled fieldset turns every input/select/button inside read-only in one go.
     <fieldset disabled={readOnly} className="flex min-w-0 flex-col gap-4">
       {readOnly && (
-        <p className="rounded-md bg-(--color-border)/40 px-3 py-1.5 text-xs text-(--color-muted)">
+        <p className="rounded-md bg-[--color-border]/40 px-3 py-1.5 text-xs text-[--color-muted]">
           View only — shared with you without edit permission.
         </p>
       )}
       {/* Currencies — inline with click-to-set-default */}
       <div className="flex items-center gap-2 flex-wrap">
-        <span className="text-xs text-(--color-muted) shrink-0">Currencies tracked</span>
+        <span className="text-xs text-[--color-muted] shrink-0">Currencies tracked</span>
         {data.currencies.length === 0 && (
-          <span className="text-xs text-(--color-muted)">none</span>
+          <span className="text-xs text-[--color-muted]">none</span>
         )}
         {data.currencies.map((c) => {
           const isDefault = c === primaryCur;
@@ -1082,8 +1082,8 @@ function ExpenseTab({
               key={c}
               className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium border ${
                 isDefault
-                  ? "bg-(--color-primary)/10 border-(--color-primary)/40 text-(--color-primary)"
-                  : "bg-(--color-border)/60 border-transparent text-(--color-fg)"
+                  ? "bg-[--color-primary]/10 border-[--color-primary]/40 text-[--color-primary]"
+                  : "bg-[--color-border]/60 border-transparent text-[--color-fg]"
               }`}
             >
               <button
@@ -1094,14 +1094,14 @@ function ExpenseTab({
                 {isDefault ? "●" : "○"}
               </button>
               {c}
-              <button onClick={() => removeCurrency(c)} className="text-(--color-muted) hover:text-red-400">
+              <button onClick={() => removeCurrency(c)} className="text-[--color-muted] hover:text-red-400">
                 <X className="h-2.5 w-2.5" />
               </button>
             </span>
           );
         })}
         {!readOnly && <select
-          className="ml-auto text-xs border border-(--color-border) rounded px-1.5 py-0.5 bg-(--color-surface) cursor-pointer outline-none focus:border-(--color-primary)"
+          className="ml-auto text-xs border border-[--color-border] rounded px-1.5 py-0.5 bg-[--color-surface] cursor-pointer outline-none focus:border-[--color-primary]"
           value=""
           onChange={(e) => { if (e.target.value) addCurrency(e.target.value); }}
         >
@@ -1115,15 +1115,15 @@ function ExpenseTab({
           {/* Item expenses */}
           <div>
             <div className="flex items-center justify-between mb-2">
-              <p className="text-xs font-semibold text-(--color-muted) uppercase tracking-wide">Pre-trip / Fixed</p>
+              <p className="text-xs font-semibold text-[--color-muted] uppercase tracking-wide">Pre-trip / Fixed</p>
 {!readOnly && (
-              <button onClick={addItem} className="flex items-center gap-1 text-xs text-(--color-primary) hover:underline">
+              <button onClick={addItem} className="flex items-center gap-1 text-xs text-[--color-primary] hover:underline">
                 <Plus className="h-3 w-3" /> Add item
               </button>
               )}
             </div>
             {data.itemExpenses.length === 0 ? (
-              <p className="text-xs text-(--color-muted) pl-1">No items yet</p>
+              <p className="text-xs text-[--color-muted] pl-1">No items yet</p>
             ) : (
               <ExpenseTable
                 currencies={data.currencies}
@@ -1139,7 +1139,7 @@ function ExpenseTab({
 
           {/* Daily expenses */}
           <div>
-            <p className="text-xs font-semibold text-(--color-muted) uppercase tracking-wide mb-2">Daily</p>
+            <p className="text-xs font-semibold text-[--color-muted] uppercase tracking-wide mb-2">Daily</p>
             <div className="space-y-3">
               {data.dateExpenses.map((group) => (
                 <div key={group.date}>
@@ -1148,7 +1148,7 @@ function ExpenseTab({
 {!readOnly && (
                     <button
                       onClick={() => addDateEntry(group.date)}
-                      className="flex items-center gap-1 text-xs text-(--color-primary) hover:underline"
+                      className="flex items-center gap-1 text-xs text-[--color-primary] hover:underline"
                     >
                       <Plus className="h-3 w-3" /> Add
                     </button>
@@ -1165,7 +1165,7 @@ function ExpenseTab({
                       hideCards={hideCards}
                     />
                   ) : (
-                    <p className="text-xs text-(--color-muted) pl-1">—</p>
+                    <p className="text-xs text-[--color-muted] pl-1">—</p>
                   )}
                 </div>
               ))}
@@ -1174,22 +1174,22 @@ function ExpenseTab({
 
           {/* Totals */}
           {allEntries.length > 0 && (
-            <div className="rounded-lg border border-(--color-border) bg-(--color-surface) px-3.5 py-2.5 space-y-1">
-              <p className="text-[10px] font-semibold text-(--color-muted) uppercase tracking-wide mb-1">Summary</p>
+            <div className="rounded-lg border border-[--color-border] bg-[--color-surface] px-3.5 py-2.5 space-y-1">
+              <p className="text-[10px] font-semibold text-[--color-muted] uppercase tracking-wide mb-1">Summary</p>
               {data.currencies.map((c) => (
                 <div key={c} className="flex justify-between text-sm">
-                  <span className="text-(--color-muted)">Total {c}</span>
+                  <span className="text-[--color-muted]">Total {c}</span>
                   <span className="font-medium">{(totalsByCur[c] ?? 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
                 </div>
               ))}
               {totalCashback > 0 && (
                 <div className="flex justify-between text-sm">
-                  <span className="text-(--color-muted)">Cashback</span>
+                  <span className="text-[--color-muted]">Cashback</span>
                   <span className="font-medium text-emerald-500">−{totalCashback.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
                 </div>
               )}
               {netTotal !== null && primaryCur && (
-                <div className="flex justify-between text-sm border-t border-(--color-border) pt-1 mt-1">
+                <div className="flex justify-between text-sm border-t border-[--color-border] pt-1 mt-1">
                   <span className="font-semibold">Net ({primaryCur})</span>
                   <span className="font-bold">{netTotal.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
                 </div>
@@ -1264,7 +1264,7 @@ function AnalysisModal({ records, onClose }: { records: TravelRecord[]; onClose:
   return (
     <Modal title="Travel Analysis" onClose={onClose}>
       {!stats ? (
-        <p className="text-sm text-(--color-muted) text-center py-8">No trips to analyse yet.</p>
+        <p className="text-sm text-[--color-muted] text-center py-8">No trips to analyse yet.</p>
       ) : (
         <div className="flex flex-col gap-5">
 
@@ -1278,49 +1278,49 @@ function AnalysisModal({ records, onClose }: { records: TravelRecord[]; onClose:
             ].map(({ label, value }) => (
               <div
                 key={label}
-                className="rounded-lg border border-(--color-border) bg-(--color-surface) p-4 text-center"
+                className="rounded-lg border border-[--color-border] bg-[--color-surface] p-4 text-center"
               >
                 <p className="text-2xl font-bold">{value}</p>
-                <p className="text-xs text-(--color-muted) mt-0.5">{label}</p>
+                <p className="text-xs text-[--color-muted] mt-0.5">{label}</p>
               </div>
             ))}
           </div>
 
           {/* Highlights */}
-          <div className="rounded-lg border border-(--color-border) bg-(--color-surface) p-4 space-y-2.5">
-            <p className="text-xs font-semibold text-(--color-muted) uppercase tracking-wide">Highlights</p>
+          <div className="rounded-lg border border-[--color-border] bg-[--color-surface] p-4 space-y-2.5">
+            <p className="text-xs font-semibold text-[--color-muted] uppercase tracking-wide">Highlights</p>
             {stats.topCountry && (
               <div className="flex justify-between text-sm">
-                <span className="text-(--color-muted)">Most visited country</span>
-                <span className="font-medium">{stats.topCountry[0]} <span className="text-(--color-muted) text-xs">({stats.topCountry[1]}x)</span></span>
+                <span className="text-[--color-muted]">Most visited country</span>
+                <span className="font-medium">{stats.topCountry[0]} <span className="text-[--color-muted] text-xs">({stats.topCountry[1]}x)</span></span>
               </div>
             )}
             {stats.topCity && (
               <div className="flex justify-between text-sm">
-                <span className="text-(--color-muted)">Most visited city</span>
-                <span className="font-medium">{stats.topCity[0]} <span className="text-(--color-muted) text-xs">({stats.topCity[1]}x)</span></span>
+                <span className="text-[--color-muted]">Most visited city</span>
+                <span className="font-medium">{stats.topCity[0]} <span className="text-[--color-muted] text-xs">({stats.topCity[1]}x)</span></span>
               </div>
             )}
             <div className="flex justify-between text-sm">
-              <span className="text-(--color-muted)">Longest trip</span>
-              <span className="font-medium">{stats.longestTrip.title} <span className="text-(--color-muted) text-xs">({tripDays(stats.longestTrip)}d)</span></span>
+              <span className="text-[--color-muted]">Longest trip</span>
+              <span className="font-medium">{stats.longestTrip.title} <span className="text-[--color-muted] text-xs">({tripDays(stats.longestTrip)}d)</span></span>
             </div>
             {stats.longestTrip.id !== stats.shortestTrip.id && (
               <div className="flex justify-between text-sm">
-                <span className="text-(--color-muted)">Shortest trip</span>
-                <span className="font-medium">{stats.shortestTrip.title} <span className="text-(--color-muted) text-xs">({tripDays(stats.shortestTrip)}d)</span></span>
+                <span className="text-[--color-muted]">Shortest trip</span>
+                <span className="font-medium">{stats.shortestTrip.title} <span className="text-[--color-muted] text-xs">({tripDays(stats.shortestTrip)}d)</span></span>
               </div>
             )}
             <div className="flex justify-between text-sm">
-              <span className="text-(--color-muted)">Active years</span>
+              <span className="text-[--color-muted]">Active years</span>
               <span className="font-medium">{stats.years.join(", ")}</span>
             </div>
           </div>
 
           {/* Transport breakdown */}
           {Object.keys(stats.transportCounts).length > 0 && (
-            <div className="rounded-lg border border-(--color-border) bg-(--color-surface) p-4 space-y-2.5">
-              <p className="text-xs font-semibold text-(--color-muted) uppercase tracking-wide">Transport Breakdown</p>
+            <div className="rounded-lg border border-[--color-border] bg-[--color-surface] p-4 space-y-2.5">
+              <p className="text-xs font-semibold text-[--color-muted] uppercase tracking-wide">Transport Breakdown</p>
               {(Object.entries(stats.transportCounts) as [TransportType, number][])
                 .sort((a, b) => b[1] - a[1])
                 .map(([type, count]) => {
@@ -1330,11 +1330,11 @@ function AnalysisModal({ records, onClose }: { records: TravelRecord[]; onClose:
                     <div key={type}>
                       <div className="flex justify-between text-sm mb-1">
                         <span>{TRANSPORT_EMOJI[type]} {TRANSPORT_LABELS[type]}</span>
-                        <span className="text-(--color-muted) text-xs">{count} leg{count !== 1 ? "s" : ""} · {pct}%</span>
+                        <span className="text-[--color-muted] text-xs">{count} leg{count !== 1 ? "s" : ""} · {pct}%</span>
                       </div>
-                      <div className="h-1.5 w-full rounded-full bg-(--color-border)">
+                      <div className="h-1.5 w-full rounded-full bg-[--color-border]">
                         <div
-                          className="h-1.5 rounded-full bg-(--color-primary)"
+                          className="h-1.5 rounded-full bg-[--color-primary]"
                           style={{ width: `${pct}%` }}
                         />
                       </div>
@@ -1345,13 +1345,13 @@ function AnalysisModal({ records, onClose }: { records: TravelRecord[]; onClose:
           )}
 
           {/* Countries list */}
-          <div className="rounded-lg border border-(--color-border) bg-(--color-surface) p-4">
-            <p className="text-xs font-semibold text-(--color-muted) uppercase tracking-wide mb-2">Countries Visited</p>
+          <div className="rounded-lg border border-[--color-border] bg-[--color-surface] p-4">
+            <p className="text-xs font-semibold text-[--color-muted] uppercase tracking-wide mb-2">Countries Visited</p>
             <div className="flex flex-wrap gap-1.5">
               {stats.countries.map((c) => (
                 <span
                   key={c}
-                  className="inline-flex items-center rounded-full border border-(--color-border) px-2.5 py-0.5 text-xs"
+                  className="inline-flex items-center rounded-full border border-[--color-border] px-2.5 py-0.5 text-xs"
                 >
                   {c}
                 </span>
@@ -1385,7 +1385,7 @@ function EmptyTab({ icon, text }: { icon: string; text: string }) {
   return (
     <div className="flex flex-col items-center justify-center gap-2 py-12 text-center">
       <span className="text-3xl opacity-40">{icon}</span>
-      <p className="text-sm text-(--color-muted)">{text}</p>
+      <p className="text-sm text-[--color-muted]">{text}</p>
     </div>
   );
 }
@@ -1480,40 +1480,40 @@ function TravelDetailPanel({
       <div className="absolute inset-0 bg-black/20 backdrop-blur-sm" onClick={onClose} />
       <aside
         style={{ "--panel-w": `${width}px` } as React.CSSProperties}
-        className="absolute right-0 top-0 flex h-full w-full flex-col border-l border-(--color-border) bg-(--color-surface-raised) shadow-xl sm:w-[var(--panel-w)]"
+        className="absolute right-0 top-0 flex h-full w-full flex-col border-l border-[--color-border] bg-(--color-surface-raised) shadow-xl sm:w-[var(--panel-w)]"
       >
         {/* Resize handle (desktop only) */}
         <div
           onMouseDown={onResizeStart}
           onTouchStart={onResizeStart}
-          className="absolute left-0 top-0 z-10 hidden h-full w-1.5 -translate-x-1/2 cursor-col-resize select-none sm:block hover:bg-(--color-primary)/30"
+          className="absolute left-0 top-0 z-10 hidden h-full w-1.5 -translate-x-1/2 cursor-col-resize select-none sm:block hover:bg-[--color-primary]/30"
           title="Drag to resize"
         />
 
         {/* Header */}
-        <div className="flex items-start justify-between gap-2 border-b border-(--color-border) px-4 py-3">
+        <div className="flex items-start justify-between gap-2 border-b border-[--color-border] px-4 py-3">
           <div className="min-w-0">
             <p className="text-sm font-semibold truncate">{record.title}</p>
-            <p className="text-xs text-(--color-muted) mt-0.5">
+            <p className="text-xs text-[--color-muted] mt-0.5">
               {year} · {days} day{days !== 1 ? "s" : ""}{route ? ` · ${route}` : ""}
             </p>
           </div>
           <div className="flex items-center gap-0.5 shrink-0">
             <button
               onClick={() => setWidth(width === PANEL_MAX ? PANEL_DEFAULT : PANEL_MAX)}
-              className="rounded-md p-1 text-(--color-muted) hover:bg-(--color-border)/50"
+              className="rounded-md p-1 text-[--color-muted] hover:bg-[--color-border]/50"
               title={width === PANEL_MAX ? "Restore size" : "Expand to full"}
             >
               <Maximize2 className="h-3.5 w-3.5" />
             </button>
-            <button onClick={onClose} className="rounded-md p-1 text-(--color-muted) hover:bg-(--color-border)/50">
+            <button onClick={onClose} className="rounded-md p-1 text-[--color-muted] hover:bg-[--color-border]/50">
               <X className="h-4 w-4" />
             </button>
           </div>
         </div>
 
         {/* Tabs */}
-        <div className="flex items-center justify-between border-b border-(--color-border) px-2 overflow-x-auto">
+        <div className="flex items-center justify-between border-b border-[--color-border] px-2 overflow-x-auto">
           <div className="flex">
             {tabs.map((t) => (
               <button
@@ -1521,8 +1521,8 @@ function TravelDetailPanel({
                 onClick={() => setTab(t.id)}
                 className={`flex items-center gap-1.5 whitespace-nowrap border-b-2 -mb-px px-3 py-2.5 text-xs font-medium transition-colors ${
                   tab === t.id
-                    ? "border-(--color-primary) text-(--color-primary)"
-                    : "border-transparent text-(--color-muted) hover:text-(--color-fg)"
+                    ? "border-[--color-primary] text-[--color-primary]"
+                    : "border-transparent text-[--color-muted] hover:text-[--color-fg]"
                 }`}
               >
                 <span>{t.icon}</span> {t.label}
@@ -1533,19 +1533,19 @@ function TravelDetailPanel({
             <div className="flex min-w-0 shrink items-center gap-1.5 pl-3 pr-1">
               <SharedBadge record={record} />
               {access.ownerEmail && (
-                <span className="truncate text-xs text-(--color-muted)">Shared by {access.ownerEmail}</span>
+                <span className="truncate text-xs text-[--color-muted]">Shared by {access.ownerEmail}</span>
               )}
             </div>
           ) : (
           <div className="flex items-center gap-1.5 shrink-0 pl-3 pr-1">
             <button
               onClick={() => setShareOpen(true)}
-              className="mr-2 flex items-center gap-1 rounded-md border border-(--color-border) px-2 py-1 text-xs font-medium hover:bg-(--color-border)/50"
+              className="mr-2 flex items-center gap-1 rounded-md border border-[--color-border] px-2 py-1 text-xs font-medium hover:bg-[--color-border]/50"
               title="Share this trip with other people"
             >
               <Share2 className="h-3 w-3" /> Share
             </button>
-            <span className="text-xs text-(--color-muted) whitespace-nowrap">Allow Chat?</span>
+            <span className="text-xs text-[--color-muted] whitespace-nowrap">Allow Chat?</span>
             <button
               role="switch"
               aria-checked={record.allowChat}
@@ -1580,8 +1580,8 @@ function TravelDetailPanel({
                   { label: "Countries", value: countries },
                   { label: "Cities",    value: cities },
                 ].map(({ label, value }) => (
-                  <div key={label} className="rounded-lg border border-(--color-border) bg-(--color-surface) p-3">
-                    <p className="text-[10px] uppercase tracking-wide text-(--color-muted)">{label}</p>
+                  <div key={label} className="rounded-lg border border-[--color-border] bg-[--color-surface] p-3">
+                    <p className="text-[10px] uppercase tracking-wide text-[--color-muted]">{label}</p>
                     <p className="text-sm font-medium mt-0.5">{value}</p>
                   </div>
                 ))}
@@ -1618,7 +1618,7 @@ function TravelDetailPanel({
             ) : (
               <div className="space-y-2.5">
                 {legs.map((leg, i) => (
-                  <div key={i} className="flex items-center gap-3 rounded-lg border border-(--color-border) bg-(--color-surface) px-3.5 py-2.5">
+                  <div key={i} className="flex items-center gap-3 rounded-lg border border-[--color-border] bg-[--color-surface] px-3.5 py-2.5">
                     <span
                       className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-base"
                       style={{ backgroundColor: `${color}20` }}
@@ -1629,11 +1629,11 @@ function TravelDetailPanel({
                       <p className="text-sm font-medium truncate">
                         {leg.from}
                         {leg.transfers.map((t, ti) => (
-                          <span key={ti} className="text-(--color-muted) font-normal"> → {t.city}</span>
+                          <span key={ti} className="text-[--color-muted] font-normal"> → {t.city}</span>
                         ))}
                         {" "}→ {leg.to}
                       </p>
-                      <p className="text-xs text-(--color-muted) mt-0.5">
+                      <p className="text-xs text-[--color-muted] mt-0.5">
                         {leg.transport ? TRANSPORT_LABELS[leg.transport] : "Mode unknown"}
                         {leg.transfers.length > 0
                           ? ` · ${leg.transfers.length} transfer${leg.transfers.length > 1 ? "s" : ""}`
@@ -1643,14 +1643,14 @@ function TravelDetailPanel({
                         {leg.notes ? ` · ${leg.notes}` : ""}
                       </p>
                       {leg.transfers.length > 0 && (
-                        <ul className="mt-1.5 space-y-0.5 text-[11px] text-(--color-muted)">
+                        <ul className="mt-1.5 space-y-0.5 text-[11px] text-[--color-muted]">
                           {[leg.from, ...leg.transfers.map((t) => t.city)].map((segFrom, si) => {
                             const segTo   = si < leg.transfers.length ? leg.transfers[si]!.city : leg.to;
                             const flight  = si === 0 ? leg.flightNumber : leg.transfers[si - 1]!.flightNumber;
                             const seat    = si === 0 ? leg.seatNumber   : leg.transfers[si - 1]!.seatNumber;
                             return (
                               <li key={si} className="truncate">
-                                <span className="text-(--color-foreground)">{segFrom} → {segTo}</span>
+                                <span className="text-[--color-foreground]">{segFrom} → {segTo}</span>
                                 {flight ? ` · ${flight}` : ""}
                                 {seat ? ` · Seat ${seat}` : ""}                              </li>
                             );
@@ -1789,7 +1789,7 @@ export function TravelManager() {
   if (loading) {
     return (
       <div className="flex h-full items-center justify-center">
-        <p className="text-sm text-(--color-muted)">Loading…</p>
+        <p className="text-sm text-[--color-muted]">Loading…</p>
       </div>
     );
   }
@@ -1815,11 +1815,11 @@ export function TravelManager() {
   return (
     <div className="flex h-full flex-col overflow-hidden">
       {/* Header */}
-      <div className="flex items-center justify-between border-b border-(--color-border) px-4 py-3">
+      <div className="flex items-center justify-between border-b border-[--color-border] px-4 py-3">
         <div>
           <h1 className="text-sm font-semibold">Travel</h1>
           {records.length > 0 && (
-            <p className="text-xs text-(--color-muted)">
+            <p className="text-xs text-[--color-muted]">
               {records.length} trip{records.length !== 1 ? "s" : ""} · {new Set(records.flatMap((r) => r.stops.slice(1, -1).map((s) => s.city))).size} cities
             </p>
           )}
@@ -1837,12 +1837,12 @@ export function TravelManager() {
       </div>
 
       {/* Map — isolate creates a stacking context so Leaflet's z-indexes (200-600) don't bleed over the mobile sidebar */}
-      <div className="relative isolate shrink-0 border-b border-(--color-border)" style={{ height: mapHeight }}>
+      <div className="relative isolate shrink-0 border-b border-[--color-border]" style={{ height: mapHeight }}>
         {allRecords.length === 0 ? (
-          <div className="flex h-full items-center justify-center bg-(--color-surface)">
+          <div className="flex h-full items-center justify-center bg-[--color-surface]">
             <div className="text-center">
-              <MapPin className="mx-auto h-10 w-10 text-(--color-muted) opacity-30" />
-              <p className="mt-2 text-sm text-(--color-muted)">Add your first trip to see it on the map</p>
+              <MapPin className="mx-auto h-10 w-10 text-[--color-muted] opacity-30" />
+              <p className="mt-2 text-sm text-[--color-muted]">Add your first trip to see it on the map</p>
             </div>
           </div>
         ) : (
@@ -1854,7 +1854,7 @@ export function TravelManager() {
         )}
         {selectedId && (
           <button
-            className="absolute top-3 right-3 z-[400] rounded-full bg-white dark:bg-neutral-800 border border-(--color-border) px-2 py-0.5 text-xs shadow hover:bg-(--color-border)/50"
+            className="absolute top-3 right-3 z-[400] rounded-full bg-white dark:bg-neutral-800 border border-[--color-border] px-2 py-0.5 text-xs shadow hover:bg-[--color-border]/50"
             onClick={() => setSelectedId(null)}
           >
             Clear
@@ -1866,10 +1866,10 @@ export function TravelManager() {
       <div
         onMouseDown={onDragStart}
         onTouchStart={onDragStart}
-        className="group flex h-2 shrink-0 cursor-row-resize items-center justify-center bg-(--color-surface) hover:bg-(--color-border)/50 select-none"
+        className="group flex h-2 shrink-0 cursor-row-resize items-center justify-center bg-[--color-surface] hover:bg-[--color-border]/50 select-none"
         title="Drag to resize"
       >
-        <span className="h-0.5 w-8 rounded-full bg-(--color-border) group-hover:bg-(--color-muted) transition-colors" />
+        <span className="h-0.5 w-8 rounded-full bg-[--color-border] group-hover:bg-[--color-muted] transition-colors" />
       </div>
 
       {/* Legend */}
@@ -1879,8 +1879,8 @@ export function TravelManager() {
       <div className="flex-1 overflow-y-auto px-4 py-4">
         {allRecords.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-16 gap-3">
-            <MapPin className="h-12 w-12 text-(--color-muted) opacity-20" />
-            <p className="text-sm text-(--color-muted)">No trips yet. Add your first trip!</p>
+            <MapPin className="h-12 w-12 text-[--color-muted] opacity-20" />
+            <p className="text-sm text-[--color-muted]">No trips yet. Add your first trip!</p>
             <Button size="sm" onClick={() => setModal({ mode: "add" })}>
               <Plus className="h-3.5 w-3.5 mr-1" /> Add Trip
             </Button>
@@ -1894,7 +1894,7 @@ export function TravelManager() {
             )}
             {sharedRecords.length > 0 && (
               <section className="space-y-2">
-                <h2 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-(--color-muted)">
+                <h2 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-[--color-muted]">
                   <Users className="h-3.5 w-3.5" /> Shared with me
                 </h2>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">

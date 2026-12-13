@@ -63,7 +63,7 @@ export function ChoicePromptCard({ prompt, active, answer, onSelect }: ChoicePro
   };
 
   return (
-    <div className="w-full rounded-xl border border-(--color-border) bg-(--color-surface-raised) p-3 text-sm">
+    <div className="w-full rounded-xl border border-[--color-border] bg-[--color-surface-raised] p-3 text-sm">
       <p className="mb-2 font-medium">{prompt.question}</p>
 
       <div className="flex flex-wrap gap-2">
@@ -80,7 +80,7 @@ export function ChoicePromptCard({ prompt, active, answer, onSelect }: ChoicePro
                 "flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-left transition-colors",
                 isPicked
                   ? "border-black bg-black text-white dark:border-white dark:bg-white dark:text-black"
-                  : "border-(--color-border) bg-(--color-surface)",
+                  : "border-[--color-border] bg-[--color-surface]",
                 interactive && !isPicked && "hover:border-gray-400 dark:hover:border-gray-500",
                 !interactive && !isPicked && "opacity-50",
                 !interactive && "cursor-default",
@@ -94,7 +94,7 @@ export function ChoicePromptCard({ prompt, active, answer, onSelect }: ChoicePro
       </div>
 
       {interactive && (
-        <div className="mt-2 flex items-center justify-between gap-2 text-xs text-(--color-muted)">
+        <div className="mt-2 flex items-center justify-between gap-2 text-xs text-[--color-muted]">
           <span>{prompt.multiSelect ? "Pick one or more, " : "Pick one, "}or type your own answer below.</span>
           {prompt.multiSelect && (
             <button

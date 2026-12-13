@@ -451,18 +451,18 @@ export function TravelMemoryTab({ tripId, stops, readOnly = false }: {
 
   let content: React.ReactNode;
   if (loading) {
-    content = <p className="py-8 text-center text-sm text-(--color-muted)">Loading…</p>;
+    content = <p className="py-8 text-center text-sm text-[--color-muted]">Loading…</p>;
   } else if (memories.length === 0) {
     content = (
       <div className="flex flex-col items-center gap-2 py-12 text-center">
         <span className="text-3xl opacity-40">📸</span>
-        <p className="text-sm text-(--color-muted)">
+        <p className="text-sm text-[--color-muted]">
           {readOnly ? "No photos have been added to this trip yet." : "No photos yet. Add the moments from this trip."}
         </p>
       </div>
     );
   } else if (visible.length === 0) {
-    content = <p className="py-8 text-center text-sm text-(--color-muted)">No photos match “{query.trim()}”.</p>;
+    content = <p className="py-8 text-center text-sm text-[--color-muted]">No photos match “{query.trim()}”.</p>;
   } else {
     content = (
       <div className="grid grid-cols-3 gap-1 sm:grid-cols-4 lg:grid-cols-5">
@@ -470,13 +470,13 @@ export function TravelMemoryTab({ tripId, stops, readOnly = false }: {
           const taken = formatTaken(m);
           return (
             <button key={m.id} onClick={() => setViewerId(m.id)}
-                    className="group relative aspect-square overflow-hidden rounded-sm bg-(--color-border)/40">
+                    className="group relative aspect-square overflow-hidden rounded-sm bg-[--color-border]/40">
               {m.hasThumb ? (
                 // eslint-disable-next-line @next/next/no-img-element -- see note in Viewer: private photos must not go through next/image
                 <img src={assetUrl(tripId, m.id, "thumb")} alt={m.caption ?? m.filename} loading="lazy"
                      className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]" />
               ) : (
-                <div className="flex h-full w-full flex-col items-center justify-center gap-1 p-2 text-(--color-muted)">
+                <div className="flex h-full w-full flex-col items-center justify-center gap-1 p-2 text-[--color-muted]">
                   <span className="rounded border border-current px-1.5 text-[10px] font-semibold">{FORMAT_LABEL[m.format]}</span>
                   <span className="line-clamp-2 break-all text-[10px]">{m.filename}</span>
                 </div>
@@ -508,30 +508,30 @@ export function TravelMemoryTab({ tripId, stops, readOnly = false }: {
 
       {/* Upload */}
       {readOnly ? (
-        <p className="rounded-md bg-(--color-border)/40 px-3 py-1.5 text-xs text-(--color-muted)">
+        <p className="rounded-md bg-[--color-border]/40 px-3 py-1.5 text-xs text-[--color-muted]">
           View only — you can browse and download these photos.
         </p>
       ) : (
       <div className={`rounded-lg border border-dashed p-3 transition-colors ${
-        dragOver ? "border-(--color-primary) bg-(--color-primary)/5" : "border-(--color-border)"
+        dragOver ? "border-[--color-primary] bg-[--color-primary]/5" : "border-[--color-border]"
       }`}>
         <div className="flex flex-wrap items-center gap-2">
           <button onClick={() => inputRef.current?.click()} disabled={uploading}
-                  className="flex items-center gap-1.5 rounded-md bg-(--color-primary) px-3 py-1.5 text-xs font-medium text-white disabled:opacity-50">
+                  className="flex items-center gap-1.5 rounded-md bg-[--color-primary] px-3 py-1.5 text-xs font-medium text-white disabled:opacity-50">
             <ImagePlus className="h-3.5 w-3.5" />
             {uploading ? "Uploading…" : "Add photos"}
           </button>
           <div className="flex items-center gap-1.5">
-            <MapPin className="h-3.5 w-3.5 text-(--color-muted)" />
+            <MapPin className="h-3.5 w-3.5 text-[--color-muted]" />
             <input value={batchLocation} onChange={(e) => setBatchLocation(e.target.value)}
                    list={`${suggestionsId}-batch`} maxLength={200} placeholder="Location (optional)"
-                   className="w-40 rounded-md border border-(--color-border) bg-(--color-surface) px-2 py-1 text-xs outline-none focus:border-(--color-primary)" />
+                   className="w-40 rounded-md border border-[--color-border] bg-[--color-surface] px-2 py-1 text-xs outline-none focus:border-[--color-primary]" />
             <input type="date" value={batchDate} onChange={(e) => setBatchDate(e.target.value)}
                    title="Date (optional)"
-                   className="rounded-md border border-(--color-border) bg-(--color-surface) px-2 py-1 text-xs outline-none focus:border-(--color-primary)" />
+                   className="rounded-md border border-[--color-border] bg-[--color-surface] px-2 py-1 text-xs outline-none focus:border-[--color-primary]" />
           </div>
         </div>
-        <p className="mt-2 text-[11px] text-(--color-muted)">
+        <p className="mt-2 text-[11px] text-[--color-muted]">
           or drop here · JPEG, PNG, HEIC/HEIF, RAW/DNG · max 8 MB each · Live Photos: include the .mov with the same name ·
           location/date apply to this upload · not visible to chat
         </p>
@@ -539,11 +539,11 @@ export function TravelMemoryTab({ tripId, stops, readOnly = false }: {
                onChange={(e) => e.target.files && void upload(e.target.files)} />
         {progress && (
           <div className="mt-2 space-y-1">
-            <div className="h-1 overflow-hidden rounded-full bg-(--color-border)">
-              <div className="h-full bg-(--color-primary) transition-all"
+            <div className="h-1 overflow-hidden rounded-full bg-[--color-border]">
+              <div className="h-full bg-[--color-primary] transition-all"
                    style={{ width: `${(progress.done / progress.total) * 100}%` }} />
             </div>
-            <p className="truncate text-[11px] text-(--color-muted)">
+            <p className="truncate text-[11px] text-[--color-muted]">
               {progress.done + 1} of {progress.total} · {progress.name}
             </p>
           </div>
@@ -561,17 +561,17 @@ export function TravelMemoryTab({ tripId, stops, readOnly = false }: {
       {memories.length > 0 && (
         <div className="flex items-center gap-2">
           <div className="relative flex-1">
-            <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-(--color-muted)" />
+            <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[--color-muted]" />
             <input value={query} onChange={(e) => setQuery(e.target.value)}
                    placeholder="Search caption, location or file name…"
-                   className="w-full rounded-md border border-(--color-border) bg-(--color-surface) py-1.5 pl-8 pr-8 text-sm outline-none focus:border-(--color-primary)" />
+                   className="w-full rounded-md border border-[--color-border] bg-[--color-surface] py-1.5 pl-8 pr-8 text-sm outline-none focus:border-[--color-primary]" />
             {query && (
-              <button onClick={() => setQuery("")} className="absolute right-2 top-1/2 -translate-y-1/2 text-(--color-muted)">
+              <button onClick={() => setQuery("")} className="absolute right-2 top-1/2 -translate-y-1/2 text-[--color-muted]">
                 <X className="h-3.5 w-3.5" />
               </button>
             )}
           </div>
-          <span className="shrink-0 text-[11px] text-(--color-muted)">
+          <span className="shrink-0 text-[11px] text-[--color-muted]">
             {memories.length} photo{memories.length === 1 ? "" : "s"}
           </span>
         </div>

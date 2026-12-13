@@ -42,7 +42,7 @@ export function ToolActivitySummary({ activity }: ToolActivitySummaryProps) {
         type="button"
         onClick={() => setExpanded((v) => !v)}
         aria-expanded={expanded}
-        className="flex max-w-full items-center gap-1 text-left text-(--color-muted) hover:text-inherit transition-colors"
+        className="flex max-w-full items-center gap-1 text-left text-[--color-muted] hover:text-inherit transition-colors"
       >
         <span className="truncate">{summarizeToolActivity(activity)}</span>
         {expanded ? (
@@ -53,16 +53,16 @@ export function ToolActivitySummary({ activity }: ToolActivitySummaryProps) {
       </button>
 
       {expanded && (
-        <ul className="mt-1.5 overflow-hidden rounded-lg border border-(--color-border) bg-(--color-surface-raised) divide-y divide-(--color-border)">
+        <ul className="mt-1.5 overflow-hidden rounded-lg border border-[--color-border] bg-[--color-surface-raised] divide-y divide-[--color-border]">
           {activity.map((a, i) => (
             <li key={i} className="flex items-baseline gap-2 px-3 py-2">
-              <span className="shrink-0 text-(--color-muted)">{a.label}</span>
+              <span className="shrink-0 text-[--color-muted]">{a.label}</span>
               {a.detail && <span className="min-w-0 break-words">{a.detail}</span>}
               {statusText[a.status] && (
                 <span
                   className={cn(
                     "ml-auto shrink-0",
-                    a.status === "FAILED" ? "text-red-600 dark:text-red-400" : "text-(--color-muted)",
+                    a.status === "FAILED" ? "text-red-600 dark:text-red-400" : "text-[--color-muted]",
                   )}
                 >
                   {statusText[a.status]}

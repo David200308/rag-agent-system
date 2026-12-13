@@ -18,11 +18,11 @@ interface Props {
 function statusIcon(status: WorkflowRun["status"]) {
   if (status === "DONE")      return <CheckCircle2 className="h-3.5 w-3.5 text-green-500 shrink-0" />;
   if (status === "FAILED")    return <XCircle      className="h-3.5 w-3.5 text-red-500 shrink-0" />;
-  if (status === "CANCELLED")      return <Ban         className="h-3.5 w-3.5 text-(--color-muted) shrink-0" />;
+  if (status === "CANCELLED")      return <Ban         className="h-3.5 w-3.5 text-[--color-muted] shrink-0" />;
   if (status === "RUNNING")        return <CircleDot   className="h-3.5 w-3.5 text-blue-500 animate-pulse shrink-0" />;
   if (status === "AWAITING_INPUT") return <HelpCircle  className="h-3.5 w-3.5 text-amber-500 animate-pulse shrink-0" />;
-  if (status === "SUSPENDED")      return <PauseCircle className="h-3.5 w-3.5 text-(--color-muted) shrink-0" />;
-  return                                   <Clock       className="h-3.5 w-3.5 text-(--color-muted) shrink-0" />;
+  if (status === "SUSPENDED")      return <PauseCircle className="h-3.5 w-3.5 text-[--color-muted] shrink-0" />;
+  return                                   <Clock       className="h-3.5 w-3.5 text-[--color-muted] shrink-0" />;
 }
 
 function duration(run: WorkflowRun) {
@@ -107,23 +107,23 @@ export function WorkflowRunsPanel({ workflowId, liveRunId, onClose, onRunComplet
 
   return (
     <div
-      className="flex h-full flex-col border-(--color-border) bg-(--color-surface)"
+      className="flex h-full flex-col border-[--color-border] bg-[--color-surface]"
       style={{ width: width ?? 320, minWidth: width ?? 320 }}
     >
       {/* Header */}
-      <div className="flex shrink-0 items-center gap-2 border-b border-(--color-border) px-4 py-3">
+      <div className="flex shrink-0 items-center gap-2 border-b border-[--color-border] px-4 py-3">
         <span className="text-sm font-semibold flex-1">Runs</span>
         <button
           onClick={() => load(page, pageSize)}
           disabled={loading}
-          className="text-(--color-muted) hover:text-(--color-fg) disabled:opacity-40"
+          className="text-[--color-muted] hover:text-[--color-fg] disabled:opacity-40"
           title="Refresh"
         >
           <RefreshCw className={cn("h-3.5 w-3.5", loading && "animate-spin")} />
         </button>
         <button
           onClick={onClose}
-          className="text-(--color-muted) hover:text-(--color-fg)"
+          className="text-[--color-muted] hover:text-[--color-fg]"
         >
           <X className="h-4 w-4" />
         </button>
@@ -135,7 +135,7 @@ export function WorkflowRunsPanel({ workflowId, liveRunId, onClose, onRunComplet
         selectedId ? "max-h-[45%]" : "flex-1",
       )}>
         {runs.length === 0 && !loading && (
-          <p className="px-4 py-6 text-center text-xs text-(--color-muted)">No runs yet</p>
+          <p className="px-4 py-6 text-center text-xs text-[--color-muted]">No runs yet</p>
         )}
         {runs.map(run => (
           <div
@@ -150,19 +150,19 @@ export function WorkflowRunsPanel({ workflowId, liveRunId, onClose, onRunComplet
               }
             }}
             className={cn(
-              "group flex cursor-pointer flex-col gap-1 px-4 py-3 text-left border-b border-(--color-border) hover:bg-(--color-surface-raised) transition-colors",
-              selectedId === run.id && "bg-(--color-surface-raised)",
+              "group flex cursor-pointer flex-col gap-1 px-4 py-3 text-left border-b border-[--color-border] hover:bg-[--color-surface-raised] transition-colors",
+              selectedId === run.id && "bg-[--color-surface-raised]",
             )}
           >
             <div className="flex items-center gap-2">
               {statusIcon(run.status)}
-              <span className="text-[11px] font-semibold capitalize text-(--color-fg)">
+              <span className="text-[11px] font-semibold capitalize text-[--color-fg]">
                 {run.status === "AWAITING_INPUT" ? "waiting for input"
                   : run.status === "SUSPENDED" ? "suspended"
                   : run.status.toLowerCase()}
               </span>
               {run.workflowVersion != null && (
-                <span className="rounded-full border border-(--color-border) px-1.5 py-0 text-[9px] font-medium text-(--color-muted)">
+                <span className="rounded-full border border-[--color-border] px-1.5 py-0 text-[9px] font-medium text-[--color-muted]">
                   v{run.workflowVersion}
                 </span>
               )}
@@ -177,21 +177,21 @@ export function WorkflowRunsPanel({ workflowId, liveRunId, onClose, onRunComplet
                   </button>
                 )}
                 {duration(run) && (
-                  <span className="text-[10px] text-(--color-muted)">{duration(run)}</span>
+                  <span className="text-[10px] text-[--color-muted]">{duration(run)}</span>
                 )}
                 <button
                   onClick={(e) => handleDelete(e, run.id)}
-                  className="rounded p-1 text-(--color-muted) hover:bg-red-500/10 hover:text-red-500 sm:opacity-0 sm:group-hover:opacity-100"
+                  className="rounded p-1 text-[--color-muted] hover:bg-red-500/10 hover:text-red-500 sm:opacity-0 sm:group-hover:opacity-100"
                   title="Delete"
                 >
                   <Trash2 className="h-3 w-3" />
                 </button>
               </div>
             </div>
-            <p className="text-[11px] text-(--color-muted) line-clamp-2 pl-5">
+            <p className="text-[11px] text-[--color-muted] line-clamp-2 pl-5">
               {run.userInput}
             </p>
-            <p className="text-[10px] text-(--color-muted)/70 pl-5">
+            <p className="text-[10px] text-[--color-muted]/70 pl-5">
               {timeAgo(run.startedAt)}
             </p>
           </div>
@@ -200,8 +200,8 @@ export function WorkflowRunsPanel({ workflowId, liveRunId, onClose, onRunComplet
 
       {/* Pagination controls */}
       {totalElements > 0 && (
-        <div className="shrink-0 flex items-center justify-between border-t border-(--color-border) px-3 py-2">
-          <div className="flex items-center gap-1 text-[10px] text-(--color-muted)">
+        <div className="shrink-0 flex items-center justify-between border-t border-[--color-border] px-3 py-2">
+          <div className="flex items-center gap-1 text-[10px] text-[--color-muted]">
             <span>Rows:</span>
             {[5, 10, 20, 50].map(s => (
               <button
@@ -210,8 +210,8 @@ export function WorkflowRunsPanel({ workflowId, liveRunId, onClose, onRunComplet
                 className={cn(
                   "px-1.5 py-0.5 rounded transition-colors",
                   pageSize === s
-                    ? "bg-(--color-surface-raised) text-(--color-fg) font-semibold"
-                    : "hover:text-(--color-fg)",
+                    ? "bg-[--color-surface-raised] text-[--color-fg] font-semibold"
+                    : "hover:text-[--color-fg]",
                 )}
               >
                 {s}
@@ -219,20 +219,20 @@ export function WorkflowRunsPanel({ workflowId, liveRunId, onClose, onRunComplet
             ))}
           </div>
           <div className="flex items-center gap-1">
-            <span className="text-[10px] text-(--color-muted)">
+            <span className="text-[10px] text-[--color-muted]">
               {page * pageSize + 1}–{Math.min((page + 1) * pageSize, totalElements)} of {totalElements}
             </span>
             <button
               onClick={() => setPage(p => p - 1)}
               disabled={page === 0}
-              className="text-(--color-muted) hover:text-(--color-fg) disabled:opacity-30"
+              className="text-[--color-muted] hover:text-[--color-fg] disabled:opacity-30"
             >
               <ChevronLeft className="h-3.5 w-3.5" />
             </button>
             <button
               onClick={() => setPage(p => p + 1)}
               disabled={page >= totalPages - 1}
-              className="text-(--color-muted) hover:text-(--color-fg) disabled:opacity-30"
+              className="text-[--color-muted] hover:text-[--color-fg] disabled:opacity-30"
             >
               <ChevronRight className="h-3.5 w-3.5" />
             </button>
@@ -243,7 +243,7 @@ export function WorkflowRunsPanel({ workflowId, liveRunId, onClose, onRunComplet
 
       {/* Log detail — fills remaining height */}
       {selectedId && (
-        <div className="flex min-h-0 flex-1 flex-col overflow-hidden border-t border-(--color-border)">
+        <div className="flex min-h-0 flex-1 flex-col overflow-hidden border-t border-[--color-border]">
           <WorkflowRunViewer
             runId={selectedId}
             initialStatus={runs.find(r => r.id === selectedId)?.status}

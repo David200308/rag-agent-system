@@ -92,7 +92,7 @@ function GraphNode({
   return (
     <div
       ref={(el) => nodeRef(id, el)}
-      className="rounded-lg border border-(--color-border) bg-(--color-surface) px-2 py-1.5 text-center text-[10px] font-medium leading-tight sm:px-3 sm:py-2 sm:text-xs"
+      className="rounded-lg border border-[--color-border] bg-[--color-surface] px-2 py-1.5 text-center text-[10px] font-medium leading-tight sm:px-3 sm:py-2 sm:text-xs"
     >
       {children}
     </div>
@@ -212,7 +212,7 @@ export default function LandingPage() {
   const [activeHeroTab, setActiveHeroTab] = useState<HeroTab>("chat");
 
   return (
-    <div className="flex min-h-screen flex-col bg-(--color-surface)">
+    <div className="flex min-h-screen flex-col bg-[--color-surface]">
       {/* Header */}
       <header className="flex items-center justify-between gap-2 px-4 py-4 sm:px-10 sm:py-5">
         <div className="flex items-center">
@@ -225,7 +225,7 @@ export default function LandingPage() {
           <ThemeToggle />
           <Link
             href="/login"
-            className="rounded-lg px-2.5 py-2 text-sm font-medium text-(--color-muted) transition-colors hover:text-current sm:px-3.5"
+            className="rounded-lg px-2.5 py-2 text-sm font-medium text-[--color-muted] transition-colors hover:text-current sm:px-3.5"
           >
             Sign in
           </Link>
@@ -263,7 +263,7 @@ export default function LandingPage() {
           <h1 className="max-w-4xl text-4xl font-semibold tracking-tight sm:text-6xl lg:text-7xl">
             One agent system for your knowledge, workflows, finance, and travel.
           </h1>
-          <p className="mt-6 max-w-2xl text-balance text-lg text-(--color-muted) sm:text-xl">
+          <p className="mt-6 max-w-2xl text-balance text-lg text-[--color-muted] sm:text-xl">
             SkyProton Agent System combines retrieval-augmented chat, multi-agent workflows,
             financial, and travel monitoring in a single workspace — built to extend with your own
             skills and tools.
@@ -277,27 +277,27 @@ export default function LandingPage() {
             </Link>
             <Link
               href="/login"
-              className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-(--color-border) px-6 py-3 text-sm font-medium transition-colors hover:bg-(--color-surface-raised) sm:w-auto"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-[--color-border] px-6 py-3 text-sm font-medium transition-colors hover:bg-[--color-surface-raised] sm:w-auto"
             >
               Sign in
             </Link>
           </div>
 
           {/* Product preview mockup */}
-          <div className="hero-mockup-in mt-16 w-full max-w-5xl overflow-hidden rounded-2xl border border-(--color-border) bg-(--color-surface) text-left shadow-2xl shadow-black/10 dark:shadow-black/40">
+          <div className="hero-mockup-in mt-16 w-full max-w-5xl overflow-hidden rounded-2xl border border-[--color-border] bg-[--color-surface] text-left shadow-2xl shadow-black/10 dark:shadow-black/40">
             {/* Window chrome */}
-            <div className="flex h-10 items-center gap-2 border-b border-(--color-border) bg-(--color-surface-raised) px-4">
+            <div className="flex h-10 items-center gap-2 border-b border-[--color-border] bg-[--color-surface-raised] px-4">
               <span className="h-2.5 w-2.5 rounded-full bg-red-400/70" />
               <span className="h-2.5 w-2.5 rounded-full bg-amber-400/70" />
               <span className="h-2.5 w-2.5 rounded-full bg-emerald-400/70" />
-              <span className="ml-3 text-xs font-medium text-(--color-muted)">
+              <span className="ml-3 text-xs font-medium text-[--color-muted]">
                 SkyProton — Agent Workspace
               </span>
             </div>
 
             <div className="grid grid-cols-[3.25rem_1fr]">
               {/* Mini sidebar */}
-              <div className="flex flex-col items-center gap-3 border-r border-(--color-border) bg-(--color-surface-raised) py-4">
+              <div className="flex flex-col items-center gap-3 border-r border-[--color-border] bg-[--color-surface-raised] py-4">
                 {heroTabs.map(({ id, icon: Icon, label }) => (
                   <button
                     key={id}
@@ -308,7 +308,7 @@ export default function LandingPage() {
                     className={`flex h-8 w-8 items-center justify-center rounded-lg transition-colors ${
                       activeHeroTab === id
                         ? "bg-black text-white dark:bg-white dark:text-black"
-                        : "text-(--color-muted) hover:bg-(--color-border)/40 hover:text-current"
+                        : "text-[--color-muted] hover:bg-[--color-border]/40 hover:text-current"
                     }`}
                   >
                     <Icon className="h-4 w-4" />
@@ -324,30 +324,30 @@ export default function LandingPage() {
                       What&apos;s my portfolio exposure to ETH this week, and how much have I spent
                       on the Tokyo trip so far?
                     </div>
-                    <div className="max-w-[85%] rounded-2xl rounded-bl-sm border border-(--color-border) bg-(--color-surface-raised) px-4 py-3 text-sm leading-relaxed">
+                    <div className="max-w-[85%] rounded-2xl rounded-bl-sm border border-[--color-border] bg-[--color-surface-raised] px-4 py-3 text-sm leading-relaxed">
                       Your ETH exposure is up 4.2% since Monday across two wallets. The Tokyo trip
                       is at $1,240 so far, with $32 in cashback tracked.
                       <div className="mt-2.5 flex flex-wrap gap-1.5">
-                        <span className="rounded-full border border-(--color-border) px-2 py-0.5 text-[11px] text-(--color-muted)">
+                        <span className="rounded-full border border-[--color-border] px-2 py-0.5 text-[11px] text-[--color-muted]">
                           Weaviate KB
                         </span>
-                        <span className="rounded-full border border-(--color-border) px-2 py-0.5 text-[11px] text-(--color-muted)">
+                        <span className="rounded-full border border-[--color-border] px-2 py-0.5 text-[11px] text-[--color-muted]">
                           Price alert task
                         </span>
                       </div>
                     </div>
 
                     <div className="mt-1 grid grid-cols-3 gap-2 sm:gap-3">
-                      <div className="rounded-xl border border-(--color-border) p-2 sm:p-3">
-                        <p className="text-[10px] text-(--color-muted) sm:text-[11px]">ETH exposure</p>
+                      <div className="rounded-xl border border-[--color-border] p-2 sm:p-3">
+                        <p className="text-[10px] text-[--color-muted] sm:text-[11px]">ETH exposure</p>
                         <p className="mt-1 text-xs font-semibold text-emerald-500 sm:text-sm">+4.2%</p>
                       </div>
-                      <div className="rounded-xl border border-(--color-border) p-2 sm:p-3">
-                        <p className="text-[10px] text-(--color-muted) sm:text-[11px]">Workflow run</p>
+                      <div className="rounded-xl border border-[--color-border] p-2 sm:p-3">
+                        <p className="text-[10px] text-[--color-muted] sm:text-[11px]">Workflow run</p>
                         <p className="mt-1 text-xs font-semibold sm:text-sm">3 agents</p>
                       </div>
-                      <div className="rounded-xl border border-(--color-border) p-2 sm:p-3">
-                        <p className="text-[10px] text-(--color-muted) sm:text-[11px]">Next trip</p>
+                      <div className="rounded-xl border border-[--color-border] p-2 sm:p-3">
+                        <p className="text-[10px] text-[--color-muted] sm:text-[11px]">Next trip</p>
                         <p className="mt-1 text-xs font-semibold sm:text-sm">Tokyo · Aug 12</p>
                       </div>
                     </div>
@@ -357,14 +357,14 @@ export default function LandingPage() {
                 {activeHeroTab === "workflow" && (
                   <div className="flex flex-1 flex-col justify-center">
                     <WorkflowGraph />
-                    <p className="mt-3 text-xs text-(--color-muted)">Run history · 5/5 steps completed · 8.4s</p>
+                    <p className="mt-3 text-xs text-[--color-muted]">Run history · 5/5 steps completed · 8.4s</p>
                   </div>
                 )}
 
                 {activeHeroTab === "finance" && (
                   <div className="flex flex-1 flex-col justify-center gap-3">
-                    <div className="rounded-xl border border-(--color-border) bg-(--color-surface-raised) p-4">
-                      <p className="text-[11px] text-(--color-muted)">Portfolio value</p>
+                    <div className="rounded-xl border border-[--color-border] bg-[--color-surface-raised] p-4">
+                      <p className="text-[11px] text-[--color-muted]">Portfolio value</p>
                       <div className="mt-1 flex items-baseline gap-2">
                         <span className="text-2xl font-semibold">$48,216.30</span>
                         <span className="flex items-center gap-0.5 text-xs font-medium text-emerald-500">
@@ -391,25 +391,25 @@ export default function LandingPage() {
                           strokeLinejoin="round"
                         />
                       </svg>
-                      <div className="mt-2 flex gap-4 text-[11px] text-(--color-muted)">
+                      <div className="mt-2 flex gap-4 text-[11px] text-[--color-muted]">
                         <span>Cash · 18%</span>
                         <span>Stocks · 42%</span>
                         <span>Crypto · 40%</span>
                       </div>
                     </div>
-                    <div className="flex items-center justify-between rounded-xl border border-(--color-border) bg-(--color-surface-raised) px-4 py-3">
+                    <div className="flex items-center justify-between rounded-xl border border-[--color-border] bg-[--color-surface-raised] px-4 py-3">
                       <div className="flex items-center gap-2">
-                        <Bell className="h-4 w-4 text-(--color-muted)" />
+                        <Bell className="h-4 w-4 text-[--color-muted]" />
                         <span className="text-sm font-medium">ETH crossed $3,800</span>
                       </div>
-                      <span className="text-xs text-(--color-muted)">2m ago</span>
+                      <span className="text-xs text-[--color-muted]">2m ago</span>
                     </div>
                   </div>
                 )}
 
                 {activeHeroTab === "travel" && (
                   <div className="flex flex-1 flex-col justify-center gap-3">
-                    <div className="relative h-24 w-full overflow-hidden rounded-xl border border-(--color-border) bg-(--color-surface-raised)">
+                    <div className="relative h-24 w-full overflow-hidden rounded-xl border border-[--color-border] bg-[--color-surface-raised]">
                       <svg viewBox="0 0 400 100" className="h-full w-full" aria-hidden="true">
                         <path
                           d="M40,78 Q200,14 360,52"
@@ -425,30 +425,30 @@ export default function LandingPage() {
                       <span className="absolute bottom-2 left-3 text-[11px] font-medium">Home</span>
                       <span className="absolute right-3 top-2 text-[11px] font-medium">Tokyo</span>
                     </div>
-                    <div className="flex items-center justify-between rounded-xl border border-(--color-border) bg-(--color-surface-raised) px-4 py-3">
+                    <div className="flex items-center justify-between rounded-xl border border-[--color-border] bg-[--color-surface-raised] px-4 py-3">
                       <div>
                         <p className="text-sm font-medium">Tokyo trip</p>
-                        <p className="text-xs text-(--color-muted)">Aug 12 – Aug 18</p>
+                        <p className="text-xs text-[--color-muted]">Aug 12 – Aug 18</p>
                       </div>
-                      <span className="rounded-full border border-(--color-border) px-2 py-0.5 text-[11px] text-(--color-muted)">
+                      <span className="rounded-full border border-[--color-border] px-2 py-0.5 text-[11px] text-[--color-muted]">
                         7 days
                       </span>
                     </div>
-                    <div className="rounded-xl border border-(--color-border) bg-(--color-surface-raised) px-4 py-3 text-sm">
+                    <div className="rounded-xl border border-[--color-border] bg-[--color-surface-raised] px-4 py-3 text-sm">
                       <div className="flex items-center justify-between">
                         <span className="flex items-center gap-1.5">
-                          <Plane className="h-3.5 w-3.5 text-(--color-muted)" /> Hong Kong → Tokyo
+                          <Plane className="h-3.5 w-3.5 text-[--color-muted]" /> Hong Kong → Tokyo
                         </span>
-                        <span className="text-xs text-(--color-muted)">CX500</span>
+                        <span className="text-xs text-[--color-muted]">CX500</span>
                       </div>
                       <div className="mt-2 flex items-center justify-between">
                         <span className="flex items-center gap-1.5">
-                          <TrainFront className="h-3.5 w-3.5 text-(--color-muted)" /> Tokyo → Kyoto
+                          <TrainFront className="h-3.5 w-3.5 text-[--color-muted]" /> Tokyo → Kyoto
                         </span>
-                        <span className="text-xs text-(--color-muted)">Shinkansen</span>
+                        <span className="text-xs text-[--color-muted]">Shinkansen</span>
                       </div>
                     </div>
-                    <div className="flex items-center justify-between rounded-xl border border-(--color-border) bg-(--color-surface-raised) px-4 py-3">
+                    <div className="flex items-center justify-between rounded-xl border border-[--color-border] bg-[--color-surface-raised] px-4 py-3">
                       <span className="text-sm font-medium">Trip expenses</span>
                       <span className="text-sm font-semibold">
                         $1,240 <span className="text-xs font-normal text-emerald-500">+$32 cashback</span>
@@ -468,24 +468,24 @@ export default function LandingPage() {
           {/* RAG-powered chat */}
           <div className="grid items-center gap-10 sm:grid-cols-2 sm:gap-16">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wide text-(--color-muted)">RAG-powered chat</p>
+              <p className="text-xs font-semibold uppercase tracking-wide text-[--color-muted]">RAG-powered chat</p>
               <h2 className="mt-3 text-2xl font-semibold tracking-tight sm:text-3xl">
                 Answers grounded in your own documents, not the open web.
               </h2>
-              <p className="mt-4 text-base leading-relaxed text-(--color-muted)">
+              <p className="mt-4 text-base leading-relaxed text-[--color-muted]">
                 Upload files, paste URLs, or connect Notion — every response cites the
                 Weaviate-backed source it came from, so you can trust what the agent tells you.
               </p>
             </div>
-            <div className="overflow-hidden rounded-2xl border border-(--color-border) bg-(--color-surface-raised) p-5">
-              <div className="rounded-xl border border-(--color-border) bg-(--color-surface) px-4 py-3 text-sm leading-relaxed">
+            <div className="overflow-hidden rounded-2xl border border-[--color-border] bg-[--color-surface-raised] p-5">
+              <div className="rounded-xl border border-[--color-border] bg-[--color-surface] px-4 py-3 text-sm leading-relaxed">
                 &ldquo;Our Q3 refund policy changed for annual plans — refunds now process within
                 5 business days.&rdquo;
                 <div className="mt-2.5 flex flex-wrap gap-1.5">
-                  <span className="inline-flex items-center gap-1 rounded-full border border-(--color-border) px-2 py-0.5 text-[11px] text-(--color-muted)">
+                  <span className="inline-flex items-center gap-1 rounded-full border border-[--color-border] px-2 py-0.5 text-[11px] text-[--color-muted]">
                     <FileText className="h-3 w-3" /> refund-policy.pdf
                   </span>
-                  <span className="inline-flex items-center gap-1 rounded-full border border-(--color-border) px-2 py-0.5 text-[11px] text-(--color-muted)">
+                  <span className="inline-flex items-center gap-1 rounded-full border border-[--color-border] px-2 py-0.5 text-[11px] text-[--color-muted]">
                     <Globe className="h-3 w-3" /> notion.so/billing
                   </span>
                 </div>
@@ -495,16 +495,16 @@ export default function LandingPage() {
 
           {/* Multi-agent workflows */}
           <div className="grid items-center gap-10 sm:grid-cols-2 sm:gap-16">
-            <div className="order-2 overflow-hidden rounded-2xl border border-(--color-border) bg-(--color-surface-raised) p-6 sm:order-1">
+            <div className="order-2 overflow-hidden rounded-2xl border border-[--color-border] bg-[--color-surface-raised] p-6 sm:order-1">
               <WorkflowGraph />
-              <p className="mt-4 text-xs text-(--color-muted)">Run history · 5/5 steps completed · 8.4s</p>
+              <p className="mt-4 text-xs text-[--color-muted]">Run history · 5/5 steps completed · 8.4s</p>
             </div>
             <div className="order-1 sm:order-2">
-              <p className="text-xs font-semibold uppercase tracking-wide text-(--color-muted)">Multi-agent workflows</p>
+              <p className="text-xs font-semibold uppercase tracking-wide text-[--color-muted]">Multi-agent workflows</p>
               <h2 className="mt-3 text-2xl font-semibold tracking-tight sm:text-3xl">
                 Compose multi-step agent graphs, visually.
               </h2>
-              <p className="mt-4 text-base leading-relaxed text-(--color-muted)">
+              <p className="mt-4 text-base leading-relaxed text-[--color-muted]">
                 Chain retrieval, planning, and tool-calling steps into a reusable pattern, then
                 replay any past run to see exactly what each agent decided.
               </p>
@@ -514,29 +514,29 @@ export default function LandingPage() {
           {/* Financial tracking & alerts */}
           <div className="grid items-center gap-10 sm:grid-cols-2 sm:gap-16">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wide text-(--color-muted)">Financial tracking & alerts</p>
+              <p className="text-xs font-semibold uppercase tracking-wide text-[--color-muted]">Financial tracking & alerts</p>
               <h2 className="mt-3 text-2xl font-semibold tracking-tight sm:text-3xl">
                 Watch crypto, stocks, and DeFi — get pinged the moment it moves.
               </h2>
-              <p className="mt-4 text-base leading-relaxed text-(--color-muted)">
+              <p className="mt-4 text-base leading-relaxed text-[--color-muted]">
                 Set thresholds once and let scheduled agents monitor prices around the clock,
                 delivering alerts the moment they trigger.
               </p>
             </div>
-            <div className="overflow-hidden rounded-2xl border border-(--color-border) bg-(--color-surface-raised) p-5">
-              <div className="flex items-center justify-between rounded-xl border border-(--color-border) bg-(--color-surface) px-4 py-3">
+            <div className="overflow-hidden rounded-2xl border border-[--color-border] bg-[--color-surface-raised] p-5">
+              <div className="flex items-center justify-between rounded-xl border border-[--color-border] bg-[--color-surface] px-4 py-3">
                 <div className="flex items-center gap-2">
                   <TrendingUp className="h-4 w-4 text-emerald-500" />
                   <span className="text-sm font-medium">ETH crossed $3,800</span>
                 </div>
-                <span className="text-xs text-(--color-muted)">2m ago</span>
+                <span className="text-xs text-[--color-muted]">2m ago</span>
               </div>
-              <div className="mt-3 flex items-center justify-between rounded-xl border border-(--color-border) bg-(--color-surface) px-4 py-3">
+              <div className="mt-3 flex items-center justify-between rounded-xl border border-[--color-border] bg-[--color-surface] px-4 py-3">
                 <div className="flex items-center gap-2">
-                  <Bell className="h-4 w-4 text-(--color-muted)" />
+                  <Bell className="h-4 w-4 text-[--color-muted]" />
                   <span className="text-sm font-medium">AAPL alert armed at $210</span>
                 </div>
-                <span className="text-xs text-(--color-muted)">Scheduled</span>
+                <span className="text-xs text-[--color-muted]">Scheduled</span>
               </div>
             </div>
           </div>
@@ -545,17 +545,17 @@ export default function LandingPage() {
 
       {/* Feature grid */}
       <section className="mx-auto w-full max-w-6xl px-6 pb-20">
-        <h2 className="mb-6 text-center text-sm font-medium text-(--color-muted)">
+        <h2 className="mb-6 text-center text-sm font-medium text-[--color-muted]">
           Everything else, at a glance
         </h2>
-        <div className="grid grid-cols-1 gap-px overflow-hidden rounded-2xl border border-(--color-border) bg-(--color-border) sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-px overflow-hidden rounded-2xl border border-[--color-border] bg-[--color-border] sm:grid-cols-2 lg:grid-cols-4">
           {features.map(({ icon: Icon, title, description }) => (
-            <div key={title} className="bg-(--color-surface-raised) p-6">
+            <div key={title} className="bg-[--color-surface-raised] p-6">
               <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-lg bg-black dark:bg-white">
                 <Icon className="h-4.5 w-4.5 text-white dark:text-black" />
               </div>
               <h3 className="text-sm font-semibold">{title}</h3>
-              <p className="mt-1.5 text-sm leading-relaxed text-(--color-muted)">{description}</p>
+              <p className="mt-1.5 text-sm leading-relaxed text-[--color-muted]">{description}</p>
             </div>
           ))}
         </div>
@@ -589,13 +589,13 @@ export default function LandingPage() {
 
       {/* Footer */}
       <footer className="px-6 py-12 sm:px-10">
-        <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-x-10 gap-y-4 border-b border-(--color-border) pb-8 text-sm">
-          <p className="text-xs font-semibold uppercase tracking-wide text-(--color-muted)">Product</p>
+        <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-x-10 gap-y-4 border-b border-[--color-border] pb-8 text-sm">
+          <p className="text-xs font-semibold uppercase tracking-wide text-[--color-muted]">Product</p>
           <div className="flex flex-wrap gap-x-10 gap-y-3">
-            <Link href="/home" className="text-(--color-muted) transition-colors hover:text-current">Chat</Link>
-            <Link href="/workflow" className="text-(--color-muted) transition-colors hover:text-current">Workflows</Link>
-            <Link href="/financial" className="text-(--color-muted) transition-colors hover:text-current">Finance &amp; alerts</Link>
-            <Link href="/travel" className="text-(--color-muted) transition-colors hover:text-current">Travel</Link>
+            <Link href="/home" className="text-[--color-muted] transition-colors hover:text-current">Chat</Link>
+            <Link href="/workflow" className="text-[--color-muted] transition-colors hover:text-current">Workflows</Link>
+            <Link href="/financial" className="text-[--color-muted] transition-colors hover:text-current">Finance &amp; alerts</Link>
+            <Link href="/travel" className="text-[--color-muted] transition-colors hover:text-current">Travel</Link>
           </div>
         </div>
 
@@ -617,7 +617,7 @@ export default function LandingPage() {
           <span className="sr-only">SkyProton</span>
         </div>
 
-        <div className="mx-auto w-full max-w-6xl text-right text-xs text-(--color-muted)">
+        <div className="mx-auto w-full max-w-6xl text-right text-xs text-[--color-muted]">
           &copy; {new Date().getFullYear()} SkyProton
         </div>
       </footer>

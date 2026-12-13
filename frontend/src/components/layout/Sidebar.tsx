@@ -71,7 +71,7 @@ export function Sidebar({ onSelectConversation, isOpen = false, onClose, desktop
     <aside
       className={cn(
         // Mobile: fixed width overlay
-        "flex h-full w-72 shrink-0 flex-col border-r border-(--color-border)",
+        "flex h-full w-72 shrink-0 flex-col border-r border-[--color-border]",
         "fixed inset-y-0 left-0 z-50 transition-transform duration-200 ease-in-out",
         isOpen ? "translate-x-0" : "-translate-x-full",
         // Desktop: in-flow, width driven by CSS variable set below
@@ -84,11 +84,11 @@ export function Sidebar({ onSelectConversation, isOpen = false, onClose, desktop
       } as React.CSSProperties}
     >
       {/* Header */}
-      <div className="flex items-center justify-between border-b border-(--color-border) px-3 py-3">
+      <div className="flex items-center justify-between border-b border-[--color-border] px-3 py-3">
         <div className="flex flex-col min-w-0">
           <span className="text-sm font-semibold truncate">SkyProton Agent System</span>
           {isTeamMode && orgId && (
-            <span className="text-[10px] text-(--color-muted) font-mono truncate">
+            <span className="text-[10px] text-[--color-muted] font-mono truncate">
               team: {orgId}
             </span>
           )}
@@ -131,7 +131,7 @@ export function Sidebar({ onSelectConversation, isOpen = false, onClose, desktop
             "flex flex-1 items-center justify-center gap-1.5 rounded-md py-1.5 text-xs font-medium transition-colors",
             pathname === "/"
               ? "bg-black text-white dark:bg-white dark:text-black"
-              : "text-(--color-muted) hover:bg-(--color-border)/50",
+              : "text-[--color-muted] hover:bg-[--color-border]/50",
           )}
         >
           <MessageSquare className="h-3.5 w-3.5" /> Chat
@@ -142,7 +142,7 @@ export function Sidebar({ onSelectConversation, isOpen = false, onClose, desktop
             "flex flex-1 items-center justify-center gap-1.5 rounded-md py-1.5 text-xs font-medium transition-colors",
             pathname.startsWith("/workflow")
               ? "bg-black text-white dark:bg-white dark:text-black"
-              : "text-(--color-muted) hover:bg-(--color-border)/50",
+              : "text-[--color-muted] hover:bg-[--color-border]/50",
           )}
         >
           <Workflow className="h-3.5 w-3.5" /> Workflow
@@ -153,7 +153,7 @@ export function Sidebar({ onSelectConversation, isOpen = false, onClose, desktop
       <div className="flex-1 overflow-y-auto px-2 py-1">
         {/* Active conversations */}
         {conversations.filter((c) => !c.archived).length === 0 ? (
-          <p className="px-2 py-4 text-center text-xs text-(--color-muted)">
+          <p className="px-2 py-4 text-center text-xs text-[--color-muted]">
             No conversations yet
           </p>
         ) : (
@@ -176,13 +176,13 @@ export function Sidebar({ onSelectConversation, isOpen = false, onClose, desktop
               className={cn(
                 "group flex w-full cursor-pointer items-start justify-between rounded-lg border px-2 py-2 text-left transition-colors",
                 activeId === c.id
-                  ? "border-(--color-border)"
-                  : "border-transparent hover:bg-(--color-border)/40",
+                  ? "border-[--color-border]"
+                  : "border-transparent hover:bg-[--color-border]/40",
               )}
             >
               <div className="min-w-0 flex-1">
                 <p className="truncate text-xs font-medium">{c.title}</p>
-                <p className="text-[10px] text-(--color-muted)">
+                <p className="text-[10px] text-[--color-muted]">
                   {formatTime(c.updatedAt, timezone)} · {c.messages.length} msg
                 </p>
               </div>
@@ -199,7 +199,7 @@ export function Sidebar({ onSelectConversation, isOpen = false, onClose, desktop
                   }}
                   title="Archive"
                 >
-                  <Archive className="h-3 w-3 text-(--color-muted)" />
+                  <Archive className="h-3 w-3 text-[--color-muted]" />
                 </Button>
                 <Button
                   size="icon"
@@ -225,7 +225,7 @@ export function Sidebar({ onSelectConversation, isOpen = false, onClose, desktop
           <div className="mt-2">
             <button
               onClick={() => setShowArchived((v) => !v)}
-              className="flex w-full items-center gap-1.5 rounded-md px-2 py-1.5 text-xs text-(--color-muted) hover:bg-(--color-border)/40"
+              className="flex w-full items-center gap-1.5 rounded-md px-2 py-1.5 text-xs text-[--color-muted] hover:bg-[--color-border]/40"
             >
               {showArchived
                 ? <ChevronDown className="h-3 w-3" />
@@ -238,7 +238,7 @@ export function Sidebar({ onSelectConversation, isOpen = false, onClose, desktop
             {showArchived && conversations.filter((c) => c.archived).map((c) => (
               <div
                 key={c.id}
-                className="group flex w-full cursor-pointer items-start justify-between rounded-lg border border-transparent px-2 py-2 text-left opacity-60 hover:opacity-100 hover:bg-(--color-border)/40 transition-all"
+                className="group flex w-full cursor-pointer items-start justify-between rounded-lg border border-transparent px-2 py-2 text-left opacity-60 hover:opacity-100 hover:bg-[--color-border]/40 transition-all"
               >
                 <div
                   className="min-w-0 flex-1"
@@ -254,7 +254,7 @@ export function Sidebar({ onSelectConversation, isOpen = false, onClose, desktop
                   }}
                 >
                   <p className="truncate text-xs font-medium">{c.title}</p>
-                  <p className="text-[10px] text-(--color-muted)">
+                  <p className="text-[10px] text-[--color-muted]">
                     {formatTime(c.updatedAt, timezone)} · {c.messages.length} msg
                   </p>
                 </div>
@@ -271,7 +271,7 @@ export function Sidebar({ onSelectConversation, isOpen = false, onClose, desktop
                     }}
                     title="Unarchive"
                   >
-                    <ArchiveRestore className="h-3 w-3 text-(--color-muted)" />
+                    <ArchiveRestore className="h-3 w-3 text-[--color-muted]" />
                   </Button>
                   <Button
                     size="icon"
@@ -294,14 +294,14 @@ export function Sidebar({ onSelectConversation, isOpen = false, onClose, desktop
         )}
       </div>
       {/* Footer — knowledge, skills, settings, logout */}
-      <div className="border-t border-(--color-border) px-3 py-2 space-y-0.5">
+      <div className="border-t border-[--color-border] px-3 py-2 space-y-0.5">
         <Link
           href="/knowledge"
           className={cn(
             "flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-xs transition-colors",
             pathname === "/knowledge"
               ? "bg-black text-white dark:bg-white dark:text-black"
-              : "text-(--color-muted) hover:bg-(--color-border)/50",
+              : "text-[--color-muted] hover:bg-[--color-border]/50",
           )}
         >
           <BookOpen className="h-3.5 w-3.5" />
@@ -313,7 +313,7 @@ export function Sidebar({ onSelectConversation, isOpen = false, onClose, desktop
             "flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-xs transition-colors",
             pathname === "/mcp"
               ? "bg-black text-white dark:bg-white dark:text-black"
-              : "text-(--color-muted) hover:bg-(--color-border)/50",
+              : "text-[--color-muted] hover:bg-[--color-border]/50",
           )}
         >
           <Cable className="h-3.5 w-3.5" />
@@ -325,7 +325,7 @@ export function Sidebar({ onSelectConversation, isOpen = false, onClose, desktop
             "flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-xs transition-colors",
             pathname === "/skills"
               ? "bg-black text-white dark:bg-white dark:text-black"
-              : "text-(--color-muted) hover:bg-(--color-border)/50",
+              : "text-[--color-muted] hover:bg-[--color-border]/50",
           )}
         >
           <Zap className="h-3.5 w-3.5" />
@@ -337,7 +337,7 @@ export function Sidebar({ onSelectConversation, isOpen = false, onClose, desktop
             "flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-xs transition-colors",
             pathname === "/sandboxes"
               ? "bg-black text-white dark:bg-white dark:text-black"
-              : "text-(--color-muted) hover:bg-(--color-border)/50",
+              : "text-[--color-muted] hover:bg-[--color-border]/50",
           )}
         >
           <Box className="h-3.5 w-3.5" />
@@ -350,7 +350,7 @@ export function Sidebar({ onSelectConversation, isOpen = false, onClose, desktop
               "flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-xs transition-colors",
               pathname === "/team"
                 ? "bg-black text-white dark:bg-white dark:text-black"
-                : "text-(--color-muted) hover:bg-(--color-border)/50",
+                : "text-[--color-muted] hover:bg-[--color-border]/50",
             )}
           >
             <Users className="h-3.5 w-3.5" />
@@ -364,7 +364,7 @@ export function Sidebar({ onSelectConversation, isOpen = false, onClose, desktop
               "flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-xs transition-colors",
               pathname === "/financial"
                 ? "bg-black text-white dark:bg-white dark:text-black"
-                : "text-(--color-muted) hover:bg-(--color-border)/50",
+                : "text-[--color-muted] hover:bg-[--color-border]/50",
             )}
           >
             <DollarSign className="h-3.5 w-3.5" />
@@ -378,7 +378,7 @@ export function Sidebar({ onSelectConversation, isOpen = false, onClose, desktop
               "flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-xs transition-colors",
               pathname === "/travel"
                 ? "bg-black text-white dark:bg-white dark:text-black"
-                : "text-(--color-muted) hover:bg-(--color-border)/50",
+                : "text-[--color-muted] hover:bg-[--color-border]/50",
             )}
           >
             <Plane className="h-3.5 w-3.5" />
@@ -391,7 +391,7 @@ export function Sidebar({ onSelectConversation, isOpen = false, onClose, desktop
             "flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-xs transition-colors",
             pathname === "/settings"
               ? "bg-black text-white dark:bg-white dark:text-black"
-              : "text-(--color-muted) hover:bg-(--color-border)/50",
+              : "text-[--color-muted] hover:bg-[--color-border]/50",
           )}
         >
           <Settings className="h-3.5 w-3.5" />
@@ -400,14 +400,14 @@ export function Sidebar({ onSelectConversation, isOpen = false, onClose, desktop
         {authEnabled && (
           <button
             onClick={handleLogout}
-            className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-xs text-(--color-muted)
-                       transition-colors hover:bg-(--color-border)/50 hover:text-red-400"
+            className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-xs text-[--color-muted]
+                       transition-colors hover:bg-[--color-border]/50 hover:text-red-400"
           >
             <LogOut className="h-3.5 w-3.5" />
             Sign out
           </button>
         )}
-        <p className="pt-1 pl-2 text-left text-[10px] text-(--color-muted)">
+        <p className="pt-1 pl-2 text-left text-[10px] text-[--color-muted]">
           &copy; {new Date().getFullYear()} SkyProton
         </p>
       </div>

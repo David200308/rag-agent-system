@@ -77,7 +77,7 @@ export default function HomePage() {
             onMenuOpen={() => setSidebarOpen(true)}
           />
         ) : (
-          <div className="flex flex-1 items-center justify-center text-(--color-muted)">
+          <div className="flex flex-1 items-center justify-center text-[--color-muted]">
             Select or create a conversation
           </div>
         )}

@@ -80,7 +80,7 @@ export function DocumentUpload() {
     <div className="mx-auto max-w-2xl space-y-8 p-6">
       <div>
         <h1 className="text-xl font-semibold">Upload Documents</h1>
-        <p className="mt-1 text-sm text-(--color-muted)">
+        <p className="mt-1 text-sm text-[--color-muted]">
           Ingest PDF, DOCX, HTML, or plain text into Weaviate for RAG retrieval.
         </p>
       </div>
@@ -94,10 +94,10 @@ export function DocumentUpload() {
           "flex flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed px-6 py-12 text-center transition-colors",
           dragging
             ? "border-gray-900 bg-gray-50 dark:border-gray-100 dark:bg-gray-900"
-            : "border-(--color-border) hover:border-gray-400",
+            : "border-[--color-border] hover:border-gray-400",
         )}
       >
-        <Upload className="h-8 w-8 text-(--color-muted)" />
+        <Upload className="h-8 w-8 text-[--color-muted]" />
         <p className="text-sm font-medium">
           Drag &amp; drop files here, or{" "}
           <label className="cursor-pointer underline hover:underline">
@@ -111,7 +111,7 @@ export function DocumentUpload() {
             />
           </label>
         </p>
-        <p className="text-xs text-(--color-muted)">PDF, DOCX, HTML, TXT up to 50 MB each</p>
+        <p className="text-xs text-[--color-muted]">PDF, DOCX, HTML, TXT up to 50 MB each</p>
       </div>
 
       {/* ── Replace toggle ── */}
@@ -120,10 +120,10 @@ export function DocumentUpload() {
           type="checkbox"
           checked={replaceFiles}
           onChange={(e) => setReplaceFiles(e.target.checked)}
-          className="h-4 w-4 rounded border-(--color-border) accent-gray-900 dark:accent-white"
+          className="h-4 w-4 rounded border-[--color-border] accent-gray-900 dark:accent-white"
         />
         <span>Replace existing chunks for the same source</span>
-        <span className="text-xs text-(--color-muted)">(deletes old vectors before re-ingesting)</span>
+        <span className="text-xs text-[--color-muted]">(deletes old vectors before re-ingesting)</span>
       </label>
 
       {/* ── File list ── */}
@@ -132,12 +132,12 @@ export function DocumentUpload() {
           {files.map(({ file, status, result, error }) => (
             <div
               key={file.name + file.size}
-              className="flex items-center gap-3 rounded-lg border border-(--color-border) bg-(--color-surface-raised) px-3 py-2"
+              className="flex items-center gap-3 rounded-lg border border-[--color-border] bg-[--color-surface-raised] px-3 py-2"
             >
-              <FileText className="h-4 w-4 shrink-0 text-(--color-muted)" />
+              <FileText className="h-4 w-4 shrink-0 text-[--color-muted]" />
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-medium">{file.name}</p>
-                <p className="text-xs text-(--color-muted)">
+                <p className="text-xs text-[--color-muted]">
                   {(file.size / 1024).toFixed(1)} KB
                   {result && ` · ${result.chunkCount} chunks ingested`}
                   {error && ` · ${error}`}
@@ -162,7 +162,7 @@ export function DocumentUpload() {
                 ) : "pending"}
               </Badge>
               {status === "pending" && (
-                <button onClick={() => removeFile(file)} className="text-(--color-muted) hover:text-red-500">
+                <button onClick={() => removeFile(file)} className="text-[--color-muted] hover:text-red-500">
                   <X className="h-3.5 w-3.5" />
                 </button>
               )}
@@ -178,28 +178,28 @@ export function DocumentUpload() {
       )}
 
       {/* ── Plain text ingestion ── */}
-      <div className="space-y-3 rounded-xl border border-(--color-border) p-4">
+      <div className="space-y-3 rounded-xl border border-[--color-border] p-4">
         <h2 className="text-sm font-semibold">Paste text directly</h2>
         <input
           type="text"
           placeholder="Source label (e.g. company-docs)"
           value={textSource}
           onChange={(e) => setTextSource(e.target.value)}
-          className="w-full rounded-lg border border-(--color-border) bg-(--color-surface) px-3 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-gray-900 dark:focus:ring-gray-100"
+          className="w-full rounded-lg border border-[--color-border] bg-[--color-surface] px-3 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-gray-900 dark:focus:ring-gray-100"
         />
         <textarea
           rows={6}
           placeholder="Paste document text here…"
           value={textInput}
           onChange={(e) => setTextInput(e.target.value)}
-          className="w-full resize-none rounded-lg border border-(--color-border) bg-(--color-surface) px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-gray-900 dark:focus:ring-gray-100"
+          className="w-full resize-none rounded-lg border border-[--color-border] bg-[--color-surface] px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-gray-900 dark:focus:ring-gray-100"
         />
         <label className="flex cursor-pointer items-center gap-2 text-sm">
           <input
             type="checkbox"
             checked={replaceText}
             onChange={(e) => setReplaceText(e.target.checked)}
-            className="h-4 w-4 rounded border-(--color-border) accent-gray-900 dark:accent-white"
+            className="h-4 w-4 rounded border-[--color-border] accent-gray-900 dark:accent-white"
           />
           <span>Replace existing chunks for this source</span>
         </label>

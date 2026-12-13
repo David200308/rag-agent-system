@@ -162,10 +162,10 @@ function TelegramLoginWidget({ onAuth }: { onAuth: (user: TelegramAuthData) => v
   }, [botUsername, onAuth]);
 
   if (botUsername === null) {
-    return <div className="h-8 w-24 animate-pulse rounded bg-(--color-border)" />;
+    return <div className="h-8 w-24 animate-pulse rounded bg-[--color-border]" />;
   }
   if (!botUsername) {
-    return <span className="text-xs text-(--color-muted)">Bot not configured</span>;
+    return <span className="text-xs text-[--color-muted]">Bot not configured</span>;
   }
   return <div ref={containerRef} />;
 }
@@ -193,7 +193,7 @@ function ConnectorCard({
         "flex items-start gap-4 rounded-xl border p-4 transition-colors",
         connected
           ? "border-emerald-200 bg-emerald-50/40 dark:border-emerald-800 dark:bg-emerald-950/30"
-          : "border-(--color-border) bg-(--color-surface-raised)",
+          : "border-[--color-border] bg-[--color-surface-raised]",
       )}
     >
       <div className="shrink-0 mt-0.5">{connector.icon}</div>
@@ -208,7 +208,7 @@ function ConnectorCard({
             </span>
           )}
         </div>
-        <p className="mt-0.5 text-xs text-(--color-muted)">{connector.description}</p>
+        <p className="mt-0.5 text-xs text-[--color-muted]">{connector.description}</p>
       </div>
 
       <div className="shrink-0">
@@ -216,7 +216,7 @@ function ConnectorCard({
           <button
             onClick={onDisconnect}
             disabled={loading}
-            className="flex items-center gap-1.5 rounded-lg border border-(--color-border) px-3 py-1.5 text-xs text-(--color-muted) transition-colors hover:border-red-300 hover:text-red-500 disabled:opacity-50"
+            className="flex items-center gap-1.5 rounded-lg border border-[--color-border] px-3 py-1.5 text-xs text-[--color-muted] transition-colors hover:border-red-300 hover:text-red-500 disabled:opacity-50"
           >
             <Link2Off className="h-3.5 w-3.5" />
             Disconnect
@@ -322,7 +322,7 @@ function McpConnectorInner() {
 
       <div>
         <h1 className="text-xl font-semibold">Connectors</h1>
-        <p className="mt-1 text-sm text-(--color-muted)">
+        <p className="mt-1 text-sm text-[--color-muted]">
           Connect external services to bring their content into the agent&apos;s knowledge base.
         </p>
       </div>
@@ -359,7 +359,7 @@ function McpConnectorInner() {
                     <TelegramLoginWidget onAuth={handleTelegramAuth} />
                     <button
                       onClick={() => setShowTelegramWidget(false)}
-                      className="text-[10px] text-(--color-muted) hover:text-(--color-foreground)"
+                      className="text-[10px] text-[--color-muted] hover:text-[--color-foreground]"
                     >
                       Cancel
                     </button>

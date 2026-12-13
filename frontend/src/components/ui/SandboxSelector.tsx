@@ -49,19 +49,19 @@ export function SandboxSelector({ sandboxes, value, onChange, disabled, classNam
         onClick={() => setOpen((o) => !o)}
         title={sandboxes.length === 0 ? "No sandboxes launched — launch one from the Sandboxes page" : label}
         className={cn(
-          "flex max-w-[160px] items-center gap-1 rounded-md border border-(--color-border)",
-          "bg-(--color-surface-raised) px-2 py-1 text-xs",
-          "hover:bg-(--color-border) focus:outline-none focus:ring-1 focus:ring-gray-900 dark:focus:ring-gray-100",
+          "flex max-w-[160px] items-center gap-1 rounded-md border border-[--color-border]",
+          "bg-[--color-surface-raised] px-2 py-1 text-xs",
+          "hover:bg-[--color-border] focus:outline-none focus:ring-1 focus:ring-gray-900 dark:focus:ring-gray-100",
           "disabled:cursor-not-allowed disabled:opacity-50",
         )}
       >
         <Box className="h-3 w-3 shrink-0" />
         <span className="truncate">{label}</span>
-        <ChevronDown className={cn("h-3 w-3 shrink-0 text-(--color-muted) transition-transform", open && "rotate-180")} />
+        <ChevronDown className={cn("h-3 w-3 shrink-0 text-[--color-muted] transition-transform", open && "rotate-180")} />
       </button>
 
       {open && !isDisabled && (
-        <div className="absolute right-0 top-full z-50 mt-1 min-w-[160px] max-w-[220px] rounded-md border border-(--color-border) bg-[var(--color-surface-raised)] py-1 shadow-lg">
+        <div className="absolute right-0 top-full z-50 mt-1 min-w-[160px] max-w-[220px] rounded-md border border-[--color-border] bg-[var(--color-surface-raised)] py-1 shadow-lg">
           {options.map((opt) => {
             const isSelected = opt.value === value;
             return (
@@ -75,7 +75,7 @@ export function SandboxSelector({ sandboxes, value, onChange, disabled, classNam
                 }}
                 className={cn(
                   "flex w-full items-center gap-2 px-3 py-1.5 text-left text-xs",
-                  "hover:bg-(--color-border)",
+                  "hover:bg-[--color-border]",
                   isSelected && "font-medium",
                 )}
               >

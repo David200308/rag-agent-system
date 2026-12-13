@@ -44,13 +44,13 @@ function CronInput({ label, value, onChange, placeholder }: {
 }) {
   return (
     <div className="flex flex-col gap-1">
-      <label className="text-[10px] font-medium uppercase tracking-wider text-(--color-muted)">{label}</label>
+      <label className="text-[10px] font-medium uppercase tracking-wider text-[--color-muted]">{label}</label>
       <input
         type="text"
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
-        className="w-full rounded border border-(--color-border) bg-(--color-surface) px-2 py-1 text-sm focus:outline-none focus:ring-1 focus:ring-gray-900 dark:focus:ring-gray-100"
+        className="w-full rounded border border-[--color-border] bg-[--color-surface] px-2 py-1 text-sm focus:outline-none focus:ring-1 focus:ring-gray-900 dark:focus:ring-gray-100"
       />
     </div>
   );
@@ -70,14 +70,14 @@ function RunHistory({ scheduleId }: { scheduleId: string }) {
   });
 
   if (isLoading) return <div className="flex justify-center py-2"><Spinner className="h-4 w-4" /></div>;
-  if (runs.length === 0) return <p className="text-xs text-(--color-muted) py-1">No runs yet.</p>;
+  if (runs.length === 0) return <p className="text-xs text-[--color-muted] py-1">No runs yet.</p>;
 
   return (
     <ul className="space-y-1">
       {runs.map((run) => (
         <li key={run.workflowId} className="flex items-center gap-2 text-xs">
           <RunStatusIcon status={run.status} />
-          <span className="font-mono text-(--color-muted)">
+          <span className="font-mono text-[--color-muted]">
             {run.startTime ? new Date(run.startTime).toLocaleString() : "—"}
           </span>
           <span className={cn(
@@ -164,15 +164,15 @@ export function WorkflowScheduleModal({ workflowId, onClose }: Props) {
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
     >
-      <div className="relative flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-xl border border-(--color-border) bg-white shadow-2xl dark:bg-neutral-900">
+      <div className="relative flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-xl border border-[--color-border] bg-white shadow-2xl dark:bg-neutral-900">
 
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-(--color-border) px-4 py-3">
+        <div className="flex items-center justify-between border-b border-[--color-border] px-4 py-3">
           <div className="flex items-center gap-2">
-            <Clock className="h-4 w-4 text-(--color-muted)" />
+            <Clock className="h-4 w-4 text-[--color-muted]" />
             <h2 className="text-sm font-semibold">Workflow Schedules</h2>
           </div>
-          <button onClick={onClose} className="rounded p-1 text-(--color-muted) hover:bg-(--color-border)/50">
+          <button onClick={onClose} className="rounded p-1 text-[--color-muted] hover:bg-[--color-border]/50">
             <X className="h-4 w-4" />
           </button>
         </div>
@@ -183,7 +183,7 @@ export function WorkflowScheduleModal({ workflowId, onClose }: Props) {
           {isLoading ? (
             <div className="flex justify-center py-8"><Spinner className="h-5 w-5" /></div>
           ) : schedules.length === 0 ? (
-            <p className="py-4 text-center text-sm text-(--color-muted)">No scheduled runs yet.</p>
+            <p className="py-4 text-center text-sm text-[--color-muted]">No scheduled runs yet.</p>
           ) : (
             <ul className="space-y-2">
               {schedules.map((sc) => (
@@ -192,26 +192,26 @@ export function WorkflowScheduleModal({ workflowId, onClose }: Props) {
                   className={cn(
                     "rounded-lg border p-3 text-sm",
                     sc.enabled
-                      ? "border-(--color-border) bg-(--color-surface-raised)"
-                      : "border-(--color-border) bg-(--color-surface) opacity-60",
+                      ? "border-[--color-border] bg-[--color-surface-raised]"
+                      : "border-[--color-border] bg-[--color-surface] opacity-60",
                   )}
                 >
                   <div className="flex items-start gap-3">
                     <div className="flex-1 min-w-0">
                       <p className="truncate font-medium">{sc.workflowInput}</p>
                       <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5">
-                        <span className="font-mono text-xs text-(--color-muted)">{sc.cronExpr}</span>
+                        <span className="font-mono text-xs text-[--color-muted]">{sc.cronExpr}</span>
                         {sc.timezone && sc.timezone !== "UTC" && (
-                          <span className="text-xs text-(--color-muted)">{sc.timezone}</span>
+                          <span className="text-xs text-[--color-muted]">{sc.timezone}</span>
                         )}
                       </div>
                       {sc.nextRunAt && (
-                        <p className="mt-0.5 text-[11px] text-(--color-muted)">
+                        <p className="mt-0.5 text-[11px] text-[--color-muted]">
                           Next: {new Date(sc.nextRunAt).toLocaleString()}
                         </p>
                       )}
                       {sc.lastRunAt && (
-                        <p className="text-[11px] text-(--color-muted)">
+                        <p className="text-[11px] text-[--color-muted]">
                           Last: {new Date(sc.lastRunAt).toLocaleString()}
                         </p>
                       )}
@@ -220,7 +220,7 @@ export function WorkflowScheduleModal({ workflowId, onClose }: Props) {
                       <button
                         title={sc.enabled ? "Disable" : "Enable"}
                         onClick={() => toggleMutation.mutate({ id: sc.id, enabled: !sc.enabled })}
-                        className="rounded p-1 text-(--color-muted) hover:bg-(--color-border)/50"
+                        className="rounded p-1 text-[--color-muted] hover:bg-[--color-border]/50"
                       >
                         {sc.enabled
                           ? <Power className="h-4 w-4 text-emerald-500" />
@@ -229,7 +229,7 @@ export function WorkflowScheduleModal({ workflowId, onClose }: Props) {
                       <button
                         title="Delete"
                         onClick={() => deleteMutation.mutate(sc.id)}
-                        className="rounded p-1 text-(--color-muted) hover:bg-(--color-border)/50"
+                        className="rounded p-1 text-[--color-muted] hover:bg-[--color-border]/50"
                       >
                         <Trash2 className="h-4 w-4 hover:text-red-500" />
                       </button>
@@ -238,7 +238,7 @@ export function WorkflowScheduleModal({ workflowId, onClose }: Props) {
 
                   <button
                     onClick={() => toggleRuns(sc.id)}
-                    className="mt-2 flex items-center gap-1 text-[11px] text-(--color-muted) hover:text-(--color-foreground)"
+                    className="mt-2 flex items-center gap-1 text-[11px] text-[--color-muted] hover:text-[--color-foreground]"
                   >
                     {expandedRuns.has(sc.id)
                       ? <ChevronDown className="h-3 w-3" />
@@ -246,7 +246,7 @@ export function WorkflowScheduleModal({ workflowId, onClose }: Props) {
                     Run history
                   </button>
                   {expandedRuns.has(sc.id) && (
-                    <div className="mt-2 border-t border-(--color-border) pt-2">
+                    <div className="mt-2 border-t border-[--color-border] pt-2">
                       <RunHistory scheduleId={sc.id} />
                     </div>
                   )}
@@ -257,11 +257,11 @@ export function WorkflowScheduleModal({ workflowId, onClose }: Props) {
 
           {/* New schedule form */}
           {showForm && (
-            <div className="rounded-lg border border-(--color-border) bg-(--color-surface-raised) p-3 space-y-3">
-              <p className="text-xs font-medium text-(--color-muted)">New Schedule</p>
+            <div className="rounded-lg border border-[--color-border] bg-[--color-surface-raised] p-3 space-y-3">
+              <p className="text-xs font-medium text-[--color-muted]">New Schedule</p>
 
               <div>
-                <label className="text-[10px] font-medium uppercase tracking-wider text-(--color-muted)">
+                <label className="text-[10px] font-medium uppercase tracking-wider text-[--color-muted]">
                   Workflow Input
                 </label>
                 <textarea
@@ -269,13 +269,13 @@ export function WorkflowScheduleModal({ workflowId, onClose }: Props) {
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
                   placeholder="Input text to pass to the workflow on each run…"
-                  className="mt-1 w-full resize-none rounded border border-(--color-border) bg-(--color-surface) px-2 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-gray-900 dark:focus:ring-gray-100"
+                  className="mt-1 w-full resize-none rounded border border-[--color-border] bg-[--color-surface] px-2 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-gray-900 dark:focus:ring-gray-100"
                 />
               </div>
 
               {/* Presets */}
               <div>
-                <p className="mb-1.5 text-[10px] font-medium uppercase tracking-wider text-(--color-muted)">
+                <p className="mb-1.5 text-[10px] font-medium uppercase tracking-wider text-[--color-muted]">
                   Quick Presets
                 </p>
                 <div className="flex flex-wrap gap-1.5">
@@ -289,7 +289,7 @@ export function WorkflowScheduleModal({ workflowId, onClose }: Props) {
                         cron.m === p.cron.m && cron.h === p.cron.h && cron.d === p.cron.d &&
                           cron.mo === p.cron.mo && cron.w === p.cron.w
                           ? "border-gray-900 bg-gray-900 text-white dark:border-gray-100 dark:bg-gray-100 dark:text-black"
-                          : "border-(--color-border) text-(--color-muted) hover:border-gray-400",
+                          : "border-[--color-border] text-[--color-muted] hover:border-gray-400",
                       )}
                     >
                       {p.label}
@@ -309,15 +309,15 @@ export function WorkflowScheduleModal({ workflowId, onClose }: Props) {
 
               {/* Cron preview + timezone */}
               <div className="flex items-center gap-3">
-                <p className="flex-1 rounded bg-(--color-surface) px-2 py-1 font-mono text-xs text-(--color-muted)">
+                <p className="flex-1 rounded bg-[--color-surface] px-2 py-1 font-mono text-xs text-[--color-muted]">
                   {cron.m} {cron.h} {cron.d} {cron.mo} {cron.w}
                 </p>
                 <div className="flex flex-col gap-0.5">
-                  <label className="text-[10px] font-medium uppercase tracking-wider text-(--color-muted)">Timezone</label>
+                  <label className="text-[10px] font-medium uppercase tracking-wider text-[--color-muted]">Timezone</label>
                   <select
                     value={timezone}
                     onChange={(e) => setTimezone(e.target.value)}
-                    className="rounded border border-(--color-border) bg-(--color-surface) px-2 py-1 text-xs focus:outline-none focus:ring-1 focus:ring-gray-900 dark:focus:ring-gray-100"
+                    className="rounded border border-[--color-border] bg-[--color-surface] px-2 py-1 text-xs focus:outline-none focus:ring-1 focus:ring-gray-900 dark:focus:ring-gray-100"
                   >
                     {TIMEZONES.map((tz) => (
                       <option key={tz} value={tz}>{tz}</option>
@@ -343,7 +343,7 @@ export function WorkflowScheduleModal({ workflowId, onClose }: Props) {
 
         {/* Footer */}
         {!showForm && (
-          <div className="border-t border-(--color-border) px-4 py-3">
+          <div className="border-t border-[--color-border] px-4 py-3">
             <Button size="sm" className="w-full" onClick={() => setShowForm(true)}>
               <Plus className="mr-1.5 h-3.5 w-3.5" />
               Add Schedule

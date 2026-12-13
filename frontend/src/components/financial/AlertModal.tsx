@@ -118,17 +118,17 @@ export function AlertModal({ symbol, assetType, onClose }: AlertModalProps) {
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
     >
-      <div className="relative flex max-h-[90vh] w-full max-w-md flex-col overflow-hidden rounded-xl border border-(--color-border) bg-white shadow-2xl dark:bg-neutral-900">
+      <div className="relative flex max-h-[90vh] w-full max-w-md flex-col overflow-hidden rounded-xl border border-[--color-border] bg-white shadow-2xl dark:bg-neutral-900">
 
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-(--color-border) px-4 py-3">
+        <div className="flex items-center justify-between border-b border-[--color-border] px-4 py-3">
           <div className="flex items-center gap-2">
-            <Bell className="h-4 w-4 text-(--color-muted)" />
+            <Bell className="h-4 w-4 text-[--color-muted]" />
             <h2 className="text-sm font-semibold">Price Alerts — {symbol}</h2>
           </div>
           <button
             onClick={onClose}
-            className="rounded p-1 text-(--color-muted) hover:bg-(--color-border)/50"
+            className="rounded p-1 text-[--color-muted] hover:bg-[--color-border]/50"
           >
             <X className="h-4 w-4" />
           </button>
@@ -141,7 +141,7 @@ export function AlertModal({ symbol, assetType, onClose }: AlertModalProps) {
               <Spinner className="h-5 w-5" />
             </div>
           ) : alerts.length === 0 ? (
-            <p className="py-4 text-center text-sm text-(--color-muted)">
+            <p className="py-4 text-center text-sm text-[--color-muted]">
               No alerts set for {symbol} yet.
             </p>
           ) : (
@@ -152,8 +152,8 @@ export function AlertModal({ symbol, assetType, onClose }: AlertModalProps) {
                   className={cn(
                     "rounded-lg border p-3 text-sm",
                     a.enabled
-                      ? "border-(--color-border) bg-(--color-surface-raised)"
-                      : "border-(--color-border) bg-(--color-surface) opacity-60",
+                      ? "border-[--color-border] bg-[--color-surface-raised]"
+                      : "border-[--color-border] bg-[--color-surface] opacity-60",
                   )}
                 >
                   <div className="flex items-start gap-3">
@@ -161,20 +161,20 @@ export function AlertModal({ symbol, assetType, onClose }: AlertModalProps) {
                       <p className="font-medium">
                         {symbol} {a.direction} {a.threshold}
                       </p>
-                      <p className="text-xs text-(--color-muted)">{formatFrequency(a.frequency)}</p>
+                      <p className="text-xs text-[--color-muted]">{formatFrequency(a.frequency)}</p>
                     </div>
                     <div className="flex shrink-0 items-center gap-1">
                       <button
                         title="Edit"
                         onClick={() => startEdit(a)}
-                        className="rounded p-1 text-(--color-muted) hover:bg-(--color-border)/50"
+                        className="rounded p-1 text-[--color-muted] hover:bg-[--color-border]/50"
                       >
                         <Pencil className="h-4 w-4" />
                       </button>
                       <button
                         title={a.enabled ? "Disable" : "Enable"}
                         onClick={() => toggleMutation.mutate({ id: a.id, enabled: !a.enabled })}
-                        className="rounded p-1 text-(--color-muted) hover:bg-(--color-border)/50"
+                        className="rounded p-1 text-[--color-muted] hover:bg-[--color-border]/50"
                       >
                         {a.enabled ? (
                           <Power className="h-4 w-4 text-emerald-500" />
@@ -185,7 +185,7 @@ export function AlertModal({ symbol, assetType, onClose }: AlertModalProps) {
                       <button
                         title="Delete"
                         onClick={() => deleteMutation.mutate(a.id)}
-                        className="rounded p-1 text-(--color-muted) hover:bg-(--color-border)/50"
+                        className="rounded p-1 text-[--color-muted] hover:bg-[--color-border]/50"
                       >
                         <Trash2 className="h-4 w-4 hover:text-red-500" />
                       </button>
@@ -197,18 +197,18 @@ export function AlertModal({ symbol, assetType, onClose }: AlertModalProps) {
           )}
 
           {showForm && (
-            <div className="rounded-lg border border-(--color-border) bg-(--color-surface-raised) p-3 space-y-3">
-              <p className="text-xs font-medium text-(--color-muted)">{editingId ? "Edit Alert" : "New Alert"}</p>
+            <div className="rounded-lg border border-[--color-border] bg-[--color-surface-raised] p-3 space-y-3">
+              <p className="text-xs font-medium text-[--color-muted]">{editingId ? "Edit Alert" : "New Alert"}</p>
 
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="text-[10px] font-medium uppercase tracking-wider text-(--color-muted)">
+                  <label className="text-[10px] font-medium uppercase tracking-wider text-[--color-muted]">
                     Direction
                   </label>
                   <select
                     value={direction}
                     onChange={(e) => setDirection(e.target.value as PriceAlert["direction"])}
-                    className="mt-1 w-full rounded border border-(--color-border) bg-(--color-surface) px-2 py-1 text-sm focus:outline-none focus:ring-1 focus:ring-gray-900 dark:focus:ring-gray-100"
+                    className="mt-1 w-full rounded border border-[--color-border] bg-[--color-surface] px-2 py-1 text-sm focus:outline-none focus:ring-1 focus:ring-gray-900 dark:focus:ring-gray-100"
                   >
                     {DIRECTIONS.map((d) => (
                       <option key={d.value} value={d.value}>{d.label}</option>
@@ -216,7 +216,7 @@ export function AlertModal({ symbol, assetType, onClose }: AlertModalProps) {
                   </select>
                 </div>
                 <div>
-                  <label className="text-[10px] font-medium uppercase tracking-wider text-(--color-muted)">
+                  <label className="text-[10px] font-medium uppercase tracking-wider text-[--color-muted]">
                     Threshold (USD)
                   </label>
                   <input
@@ -225,20 +225,20 @@ export function AlertModal({ symbol, assetType, onClose }: AlertModalProps) {
                     value={threshold}
                     onChange={(e) => setThreshold(e.target.value)}
                     placeholder="0.00"
-                    className="mt-1 w-full rounded border border-(--color-border) bg-(--color-surface) px-2 py-1 text-sm focus:outline-none focus:ring-1 focus:ring-gray-900 dark:focus:ring-gray-100"
+                    className="mt-1 w-full rounded border border-[--color-border] bg-[--color-surface] px-2 py-1 text-sm focus:outline-none focus:ring-1 focus:ring-gray-900 dark:focus:ring-gray-100"
                   />
                 </div>
               </div>
 
               <div className={cn("grid gap-2", needsFreqNumber ? "grid-cols-2" : "grid-cols-1")}>
                 <div>
-                  <label className="text-[10px] font-medium uppercase tracking-wider text-(--color-muted)">
+                  <label className="text-[10px] font-medium uppercase tracking-wider text-[--color-muted]">
                     Frequency
                   </label>
                   <select
                     value={freqUnit}
                     onChange={(e) => setFreqUnit(e.target.value as AlertFrequency["unit"])}
-                    className="mt-1 w-full rounded border border-(--color-border) bg-(--color-surface) px-2 py-1 text-sm focus:outline-none focus:ring-1 focus:ring-gray-900 dark:focus:ring-gray-100"
+                    className="mt-1 w-full rounded border border-[--color-border] bg-[--color-surface] px-2 py-1 text-sm focus:outline-none focus:ring-1 focus:ring-gray-900 dark:focus:ring-gray-100"
                   >
                     {FREQUENCY_UNITS.map((f) => (
                       <option key={f.value} value={f.value}>{f.label}</option>
@@ -247,7 +247,7 @@ export function AlertModal({ symbol, assetType, onClose }: AlertModalProps) {
                 </div>
                 {needsFreqNumber && (
                   <div>
-                    <label className="text-[10px] font-medium uppercase tracking-wider text-(--color-muted)">
+                    <label className="text-[10px] font-medium uppercase tracking-wider text-[--color-muted]">
                       Every N {freqUnit === "HOUR" ? "hours" : "days"}
                     </label>
                     <input
@@ -256,7 +256,7 @@ export function AlertModal({ symbol, assetType, onClose }: AlertModalProps) {
                       step={1}
                       value={freqNumber}
                       onChange={(e) => setFreqNumber(e.target.value)}
-                      className="mt-1 w-full rounded border border-(--color-border) bg-(--color-surface) px-2 py-1 text-sm focus:outline-none focus:ring-1 focus:ring-gray-900 dark:focus:ring-gray-100"
+                      className="mt-1 w-full rounded border border-[--color-border] bg-[--color-surface] px-2 py-1 text-sm focus:outline-none focus:ring-1 focus:ring-gray-900 dark:focus:ring-gray-100"
                     />
                   </div>
                 )}
@@ -292,7 +292,7 @@ export function AlertModal({ symbol, assetType, onClose }: AlertModalProps) {
 
         {/* Footer */}
         {!showForm && (
-          <div className="border-t border-(--color-border) px-4 py-3">
+          <div className="border-t border-[--color-border] px-4 py-3">
             <Button size="sm" className="w-full" onClick={startCreate}>
               <Plus className="mr-1.5 h-3.5 w-3.5" />
               Add Alert

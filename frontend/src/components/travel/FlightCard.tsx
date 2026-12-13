@@ -102,15 +102,15 @@ function Endpoint({ label, m }: { label: string; m: FlightMovement }) {
   ].filter(Boolean);
   return (
     <div className="min-w-0 flex-1">
-      <p className="text-[10px] uppercase tracking-wide text-(--color-muted)">{label}</p>
+      <p className="text-[10px] uppercase tracking-wide text-[--color-muted]">{label}</p>
       <p className="text-sm font-semibold">
         {m.iata ?? m.city ?? "—"}{time ? ` · ${time}` : ""}
-        {day && <span className="ml-1 text-[11px] font-normal text-(--color-muted)">{day}</span>}
+        {day && <span className="ml-1 text-[11px] font-normal text-[--color-muted]">{day}</span>}
       </p>
       {scheduled && time !== scheduled && (
         <p className="text-[11px] text-amber-600">Scheduled {scheduled}</p>
       )}
-      {m.airport && <p className="truncate text-[11px] text-(--color-muted)" title={m.airport}>{m.airport}</p>}
+      {m.airport && <p className="truncate text-[11px] text-[--color-muted]" title={m.airport}>{m.airport}</p>}
       {facts.length > 0 && <p className="text-[11px] font-medium">{facts.join(" · ")}</p>}
     </div>
   );
@@ -133,12 +133,12 @@ function RefreshButton({ flight, note, onRefresh }: {
         type="button"
         disabled={busy}
         onClick={async () => { setSending(true); try { await onRefresh(flight); } finally { setSending(false); } }}
-        className="flex shrink-0 items-center gap-1 rounded-md border border-(--color-border) px-2 py-1 text-[11px] hover:bg-(--color-border)/50 disabled:opacity-60"
+        className="flex shrink-0 items-center gap-1 rounded-md border border-[--color-border] px-2 py-1 text-[11px] hover:bg-[--color-border]/50 disabled:opacity-60"
       >
         <RefreshCw className={`h-3 w-3 ${busy ? "animate-spin" : ""}`} />
         {busy ? "Updating…" : "Refresh"}
       </button>
-      <span role="status" className="text-[11px] text-(--color-muted)">
+      <span role="status" className="text-[11px] text-[--color-muted]">
         {busy ? "Getting the latest details in the background." : note}
       </span>
     </div>
@@ -153,7 +153,7 @@ export function FlightCard({ segment, trip, canEdit, tripEnded }: {
   const number = normalizeFlightNumber(segment.flightNumber);
   const f = flights.find((x) => x.flightNumber === number
     && (segment.flightDate ? x.flightDate === segment.flightDate : x.dateAssumed));
-  const note = "mt-1.5 text-[11px] text-(--color-muted)";
+  const note = "mt-1.5 text-[11px] text-[--color-muted]";
 
   if (!f) {
     if (tripEnded || segment.flightDate) return null;
@@ -193,7 +193,7 @@ export function FlightCard({ segment, trip, canEdit, tripEnded }: {
   ].filter(Boolean);
 
   return (
-    <div className="mt-2 space-y-2 rounded-md border border-(--color-border) p-2.5">
+    <div className="mt-2 space-y-2 rounded-md border border-[--color-border] p-2.5">
       <div className="flex items-center justify-between gap-2">
         <span className="text-xs font-semibold">{number} · {f.flightDate}</span>
         {st && <span className={`text-[11px] font-medium ${st.bad ? "text-red-500" : "text-emerald-600"}`}>{st.label}</span>}
@@ -202,15 +202,15 @@ export function FlightCard({ segment, trip, canEdit, tripEnded }: {
         <Endpoint label="Departs" m={d.departure} />
         <Endpoint label="Arrives" m={d.arrival} />
       </div>
-      {summary.length > 0 && <p className="text-[11px] text-(--color-muted)">{summary.join(" · ")}</p>}
+      {summary.length > 0 && <p className="text-[11px] text-[--color-muted]">{summary.join(" · ")}</p>}
       {!!segment.flightRemindHours && (
-        <p className="text-[11px] text-(--color-muted)">🔔 Reminder {segment.flightRemindHours}h before departure</p>
+        <p className="text-[11px] text-[--color-muted]">🔔 Reminder {segment.flightRemindHours}h before departure</p>
       )}
       {assumed}
       {canEdit && f.lookupEnabled && f.flightDate >= new Date().toISOString().slice(0, 10) && (
         <RefreshButton flight={f} note={notes[f.id]} onRefresh={refresh} />
       )}
-      <p className="text-[10px] text-(--color-muted)">
+      <p className="text-[10px] text-[--color-muted]">
         {f.fetchedAt ? `Updated ${new Date(f.fetchedAt).toLocaleString()} · ` : ""}
         Data by <a className="underline" href="https://aerodatabox.com" target="_blank" rel="noreferrer">AeroDataBox</a>
       </p>

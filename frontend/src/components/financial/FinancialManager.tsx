@@ -379,16 +379,16 @@ export function FinancialManager() {
 
   const maskAmount = (formatted: string) => hideAmounts ? "***" : formatted;
 
-  const thCls = "border-b border-(--color-border) bg-(--color-surface-raised) text-xs text-(--color-muted)";
+  const thCls = "border-b border-[--color-border] bg-[--color-surface-raised] text-xs text-[--color-muted]";
 
   return (
     <div className="flex h-full flex-col">
       {/* Header */}
-      <div className="border-b border-(--color-border) px-6 py-4">
+      <div className="border-b border-[--color-border] px-6 py-4">
         <div className="flex items-center justify-between">
           <h1 className="text-base font-semibold">
             Financial
-            <span className="ml-2 text-sm font-normal text-(--color-muted)">
+            <span className="ml-2 text-sm font-normal text-[--color-muted]">
               (Total: {maskAmount(formatAmount(grandTotal, defaultCurrency))})
             </span>
           </h1>
@@ -396,7 +396,7 @@ export function FinancialManager() {
             <button
               onClick={() => setHideAmounts((v) => !v)}
               title={hideAmounts ? "Show amounts" : "Hide amounts"}
-              className="rounded-md p-1.5 text-(--color-muted) hover:bg-(--color-border)/50"
+              className="rounded-md p-1.5 text-[--color-muted] hover:bg-[--color-border]/50"
             >
               {hideAmounts
                 ? <EyeOff className="h-3.5 w-3.5" />
@@ -406,19 +406,19 @@ export function FinancialManager() {
               onClick={() => void handleRefresh()}
               disabled={refreshing}
               title="Refresh prices & rates"
-              className="rounded-md p-1.5 text-(--color-muted) hover:bg-(--color-border)/50 disabled:opacity-50"
+              className="rounded-md p-1.5 text-[--color-muted] hover:bg-[--color-border]/50 disabled:opacity-50"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? "animate-spin" : ""}`} />
             </button>
             <button
               onClick={() => void handleDownloadClick()}
               title="Download report"
-              className="flex items-center gap-1.5 rounded-md border border-(--color-border) bg-(--color-surface) px-2.5 py-1.5 text-xs text-(--color-muted) hover:text-inherit"
+              className="flex items-center gap-1.5 rounded-md border border-[--color-border] bg-[--color-surface] px-2.5 py-1.5 text-xs text-[--color-muted] hover:text-inherit"
             >
               Download
             </button>
-            <div className="relative flex items-center gap-1.5 rounded-md border border-(--color-border) bg-(--color-surface) px-2.5 py-1.5">
-              <span className="text-xs text-(--color-muted)">Default:</span>
+            <div className="relative flex items-center gap-1.5 rounded-md border border-[--color-border] bg-[--color-surface] px-2.5 py-1.5">
+              <span className="text-xs text-[--color-muted]">Default:</span>
               <select
                 value={defaultCurrency}
                 onChange={(e) => void handleCurrencyChange(e.target.value as Currency)}
@@ -426,7 +426,7 @@ export function FinancialManager() {
               >
                 {CURRENCIES.map((c) => <option key={c} value={c}>{c}</option>)}
               </select>
-              <ChevronDown className="pointer-events-none absolute right-1.5 h-3 w-3 text-(--color-muted)" />
+              <ChevronDown className="pointer-events-none absolute right-1.5 h-3 w-3 text-[--color-muted]" />
             </div>
           </div>
         </div>
@@ -476,14 +476,14 @@ export function FinancialManager() {
       {/* Content */}
       <div className="flex-1 overflow-y-auto px-6 py-4">
         {loading ? (
-          <p className="py-12 text-center text-sm text-(--color-muted)">Loading…</p>
+          <p className="py-12 text-center text-sm text-[--color-muted]">Loading…</p>
         ) : (
           <>
             <div className="mb-4 flex items-center gap-2">
               <div className="relative flex-1">
-                <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-(--color-muted)" />
+                <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[--color-muted]" />
                 <input
-                  className="w-full rounded-md border border-(--color-border) bg-(--color-surface) py-1.5 pl-8 pr-3 text-sm outline-none focus:border-(--color-primary) focus:ring-1 focus:ring-(--color-primary)/30"
+                  className="w-full rounded-md border border-[--color-border] bg-[--color-surface] py-1.5 pl-8 pr-3 text-sm outline-none focus:border-[--color-primary] focus:ring-1 focus:ring-[--color-primary]/30"
                   placeholder={`Search ${tab === "deposits" ? "deposits" : tab === "stocks" ? "stocks" : tab === "crypto" ? "crypto" : tab === "futures" ? "futures" : tab === "cards" ? "cards" : "salary records"}…`}
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
@@ -504,11 +504,11 @@ export function FinancialManager() {
 
             {/* ── Cash Deposits ── */}
             {tab === "deposits" && (filteredDeposits.length === 0 ? (
-              <p className="py-12 text-center text-sm text-(--color-muted)">
+              <p className="py-12 text-center text-sm text-[--color-muted]">
                 {q ? `No deposits matching "${searchTerm}".` : "No cash deposits yet."}
               </p>
             ) : (
-              <div className="overflow-x-auto rounded-xl border border-(--color-border)">
+              <div className="overflow-x-auto rounded-xl border border-[--color-border]">
                 <table className="w-full text-sm">
                   <thead>
                     <tr className={thCls}>
@@ -518,16 +518,16 @@ export function FinancialManager() {
                       <Th label="F/X"      column="depositType" sort={depositSort.sort} onSort={depositSort.toggle} />
                       <Th label="Amount"   column="amount" sort={depositSort.sort} onSort={depositSort.toggle} right />
                       <Th label={`≈ ${defaultCurrency}`} column="convertedAmount" sort={depositSort.sort} onSort={depositSort.toggle} right />
-                      <th className="px-4 py-2.5 text-right text-xs font-medium text-(--color-muted)">% of Total</th>
+                      <th className="px-4 py-2.5 text-right text-xs font-medium text-[--color-muted]">% of Total</th>
                       <th className="px-4 py-2.5" />
                     </tr>
                   </thead>
                   <tbody>
                     {filteredDeposits.map((d) => (
-                      <tr key={d.id} className="border-b border-(--color-border)/50 hover:bg-(--color-border)/20">
+                      <tr key={d.id} className="border-b border-[--color-border]/50 hover:bg-[--color-border]/20">
                         <td className="px-4 py-3 font-medium">{d.platform}</td>
-                        <td className="px-4 py-3 text-(--color-muted)">{d.platformType}</td>
-                        <td className="px-4 py-3 text-(--color-muted)">{d.countryRegion || "—"}</td>
+                        <td className="px-4 py-3 text-[--color-muted]">{d.platformType}</td>
+                        <td className="px-4 py-3 text-[--color-muted]">{d.countryRegion || "—"}</td>
                         <td className="px-4 py-3">
                           <span className={`rounded px-1.5 py-0.5 text-xs font-medium ${
                             d.depositType === "FIXED"
@@ -536,13 +536,13 @@ export function FinancialManager() {
                           }`}>{d.depositType}</span>
                         </td>
                         <td className="px-4 py-3 text-right tabular-nums">{maskAmount(formatAmount(d.amount, d.currency))}</td>
-                        <td className="px-4 py-3 text-right tabular-nums text-(--color-muted)">{maskAmount(formatAmount(d.convertedAmount, defaultCurrency))}</td>
-                        <td className="px-4 py-3 text-right tabular-nums text-xs text-(--color-muted)">{formatPercentOfTotal(d.convertedAmount ?? 0, totalDeposits)}</td>
+                        <td className="px-4 py-3 text-right tabular-nums text-[--color-muted]">{maskAmount(formatAmount(d.convertedAmount, defaultCurrency))}</td>
+                        <td className="px-4 py-3 text-right tabular-nums text-xs text-[--color-muted]">{formatPercentOfTotal(d.convertedAmount ?? 0, totalDeposits)}</td>
                         <td className="px-4 py-3">
                           <div className="flex justify-end gap-1">
                             <Button size="icon" variant="ghost" className="h-7 w-7"
                               onClick={() => setModal({ mode: "edit-deposit", item: d })}>
-                              <Pencil className="h-3.5 w-3.5 text-(--color-muted)" />
+                              <Pencil className="h-3.5 w-3.5 text-[--color-muted]" />
                             </Button>
                             <Button size="icon" variant="ghost" className="h-7 w-7"
                               onClick={() => void deleteDeposit(d.id)}>
@@ -559,11 +559,11 @@ export function FinancialManager() {
 
             {/* ── Stocks ── */}
             {tab === "stocks" && (filteredStocks.length === 0 ? (
-              <p className="py-12 text-center text-sm text-(--color-muted)">
+              <p className="py-12 text-center text-sm text-[--color-muted]">
                 {q ? `No stocks matching "${searchTerm}".` : "No stock investments yet."}
               </p>
             ) : (
-              <div className="overflow-x-auto rounded-xl border border-(--color-border)">
+              <div className="overflow-x-auto rounded-xl border border-[--color-border]">
                 <table className="w-full text-sm">
                   <thead>
                     <tr className={thCls}>
@@ -572,12 +572,12 @@ export function FinancialManager() {
                       <Th label="Type"     column="stockType"   sort={stockSort.sort} onSort={stockSort.toggle} />
                       <Th label="Shares"   column="stockAmount" sort={stockSort.sort} onSort={stockSort.toggle} right />
                       <Th label="Invested" column="investAmount" sort={stockSort.sort} onSort={stockSort.toggle} right />
-                      <th className="px-4 py-2.5 text-right text-xs font-medium text-(--color-muted)">Avg Price</th>
+                      <th className="px-4 py-2.5 text-right text-xs font-medium text-[--color-muted]">Avg Price</th>
                       <Th label="Price"    column="currentPrice" sort={stockSort.sort} onSort={stockSort.toggle} right />
                       <Th label="Value"    column="currentValue" sort={stockSort.sort} onSort={stockSort.toggle} right />
                       <Th label={`≈ ${defaultCurrency}`} column="convertedCurrentValue" sort={stockSort.sort} onSort={stockSort.toggle} right />
                       <Th label="P&L%" column="pnlPercent" sort={stockSort.sort} onSort={stockSort.toggle} right />
-                      <th className="px-4 py-2.5 text-right text-xs font-medium text-(--color-muted)">% of Total</th>
+                      <th className="px-4 py-2.5 text-right text-xs font-medium text-[--color-muted]">% of Total</th>
                       <th className="px-4 py-2.5" />
                     </tr>
                   </thead>
@@ -603,11 +603,11 @@ export function FinancialManager() {
 
             {/* ── Crypto ── */}
             {tab === "crypto" && (filteredCrypto.length === 0 ? (
-              <p className="py-12 text-center text-sm text-(--color-muted)">
+              <p className="py-12 text-center text-sm text-[--color-muted]">
                 {q ? `No crypto matching "${searchTerm}".` : "No crypto investments yet."}
               </p>
             ) : (
-              <div className="overflow-x-auto rounded-xl border border-(--color-border)">
+              <div className="overflow-x-auto rounded-xl border border-[--color-border]">
                 <table className="w-full text-sm">
                   <thead>
                     <tr className={thCls}>
@@ -615,18 +615,18 @@ export function FinancialManager() {
                       <Th label="Name"     column="name"         sort={cryptoSort.sort} onSort={cryptoSort.toggle} />
                       <Th label="Amount"   column="amount"       sort={cryptoSort.sort} onSort={cryptoSort.toggle} right />
                       <Th label="Invested" column="investAmount" sort={cryptoSort.sort} onSort={cryptoSort.toggle} right />
-                      <th className="px-4 py-2.5 text-right text-xs font-medium text-(--color-muted)">Avg Price</th>
+                      <th className="px-4 py-2.5 text-right text-xs font-medium text-[--color-muted]">Avg Price</th>
                       <Th label="Price (USD)" column="currentPrice" sort={cryptoSort.sort} onSort={cryptoSort.toggle} right />
                       <Th label="Value (USD)" column="currentValue" sort={cryptoSort.sort} onSort={cryptoSort.toggle} right />
                       <Th label={`≈ ${defaultCurrency}`} column="convertedCurrentValue" sort={cryptoSort.sort} onSort={cryptoSort.toggle} right />
                       <Th label="P&L%" column="pnlPercent" sort={cryptoSort.sort} onSort={cryptoSort.toggle} right />
-                      <th className="px-4 py-2.5 text-right text-xs font-medium text-(--color-muted)">% of Total</th>
+                      <th className="px-4 py-2.5 text-right text-xs font-medium text-[--color-muted]">% of Total</th>
                       <th className="px-4 py-2.5" />
                     </tr>
                   </thead>
                   <tbody>
                     {filteredCrypto.map((c) => (
-                      <tr key={c.id} className="border-b border-(--color-border)/50 hover:bg-(--color-border)/20">
+                      <tr key={c.id} className="border-b border-[--color-border]/50 hover:bg-[--color-border]/20">
                         <td className="px-4 py-3 font-semibold">
                           <span className="inline-flex items-center gap-1.5">
                             <SymbolIcon logoUrl={c.logoUrl} symbol={c.symbol} />
@@ -640,16 +640,16 @@ export function FinancialManager() {
                         <td className="px-4 py-3 text-right tabular-nums">{maskAmount(formatAmount(c.investAmount, c.currency))}</td>
                         <td className="px-4 py-3 text-right tabular-nums">
                           {c.amount > 0
-                            ? <span>{maskAmount(formatPrice(c.investAmount / c.amount))} <span className="text-[10px] text-(--color-muted)">{c.currency}</span></span>
-                            : <span className="text-(--color-muted)">—</span>}
+                            ? <span>{maskAmount(formatPrice(c.investAmount / c.amount))} <span className="text-[10px] text-[--color-muted]">{c.currency}</span></span>
+                            : <span className="text-[--color-muted]">—</span>}
                         </td>
                         <td className="px-4 py-3 text-right tabular-nums">
-                          {c.currentPrice != null ? maskAmount(formatAmount(c.currentPrice, "USD")) : <span className="text-(--color-muted)">—</span>}
+                          {c.currentPrice != null ? maskAmount(formatAmount(c.currentPrice, "USD")) : <span className="text-[--color-muted]">—</span>}
                         </td>
                         <td className="px-4 py-3 text-right tabular-nums">
-                          {c.currentValue != null ? maskAmount(formatAmount(c.currentValue, "USD")) : <span className="text-(--color-muted)">—</span>}
+                          {c.currentValue != null ? maskAmount(formatAmount(c.currentValue, "USD")) : <span className="text-[--color-muted]">—</span>}
                         </td>
-                        <td className="px-4 py-3 text-right tabular-nums text-(--color-muted)">
+                        <td className="px-4 py-3 text-right tabular-nums text-[--color-muted]">
                           {c.convertedCurrentValue != null
                             ? maskAmount(formatAmount(c.convertedCurrentValue, defaultCurrency))
                             : maskAmount(formatAmount(c.convertedInvestAmount, defaultCurrency))}
@@ -657,20 +657,20 @@ export function FinancialManager() {
                         <td className="px-4 py-3 text-right tabular-nums">
                           {c.pnlPercent != null
                             ? <PnlBadge percent={c.pnlPercent} amount={(c.convertedCurrentValue ?? c.convertedInvestAmount) - c.convertedInvestAmount} currency={defaultCurrency} hide={hideAmounts} />
-                            : <span className="text-(--color-muted)">—</span>}
+                            : <span className="text-[--color-muted]">—</span>}
                         </td>
-                        <td className="px-4 py-3 text-right tabular-nums text-xs text-(--color-muted)">
+                        <td className="px-4 py-3 text-right tabular-nums text-xs text-[--color-muted]">
                           {formatPercentOfTotal((c.convertedCurrentValue ?? c.convertedInvestAmount ?? 0), totalCrypto)}
                         </td>
                         <td className="px-4 py-3">
                           <div className="flex justify-end gap-1">
                             <Button size="icon" variant="ghost" className="h-7 w-7"
                               onClick={() => setModal({ mode: "alert", symbol: c.symbol, assetType: "CRYPTO" })}>
-                              <Bell className="h-3.5 w-3.5 text-(--color-muted)" />
+                              <Bell className="h-3.5 w-3.5 text-[--color-muted]" />
                             </Button>
                             <Button size="icon" variant="ghost" className="h-7 w-7"
                               onClick={() => setModal({ mode: "edit-crypto", item: c })}>
-                              <Pencil className="h-3.5 w-3.5 text-(--color-muted)" />
+                              <Pencil className="h-3.5 w-3.5 text-[--color-muted]" />
                             </Button>
                             <Button size="icon" variant="ghost" className="h-7 w-7"
                               onClick={() => void deleteCrypto(c.id)}>
@@ -687,39 +687,39 @@ export function FinancialManager() {
 
             {/* ── Futures ── */}
             {tab === "futures" && (filteredFutures.length === 0 ? (
-              <p className="py-12 text-center text-sm text-(--color-muted)">
+              <p className="py-12 text-center text-sm text-[--color-muted]">
                 {q ? `No futures matching "${searchTerm}".` : "No futures positions yet."}
               </p>
             ) : (
-              <div className="overflow-x-auto rounded-xl border border-(--color-border)">
+              <div className="overflow-x-auto rounded-xl border border-[--color-border]">
                 <table className="w-full text-sm">
                   <thead>
                     <tr className={thCls}>
-                      <th className="px-4 py-2.5 text-left text-xs font-medium text-(--color-muted)">Exchange</th>
-                      <th className="px-4 py-2.5 text-left text-xs font-medium text-(--color-muted)">Symbol</th>
-                      <th className="px-4 py-2.5 text-left text-xs font-medium text-(--color-muted)">Side</th>
-                      <th className="px-4 py-2.5 text-right text-xs font-medium text-(--color-muted)">Qty</th>
-                      <th className="px-4 py-2.5 text-right text-xs font-medium text-(--color-muted)">Entry Price</th>
-                      <th className="px-4 py-2.5 text-right text-xs font-medium text-(--color-muted)">Price</th>
-                      <th className="px-4 py-2.5 text-right text-xs font-medium text-(--color-muted)">Value</th>
-                      <th className="px-4 py-2.5 text-right text-xs font-medium text-(--color-muted)">Leverage</th>
-                      <th className="px-4 py-2.5 text-right text-xs font-medium text-(--color-muted)">Margin</th>
-                      <th className="px-4 py-2.5 text-right text-xs font-medium text-(--color-muted)">Liq. Price</th>
-                      <th className="px-4 py-2.5 text-right text-xs font-medium text-(--color-muted)">Funding</th>
-                      <th className="px-4 py-2.5 text-right text-xs font-medium text-(--color-muted)">P&amp;L%</th>
-                      <th className="px-4 py-2.5 text-right text-xs font-medium text-(--color-muted)">% of Total</th>
+                      <th className="px-4 py-2.5 text-left text-xs font-medium text-[--color-muted]">Exchange</th>
+                      <th className="px-4 py-2.5 text-left text-xs font-medium text-[--color-muted]">Symbol</th>
+                      <th className="px-4 py-2.5 text-left text-xs font-medium text-[--color-muted]">Side</th>
+                      <th className="px-4 py-2.5 text-right text-xs font-medium text-[--color-muted]">Qty</th>
+                      <th className="px-4 py-2.5 text-right text-xs font-medium text-[--color-muted]">Entry Price</th>
+                      <th className="px-4 py-2.5 text-right text-xs font-medium text-[--color-muted]">Price</th>
+                      <th className="px-4 py-2.5 text-right text-xs font-medium text-[--color-muted]">Value</th>
+                      <th className="px-4 py-2.5 text-right text-xs font-medium text-[--color-muted]">Leverage</th>
+                      <th className="px-4 py-2.5 text-right text-xs font-medium text-[--color-muted]">Margin</th>
+                      <th className="px-4 py-2.5 text-right text-xs font-medium text-[--color-muted]">Liq. Price</th>
+                      <th className="px-4 py-2.5 text-right text-xs font-medium text-[--color-muted]">Funding</th>
+                      <th className="px-4 py-2.5 text-right text-xs font-medium text-[--color-muted]">P&amp;L%</th>
+                      <th className="px-4 py-2.5 text-right text-xs font-medium text-[--color-muted]">% of Total</th>
                       <th className="px-4 py-2.5" />
                     </tr>
                   </thead>
                   <tbody>
                     {filteredFutures.map((f) => (
-                      <tr key={f.id} className="border-b border-(--color-border)/50 hover:bg-(--color-border)/20">
+                      <tr key={f.id} className="border-b border-[--color-border]/50 hover:bg-[--color-border]/20">
                         <td className="px-4 py-3">
                           <div className="flex items-center gap-1.5">
                             <span className={`rounded px-1.5 py-0.5 text-xs font-medium ${EXCHANGE_KIND_COLORS[f.exchangeKind]}`}>
                               {FUTURE_EXCHANGE_KIND_LABELS[f.exchangeKind]}
                             </span>
-                            <span className="text-xs text-(--color-muted)">{f.exchange}</span>
+                            <span className="text-xs text-[--color-muted]">{f.exchange}</span>
                             {f.source !== "MANUAL" && (
                               <span className="rounded bg-emerald-100 px-1.5 py-0.5 text-[10px] font-medium text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300">Auto</span>
                             )}
@@ -736,31 +736,31 @@ export function FinancialManager() {
                                   ? <SymbolHoverChart tvSymbol={toTradingViewSymbol(f.symbol, "crypto", undefined, f.hyperliquidDex, f.exchange)}>{f.symbol}</SymbolHoverChart>
                                   : f.symbol}
                               </span>
-                            : <span className="text-xs text-(--color-muted)" title={f.connectionAddress ?? undefined}>
+                            : <span className="text-xs text-[--color-muted]" title={f.connectionAddress ?? undefined}>
                                 {f.connectionAddress ? `${f.connectionAddress.slice(0, 6)}…${f.connectionAddress.slice(-4)} (no open positions)` : "—"}
                               </span>}
                         </td>
                         <td className="px-4 py-3">
                           {f.side
                             ? <span className={`rounded px-1.5 py-0.5 text-xs font-medium ${f.side === "LONG" ? "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300" : "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300"}`}>{f.side}</span>
-                            : <span className="text-(--color-muted)">—</span>}
+                            : <span className="text-[--color-muted]">—</span>}
                         </td>
-                        <td className="px-4 py-3 text-right tabular-nums">{f.quantity != null ? maskAmount(String(f.quantity)) : <span className="text-(--color-muted)">—</span>}</td>
-                        <td className="px-4 py-3 text-right tabular-nums">{f.entryPrice != null ? maskAmount(formatPrice(f.entryPrice)) : <span className="text-(--color-muted)">—</span>}</td>
-                        <td className="px-4 py-3 text-right tabular-nums">{f.currentPrice != null ? maskAmount(formatPrice(f.currentPrice)) : <span className="text-(--color-muted)">—</span>}</td>
-                        <td className="px-4 py-3 text-right tabular-nums">{f.currentValue != null ? maskAmount(formatAmount(f.currentValue, f.currency)) : <span className="text-(--color-muted)">—</span>}</td>
-                        <td className="px-4 py-3 text-right tabular-nums">{f.leverage != null ? `${f.leverage}x` : <span className="text-(--color-muted)">—</span>}</td>
-                        <td className="px-4 py-3 text-right tabular-nums">{f.margin != null ? maskAmount(formatAmount(f.margin, f.currency)) : <span className="text-(--color-muted)">—</span>}</td>
-                        <td className="px-4 py-3 text-right tabular-nums">{f.liquidationPrice != null ? maskAmount(formatPrice(f.liquidationPrice)) : <span className="text-(--color-muted)">—</span>}</td>
+                        <td className="px-4 py-3 text-right tabular-nums">{f.quantity != null ? maskAmount(String(f.quantity)) : <span className="text-[--color-muted]">—</span>}</td>
+                        <td className="px-4 py-3 text-right tabular-nums">{f.entryPrice != null ? maskAmount(formatPrice(f.entryPrice)) : <span className="text-[--color-muted]">—</span>}</td>
+                        <td className="px-4 py-3 text-right tabular-nums">{f.currentPrice != null ? maskAmount(formatPrice(f.currentPrice)) : <span className="text-[--color-muted]">—</span>}</td>
+                        <td className="px-4 py-3 text-right tabular-nums">{f.currentValue != null ? maskAmount(formatAmount(f.currentValue, f.currency)) : <span className="text-[--color-muted]">—</span>}</td>
+                        <td className="px-4 py-3 text-right tabular-nums">{f.leverage != null ? `${f.leverage}x` : <span className="text-[--color-muted]">—</span>}</td>
+                        <td className="px-4 py-3 text-right tabular-nums">{f.margin != null ? maskAmount(formatAmount(f.margin, f.currency)) : <span className="text-[--color-muted]">—</span>}</td>
+                        <td className="px-4 py-3 text-right tabular-nums">{f.liquidationPrice != null ? maskAmount(formatPrice(f.liquidationPrice)) : <span className="text-[--color-muted]">—</span>}</td>
                         <td className={`px-4 py-3 text-right tabular-nums ${f.fundingSinceOpen != null && f.fundingSinceOpen < 0 ? "text-red-500" : f.fundingSinceOpen != null && f.fundingSinceOpen > 0 ? "text-green-600" : ""}`}>
-                          {f.fundingSinceOpen != null ? maskAmount(formatAmount(f.fundingSinceOpen, f.currency)) : <span className="text-(--color-muted)">—</span>}
+                          {f.fundingSinceOpen != null ? maskAmount(formatAmount(f.fundingSinceOpen, f.currency)) : <span className="text-[--color-muted]">—</span>}
                         </td>
                         <td className="px-4 py-3 text-right tabular-nums">
                           {f.pnlPercent != null
                             ? <PnlBadge percent={f.pnlPercent} amount={(f.convertedCurrentValue ?? f.convertedInvestAmount) - f.convertedInvestAmount} currency={defaultCurrency} hide={hideAmounts} />
-                            : <span className="text-(--color-muted)">—</span>}
+                            : <span className="text-[--color-muted]">—</span>}
                         </td>
-                        <td className="px-4 py-3 text-right tabular-nums text-xs text-(--color-muted)">
+                        <td className="px-4 py-3 text-right tabular-nums text-xs text-[--color-muted]">
                           {formatPercentOfTotal((f.convertedCurrentValue ?? f.convertedInvestAmount ?? 0), totalFutures)}
                         </td>
                         <td className="px-4 py-3">
@@ -768,7 +768,7 @@ export function FinancialManager() {
                             {f.source === "MANUAL" && (
                               <Button size="icon" variant="ghost" className="h-7 w-7"
                                 onClick={() => setModal({ mode: "edit-future", item: f })}>
-                                <Pencil className="h-3.5 w-3.5 text-(--color-muted)" />
+                                <Pencil className="h-3.5 w-3.5 text-[--color-muted]" />
                               </Button>
                             )}
                             <Button size="icon" variant="ghost" className="h-7 w-7"
@@ -788,31 +788,31 @@ export function FinancialManager() {
             {tab === "salary" && (
               <div className="flex flex-col gap-4">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-xs text-(--color-muted)">From</span>
+                  <span className="text-xs text-[--color-muted]">From</span>
                   <input type="month" value={salaryFrom}
                     onChange={(e) => setSalaryFrom(e.target.value)}
-                    className="rounded-md border border-(--color-border) bg-(--color-surface) px-2.5 py-1.5 text-xs outline-none focus:border-(--color-primary) focus:ring-1 focus:ring-(--color-primary)/30" />
-                  <span className="text-xs text-(--color-muted)">To</span>
+                    className="rounded-md border border-[--color-border] bg-[--color-surface] px-2.5 py-1.5 text-xs outline-none focus:border-[--color-primary] focus:ring-1 focus:ring-[--color-primary]/30" />
+                  <span className="text-xs text-[--color-muted]">To</span>
                   <input type="month" value={salaryTo}
                     onChange={(e) => setSalaryTo(e.target.value)}
-                    className="rounded-md border border-(--color-border) bg-(--color-surface) px-2.5 py-1.5 text-xs outline-none focus:border-(--color-primary) focus:ring-1 focus:ring-(--color-primary)/30" />
+                    className="rounded-md border border-[--color-border] bg-[--color-surface] px-2.5 py-1.5 text-xs outline-none focus:border-[--color-primary] focus:ring-1 focus:ring-[--color-primary]/30" />
                   {(salaryFrom || salaryTo) && (
                     <button onClick={() => { setSalaryFrom(""); setSalaryTo(""); }}
-                      className="text-xs text-(--color-muted) hover:text-red-500">
+                      className="text-xs text-[--color-muted] hover:text-red-500">
                       Clear
                     </button>
                   )}
                 </div>
                 {loadingSalary ? (
-                  <p className="py-12 text-center text-sm text-(--color-muted)">Loading…</p>
+                  <p className="py-12 text-center text-sm text-[--color-muted]">Loading…</p>
                 ) : filteredSalary.length === 0 ? (
-                  <p className="py-12 text-center text-sm text-(--color-muted)">
+                  <p className="py-12 text-center text-sm text-[--color-muted]">
                     {q ? `No records matching "${searchTerm}".` : "No salary records yet."}
                   </p>
                 ) : (
                   <>
                     <SalaryLineChart records={filteredSalary} hide={hideAmounts} />
-                    <div className="overflow-x-auto rounded-xl border border-(--color-border)">
+                    <div className="overflow-x-auto rounded-xl border border-[--color-border]">
                       <table className="w-full text-sm">
                         <thead>
                           <tr className={thCls}>
@@ -823,7 +823,7 @@ export function FinancialManager() {
                             <Th label="Retirement (Emp.)" column="retirementSavingEmployee" sort={salarySort.sort} onSort={salarySort.toggle} right />
                             <Th label="Retirement (Emplr.)" column="retirementSavingEmployer" sort={salarySort.sort} onSort={salarySort.toggle} right />
                             <Th label="Tax"               column="tax"           sort={salarySort.sort} onSort={salarySort.toggle} right />
-                            <th className="px-4 py-2.5 text-right text-xs font-medium text-(--color-muted)">
+                            <th className="px-4 py-2.5 text-right text-xs font-medium text-[--color-muted]">
                               House Rent <span className="opacity-60">*</span>
                             </th>
                             <Th label="Living Expense"    column="livingExpense"  sort={salarySort.sort} onSort={salarySort.toggle} right />
@@ -837,11 +837,11 @@ export function FinancialManager() {
                             const fmtS = (v: number) => v === 0 ? "—"
                               : new Intl.NumberFormat("en-US", { style: "currency", currency: r.currency, maximumFractionDigits: 2 }).format(v);
                             return (
-                              <tr key={r.id} className="border-b border-(--color-border)/50 hover:bg-(--color-border)/20">
+                              <tr key={r.id} className="border-b border-[--color-border]/50 hover:bg-[--color-border]/20">
                                 <td className="px-4 py-3 font-medium tabular-nums">
                                   {r.year}/{String(r.month).padStart(2, "0")}
                                 </td>
-                                <td className="px-4 py-3 text-(--color-muted)">{r.region} / {r.currency}</td>
+                                <td className="px-4 py-3 text-[--color-muted]">{r.region} / {r.currency}</td>
                                 <td className="px-4 py-3 text-right tabular-nums">{maskAmount(fmtS(r.salary))}</td>
                                 <td className="px-4 py-3 text-right tabular-nums">{maskAmount(fmtS(r.bonus))}</td>
                                 <td className="px-4 py-3 text-right tabular-nums">{maskAmount(fmtS(r.retirementSavingEmployee))}</td>
@@ -855,7 +855,7 @@ export function FinancialManager() {
                                   <div className="flex justify-end gap-1">
                                     <Button size="icon" variant="ghost" className="h-7 w-7"
                                       onClick={() => setModal({ mode: "edit-salary", item: r })}>
-                                      <Pencil className="h-3.5 w-3.5 text-(--color-muted)" />
+                                      <Pencil className="h-3.5 w-3.5 text-[--color-muted]" />
                                     </Button>
                                     <Button size="icon" variant="ghost" className="h-7 w-7"
                                       onClick={() => void deleteSalary(r.id)}>
@@ -869,7 +869,7 @@ export function FinancialManager() {
                         </tbody>
                       </table>
                     </div>
-                    <p className="text-[11px] text-(--color-muted)">
+                    <p className="text-[11px] text-[--color-muted]">
                       * House Rent: some months are paid in the following month.
                     </p>
                   </>
@@ -879,32 +879,32 @@ export function FinancialManager() {
 
             {/* ── Cards ── */}
             {tab === "cards" && (loadingCards ? (
-              <p className="py-12 text-center text-sm text-(--color-muted)">Loading…</p>
+              <p className="py-12 text-center text-sm text-[--color-muted]">Loading…</p>
             ) : filteredCards.length === 0 ? (
-              <p className="py-12 text-center text-sm text-(--color-muted)">
+              <p className="py-12 text-center text-sm text-[--color-muted]">
                 {q ? `No cards matching "${searchTerm}".` : "No cards yet."}
               </p>
             ) : (
-              <div className="overflow-x-auto rounded-xl border border-(--color-border)">
+              <div className="overflow-x-auto rounded-xl border border-[--color-border]">
                 <table className="w-full text-sm">
                   <thead>
                     <tr className={thCls}>
                       <Th label="Bank"         column="bank"          sort={cardSort.sort} onSort={cardSort.toggle} />
                       <Th label="Country"      column="countryRegion" sort={cardSort.sort} onSort={cardSort.toggle} />
                       <Th label="Card Name"    column="cardName"      sort={cardSort.sort} onSort={cardSort.toggle} />
-                      <th className="px-4 py-2.5 text-left text-xs font-medium text-(--color-muted)">Types</th>
+                      <th className="px-4 py-2.5 text-left text-xs font-medium text-[--color-muted]">Types</th>
                       <Th label="Network"      column="network"     sort={cardSort.sort} onSort={cardSort.toggle} />
                       <Th label="Expiry"       column="expireDate"  sort={cardSort.sort} onSort={cardSort.toggle} />
                       <Th label="Credit Limit" column="creditLimit" sort={cardSort.sort} onSort={cardSort.toggle} right />
-                      <th className="px-4 py-2.5 text-left text-xs font-medium text-(--color-muted)">Shared Credit</th>
+                      <th className="px-4 py-2.5 text-left text-xs font-medium text-[--color-muted]">Shared Credit</th>
                       <th className="px-4 py-2.5" />
                     </tr>
                   </thead>
                   <tbody>
                     {filteredCards.map((c) => (
-                      <tr key={c.id} className="border-b border-(--color-border)/50 hover:bg-(--color-border)/20">
+                      <tr key={c.id} className="border-b border-[--color-border]/50 hover:bg-[--color-border]/20">
                         <td className="px-4 py-3 font-medium">{c.bank}</td>
-                        <td className="px-4 py-3 text-(--color-muted)">{c.countryRegion || "—"}</td>
+                        <td className="px-4 py-3 text-[--color-muted]">{c.countryRegion || "—"}</td>
                         <td className="px-4 py-3">{c.cardName}</td>
                         <td className="px-4 py-3">
                           <div className="flex flex-wrap gap-1">
@@ -919,8 +919,8 @@ export function FinancialManager() {
                         <td className="px-4 py-3 tabular-nums">{formatExpiry(c.expireDate)}</td>
                         <td className="px-4 py-3 text-right tabular-nums">
                           {c.creditLimit != null
-                            ? <span>{c.creditLimitCurrency && <span className="mr-1 text-xs text-(--color-muted)">{c.creditLimitCurrency}</span>}{maskAmount(c.creditLimit.toLocaleString("en-US", { minimumFractionDigits: 0, maximumFractionDigits: 0 }))}</span>
-                            : <span className="text-(--color-muted)">—</span>}
+                            ? <span>{c.creditLimitCurrency && <span className="mr-1 text-xs text-[--color-muted]">{c.creditLimitCurrency}</span>}{maskAmount(c.creditLimit.toLocaleString("en-US", { minimumFractionDigits: 0, maximumFractionDigits: 0 }))}</span>
+                            : <span className="text-[--color-muted]">—</span>}
                         </td>
                         <td className="px-4 py-3">
                           {c.types.includes("Credit")
@@ -928,14 +928,14 @@ export function FinancialManager() {
                               ? <span className="rounded bg-amber-100 px-1.5 py-0.5 text-xs font-medium text-amber-700 dark:bg-amber-900/30 dark:text-amber-300">Shared</span>
                               : c.sharedCredit === false
                                 ? <span className="rounded bg-slate-100 px-1.5 py-0.5 text-xs font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">Dedicated</span>
-                                : <span className="text-(--color-muted)">—</span>
-                            : <span className="text-(--color-muted)">—</span>}
+                                : <span className="text-[--color-muted]">—</span>
+                            : <span className="text-[--color-muted]">—</span>}
                         </td>
                         <td className="px-4 py-3">
                           <div className="flex justify-end gap-1">
                             <Button size="icon" variant="ghost" className="h-7 w-7"
                               onClick={() => setModal({ mode: "edit-card", item: c })}>
-                              <Pencil className="h-3.5 w-3.5 text-(--color-muted)" />
+                              <Pencil className="h-3.5 w-3.5 text-[--color-muted]" />
                             </Button>
                             <Button size="icon" variant="ghost" className="h-7 w-7"
                               onClick={() => void deleteCard(c.id)}>

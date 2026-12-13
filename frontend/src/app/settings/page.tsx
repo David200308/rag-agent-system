@@ -25,9 +25,9 @@ function SectionCard({ title, icon, children }: {
   children: React.ReactNode;
 }) {
   return (
-    <div className="rounded-xl border border-(--color-border) bg-(--color-surface)">
-      <div className="flex items-center gap-2 rounded-t-xl border-b border-(--color-border) px-5 py-3.5">
-        <span className="text-(--color-muted)">{icon}</span>
+    <div className="rounded-xl border border-[--color-border] bg-[--color-surface]">
+      <div className="flex items-center gap-2 rounded-t-xl border-b border-[--color-border] px-5 py-3.5">
+        <span className="text-[--color-muted]">{icon}</span>
         <h2 className="text-sm font-semibold">{title}</h2>
       </div>
       <div className="px-5 py-4">{children}</div>
@@ -179,10 +179,10 @@ export default function SettingsPage() {
         )}
       >
       <div className="flex h-full flex-col">
-        <div className="flex items-center gap-2 border-b border-(--color-border) px-4 py-3 sm:hidden">
+        <div className="flex items-center gap-2 border-b border-[--color-border] px-4 py-3 sm:hidden">
           <button
             onClick={() => setSidebarOpen(true)}
-            className="rounded-md p-1 text-(--color-muted) hover:bg-(--color-border)/50"
+            className="rounded-md p-1 text-[--color-muted] hover:bg-[--color-border]/50"
             aria-label="Open menu"
           >
             <Menu className="h-5 w-5" />
@@ -197,11 +197,11 @@ export default function SettingsPage() {
           <SectionCard title="Account" icon={<User className="h-4 w-4" />}>
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-xs text-(--color-muted) mb-0.5">Signed in as</p>
+                <p className="text-xs text-[--color-muted] mb-0.5">Signed in as</p>
                 <p className="text-sm font-medium">
                   {authEnabled
                     ? (email ?? "—")
-                    : <span className="text-(--color-muted)">Auth disabled</span>}
+                    : <span className="text-[--color-muted]">Auth disabled</span>}
                 </p>
               </div>
               {authEnabled && (
@@ -215,13 +215,13 @@ export default function SettingsPage() {
           {/* ── Passkey ──────────────────────────────────────────────────── */}
           {authEnabled && email && (
             <SectionCard title="Passkey" icon={<KeyRound className="h-4 w-4" />}>
-              <p className="mb-4 text-xs text-(--color-muted)">
+              <p className="mb-4 text-xs text-[--color-muted]">
                 Set up a passkey (Face ID, Touch ID, or hardware key) so you can
                 sign in without an email code.
               </p>
 
               {hasPasskey === null ? (
-                <div className="flex items-center gap-2 text-xs text-(--color-muted)">
+                <div className="flex items-center gap-2 text-xs text-[--color-muted]">
                   <Spinner className="h-4 w-4" /> Checking…
                 </div>
               ) : hasPasskey ? (
@@ -263,7 +263,7 @@ export default function SettingsPage() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium">Theme</p>
-                <p className="text-xs text-(--color-muted)">
+                <p className="text-xs text-[--color-muted]">
                   {mounted ? (theme === "dark" ? "Dark mode" : "Light mode") : "—"}
                 </p>
               </div>
@@ -293,7 +293,7 @@ export default function SettingsPage() {
 
           {/* ── Timezone ─────────────────────────────────────────────────── */}
           <SectionCard title="Timezone" icon={<Clock className="h-4 w-4" />}>
-            <p className="mb-3 text-xs text-(--color-muted)">
+            <p className="mb-3 text-xs text-[--color-muted]">
               All timestamps are stored in UTC. Select your timezone to display
               them in local time.
             </p>
@@ -304,19 +304,19 @@ export default function SettingsPage() {
                   placeholder="Search timezone…"
                   value={tzSearch}
                   onChange={(e) => setTzSearch(e.target.value)}
-                  className="w-full rounded-lg border border-(--color-border) bg-(--color-surface-raised) px-3 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-gray-900 dark:focus:ring-gray-100"
+                  className="w-full rounded-lg border border-[--color-border] bg-[--color-surface-raised] px-3 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-gray-900 dark:focus:ring-gray-100"
                 />
                 <select
                   value={timezone}
                   onChange={(e) => setTimezone(e.target.value)}
                   size={6}
-                  className="w-full rounded-lg border border-(--color-border) bg-(--color-surface-raised) px-2 py-1 text-sm focus:outline-none focus:ring-1 focus:ring-gray-900 dark:focus:ring-gray-100"
+                  className="w-full rounded-lg border border-[--color-border] bg-[--color-surface-raised] px-2 py-1 text-sm focus:outline-none focus:ring-1 focus:ring-gray-900 dark:focus:ring-gray-100"
                 >
                   {filteredTz.map((tz) => (
                     <option key={tz} value={tz}>{tz.replace(/_/g, " ")}</option>
                   ))}
                 </select>
-                <p className="text-xs text-(--color-muted)">
+                <p className="text-xs text-[--color-muted]">
                   Selected: <span className="font-mono">{timezone}</span>
                 </p>
               </div>
@@ -325,7 +325,7 @@ export default function SettingsPage() {
 
           {/* ── Default Model ────────────────────────────────────────────── */}
           <SectionCard title="Default Model" icon={<Bot className="h-4 w-4" />}>
-            <p className="mb-3 text-xs text-(--color-muted)">
+            <p className="mb-3 text-xs text-[--color-muted]">
               Choose the AI model used for all conversations and workflows by default.
               Each conversation or workflow can also override this individually.
             </p>
@@ -340,7 +340,7 @@ export default function SettingsPage() {
               {modelSaving && <Spinner className="h-4 w-4 shrink-0" />}
             </div>
             {models.length === 0 && (
-              <p className="mt-2 text-xs text-(--color-muted)">
+              <p className="mt-2 text-xs text-[--color-muted]">
                 No models configured. Ask your admin to add model configs.
               </p>
             )}

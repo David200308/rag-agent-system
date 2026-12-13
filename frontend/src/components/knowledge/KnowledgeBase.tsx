@@ -84,10 +84,10 @@ function FilesPanel() {
           "flex flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed px-6 py-12 text-center transition-colors",
           dragging
             ? "border-gray-900 bg-gray-50 dark:border-gray-100 dark:bg-gray-900"
-            : "border-(--color-border) hover:border-gray-400",
+            : "border-[--color-border] hover:border-gray-400",
         )}
       >
-        <Upload className="h-8 w-8 text-(--color-muted)" />
+        <Upload className="h-8 w-8 text-[--color-muted]" />
         <p className="text-sm font-medium">
           Drag &amp; drop files here, or{" "}
           <label className="cursor-pointer underline hover:underline">
@@ -101,7 +101,7 @@ function FilesPanel() {
             />
           </label>
         </p>
-        <p className="text-xs text-(--color-muted)">PDF, DOCX, HTML, TXT up to 20 MB each</p>
+        <p className="text-xs text-[--color-muted]">PDF, DOCX, HTML, TXT up to 20 MB each</p>
       </div>
 
       {/* File list */}
@@ -110,12 +110,12 @@ function FilesPanel() {
           {files.map(({ file, status, result, error }) => (
             <div
               key={file.name + file.size}
-              className="flex items-center gap-3 rounded-lg border border-(--color-border) bg-(--color-surface-raised) px-3 py-2"
+              className="flex items-center gap-3 rounded-lg border border-[--color-border] bg-[--color-surface-raised] px-3 py-2"
             >
-              <FileText className="h-4 w-4 shrink-0 text-(--color-muted)" />
+              <FileText className="h-4 w-4 shrink-0 text-[--color-muted]" />
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-medium">{file.name}</p>
-                <p className="text-xs text-(--color-muted)">
+                <p className="text-xs text-[--color-muted]">
                   {(file.size / 1024).toFixed(1)} KB
                   {result && ` · ${result.chunkCount} chunks ingested`}
                   {error && <span className="text-red-400"> · {error}</span>}
@@ -123,7 +123,7 @@ function FilesPanel() {
               </div>
               <StatusBadge status={status} />
               {status === "pending" && (
-                <button onClick={() => remove(file)} className="text-(--color-muted) hover:text-red-500">
+                <button onClick={() => remove(file)} className="text-[--color-muted] hover:text-red-500">
                   <X className="h-3.5 w-3.5" />
                 </button>
               )}
@@ -136,7 +136,7 @@ function FilesPanel() {
                   type="checkbox"
                   checked={replace}
                   onChange={(e) => setReplace(e.target.checked)}
-                  className="h-4 w-4 rounded border-(--color-border) accent-gray-900 dark:accent-white"
+                  className="h-4 w-4 rounded border-[--color-border] accent-gray-900 dark:accent-white"
                 />
                 <span>Replace existing chunks for the same source</span>
               </label>
@@ -163,7 +163,7 @@ function TextPanel() {
 
   return (
     <div className="space-y-3">
-      <p className="text-sm text-(--color-muted)">
+      <p className="text-sm text-[--color-muted]">
         Paste any text directly — it will be chunked and added to the vector store.
       </p>
       <input
@@ -171,21 +171,21 @@ function TextPanel() {
         placeholder="Source label (e.g. company-docs)"
         value={source}
         onChange={(e) => setSource(e.target.value)}
-        className="w-full rounded-lg border border-(--color-border) bg-(--color-surface) px-3 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-gray-900 dark:focus:ring-gray-100"
+        className="w-full rounded-lg border border-[--color-border] bg-[--color-surface] px-3 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-gray-900 dark:focus:ring-gray-100"
       />
       <textarea
         rows={8}
         placeholder="Paste document text here…"
         value={text}
         onChange={(e) => setText(e.target.value)}
-        className="w-full resize-none rounded-lg border border-(--color-border) bg-(--color-surface) px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-gray-900 dark:focus:ring-gray-100"
+        className="w-full resize-none rounded-lg border border-[--color-border] bg-[--color-surface] px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-gray-900 dark:focus:ring-gray-100"
       />
       <label className="flex cursor-pointer items-center gap-2 text-sm">
         <input
           type="checkbox"
           checked={replace}
           onChange={(e) => setReplace(e.target.checked)}
-          className="h-4 w-4 rounded border-(--color-border) accent-gray-900 dark:accent-white"
+          className="h-4 w-4 rounded border-[--color-border] accent-gray-900 dark:accent-white"
         />
         <span>Replace existing chunks for this source</span>
       </label>
@@ -264,7 +264,7 @@ function ShareRow({ entry, onSaved }: { entry: KnowledgeSourceEntry; onSaved: (e
     <div>
       <button
         onClick={() => setOpen((v) => !v)}
-        className="flex items-center gap-1 rounded p-1 text-xs text-(--color-muted) hover:bg-(--color-border)/50"
+        className="flex items-center gap-1 rounded p-1 text-xs text-[--color-muted] hover:bg-[--color-border]/50"
         title="Manage sharing"
       >
         <Share2 className="h-3.5 w-3.5" />
@@ -272,7 +272,7 @@ function ShareRow({ entry, onSaved }: { entry: KnowledgeSourceEntry; onSaved: (e
       </button>
 
       {open && (
-        <div className="mt-2 space-y-2 rounded-lg border border-(--color-border) bg-(--color-surface) p-3">
+        <div className="mt-2 space-y-2 rounded-lg border border-[--color-border] bg-[--color-surface] p-3">
           <p className="text-xs font-medium">Share with (by email)</p>
           <div className="flex gap-2">
             <input
@@ -281,11 +281,11 @@ function ShareRow({ entry, onSaved }: { entry: KnowledgeSourceEntry; onSaved: (e
               value={emailInput}
               onChange={(e) => setEmailInput(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addEmail())}
-              className="flex-1 rounded-md border border-(--color-border) bg-(--color-surface) px-2 py-1 text-xs focus:outline-none focus:ring-1 focus:ring-gray-900 dark:focus:ring-gray-100"
+              className="flex-1 rounded-md border border-[--color-border] bg-[--color-surface] px-2 py-1 text-xs focus:outline-none focus:ring-1 focus:ring-gray-900 dark:focus:ring-gray-100"
             />
             <button
               onClick={addEmail}
-              className="rounded-md border border-(--color-border) p-1 text-(--color-muted) hover:bg-(--color-border)/50"
+              className="rounded-md border border-[--color-border] p-1 text-[--color-muted] hover:bg-[--color-border]/50"
             >
               <Plus className="h-3.5 w-3.5" />
             </button>
@@ -294,9 +294,9 @@ function ShareRow({ entry, onSaved }: { entry: KnowledgeSourceEntry; onSaved: (e
           {emails.length > 0 && (
             <div className="flex flex-wrap gap-1.5">
               {emails.map((e) => (
-                <span key={e} className="flex items-center gap-1 rounded-full border border-(--color-border) bg-(--color-surface-raised) px-2 py-0.5 text-xs">
+                <span key={e} className="flex items-center gap-1 rounded-full border border-[--color-border] bg-[--color-surface-raised] px-2 py-0.5 text-xs">
                   {e}
-                  <button onClick={() => removeEmail(e)} className="text-(--color-muted) hover:text-red-500">
+                  <button onClick={() => removeEmail(e)} className="text-[--color-muted] hover:text-red-500">
                     <X className="h-3 w-3" />
                   </button>
                 </span>
@@ -305,7 +305,7 @@ function ShareRow({ entry, onSaved }: { entry: KnowledgeSourceEntry; onSaved: (e
           )}
 
           <div className="flex justify-end gap-2">
-            <button onClick={() => setOpen(false)} className="text-xs text-(--color-muted) hover:underline">Cancel</button>
+            <button onClick={() => setOpen(false)} className="text-xs text-[--color-muted] hover:underline">Cancel</button>
             <button
               onClick={save}
               disabled={saving}
@@ -338,7 +338,7 @@ function EditRow({ entry, onSaved }: { entry: KnowledgeSourceEntry; onSaved: (la
     <div>
       <button
         onClick={() => setOpen((v) => !v)}
-        className="flex items-center gap-1 rounded p-1 text-xs text-(--color-muted) hover:bg-(--color-border)/50"
+        className="flex items-center gap-1 rounded p-1 text-xs text-[--color-muted] hover:bg-[--color-border]/50"
         title="Edit label / category"
       >
         <Pencil className="h-3.5 w-3.5" />
@@ -346,24 +346,24 @@ function EditRow({ entry, onSaved }: { entry: KnowledgeSourceEntry; onSaved: (la
       </button>
 
       {open && (
-        <div className="mt-2 space-y-2 rounded-lg border border-(--color-border) bg-(--color-surface) p-3">
+        <div className="mt-2 space-y-2 rounded-lg border border-[--color-border] bg-[--color-surface] p-3">
           <p className="text-xs font-medium">Edit metadata</p>
           <input
             type="text"
             placeholder="Label"
             value={label}
             onChange={(e) => setLabel(e.target.value)}
-            className="w-full rounded-md border border-(--color-border) bg-(--color-surface) px-2 py-1 text-xs focus:outline-none focus:ring-1 focus:ring-gray-900 dark:focus:ring-gray-100"
+            className="w-full rounded-md border border-[--color-border] bg-[--color-surface] px-2 py-1 text-xs focus:outline-none focus:ring-1 focus:ring-gray-900 dark:focus:ring-gray-100"
           />
           <input
             type="text"
             placeholder="Category / tag"
             value={category}
             onChange={(e) => setCategory(e.target.value)}
-            className="w-full rounded-md border border-(--color-border) bg-(--color-surface) px-2 py-1 text-xs focus:outline-none focus:ring-1 focus:ring-gray-900 dark:focus:ring-gray-100"
+            className="w-full rounded-md border border-[--color-border] bg-[--color-surface] px-2 py-1 text-xs focus:outline-none focus:ring-1 focus:ring-gray-900 dark:focus:ring-gray-100"
           />
           <div className="flex justify-end gap-2">
-            <button onClick={() => setOpen(false)} className="text-xs text-(--color-muted) hover:underline">Cancel</button>
+            <button onClick={() => setOpen(false)} className="text-xs text-[--color-muted] hover:underline">Cancel</button>
             <button
               onClick={save}
               disabled={saving}
@@ -394,13 +394,13 @@ function SourceCard({
   onShareSaved: (source: string, emails: string[]) => void;
 }) {
   return (
-    <div className="space-y-1 rounded-lg border border-(--color-border) bg-(--color-surface-raised) px-3 py-2.5">
+    <div className="space-y-1 rounded-lg border border-[--color-border] bg-[--color-surface-raised] px-3 py-2.5">
       <div className="flex items-start gap-3">
-        <FileText className="mt-0.5 h-4 w-4 shrink-0 text-(--color-muted)" />
+        <FileText className="mt-0.5 h-4 w-4 shrink-0 text-[--color-muted]" />
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-medium">{s.label ?? s.source}</p>
-          <p className="truncate text-xs text-(--color-muted)">{s.source}</p>
-          <p className="text-xs text-(--color-muted)">
+          <p className="truncate text-xs text-[--color-muted]">{s.source}</p>
+          <p className="text-xs text-[--color-muted]">
             {s.chunkCount} chunks
             {" · "}{new Date(s.ingestedAt).toLocaleDateString()}
             {!isOwner && s.ownerEmail && <span> · by {s.ownerEmail}</span>}
@@ -409,7 +409,7 @@ function SourceCard({
         <button
           onClick={() => onDelete(s.source)}
           disabled={deleting === s.source}
-          className="mt-0.5 shrink-0 rounded p-1 text-(--color-muted) hover:bg-red-50 hover:text-red-500 disabled:opacity-40 dark:hover:bg-red-950"
+          className="mt-0.5 shrink-0 rounded p-1 text-[--color-muted] hover:bg-red-50 hover:text-red-500 disabled:opacity-40 dark:hover:bg-red-950"
           title="Delete from vector store (owner only)"
         >
           {deleting === s.source ? (
@@ -499,13 +499,13 @@ function ManagePanel() {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <p className="text-sm text-(--color-muted)">
+        <p className="text-sm text-[--color-muted]">
           Sources you own or that are shared with you.
         </p>
         <button
           onClick={load}
           disabled={loading}
-          className="flex items-center gap-1 rounded-md p-1.5 text-(--color-muted) hover:bg-(--color-border)/50 disabled:opacity-50"
+          className="flex items-center gap-1 rounded-md p-1.5 text-[--color-muted] hover:bg-[--color-border]/50 disabled:opacity-50"
           title="Refresh"
         >
           <RefreshCw className={cn("h-4 w-4", loading && "animate-spin")} />
@@ -514,10 +514,10 @@ function ManagePanel() {
 
       {loading ? (
         <div className="flex justify-center py-10">
-          <span className="h-5 w-5 animate-spin rounded-full border-2 border-(--color-border) border-t-(--color-muted)" />
+          <span className="h-5 w-5 animate-spin rounded-full border-2 border-[--color-border] border-t-[--color-muted]" />
         </div>
       ) : sources.length === 0 ? (
-        <p className="py-10 text-center text-sm text-(--color-muted)">No sources ingested yet.</p>
+        <p className="py-10 text-center text-sm text-[--color-muted]">No sources ingested yet.</p>
       ) : (
         <div className="space-y-3">
           {tagOrder.map((tag) => {
@@ -532,14 +532,14 @@ function ManagePanel() {
                   className="flex w-full items-center gap-2 py-1 text-left"
                 >
                   {isCollapsed
-                    ? <ChevronRight className="h-3.5 w-3.5 shrink-0 text-(--color-muted)" />
-                    : <ChevronDown  className="h-3.5 w-3.5 shrink-0 text-(--color-muted)" />
+                    ? <ChevronRight className="h-3.5 w-3.5 shrink-0 text-[--color-muted]" />
+                    : <ChevronDown  className="h-3.5 w-3.5 shrink-0 text-[--color-muted]" />
                   }
-                  <span className="text-xs font-semibold uppercase tracking-wide text-(--color-muted)">
+                  <span className="text-xs font-semibold uppercase tracking-wide text-[--color-muted]">
                     {tag ? `#${tag}` : "Other"}
                   </span>
-                  <span className="text-xs text-(--color-muted)">({items.length})</span>
-                  <span className="h-px flex-1 bg-(--color-border)" />
+                  <span className="text-xs text-[--color-muted]">({items.length})</span>
+                  <span className="h-px flex-1 bg-[--color-border]" />
                 </button>
                 {/* Sources — hidden when collapsed */}
                 {!isCollapsed && (
@@ -583,13 +583,13 @@ export function KnowledgeBase() {
     <div className="mx-auto max-w-2xl space-y-6 p-6">
       <div>
         <h1 className="text-xl font-semibold">Knowledge Base</h1>
-        <p className="mt-1 text-sm text-(--color-muted)">
+        <p className="mt-1 text-sm text-[--color-muted]">
           Add content to the vector store — upload files or paste text.
         </p>
       </div>
 
       {/* Tabs */}
-      <div className="flex gap-1 rounded-xl border border-(--color-border) bg-(--color-surface-raised) p-1">
+      <div className="flex gap-1 rounded-xl border border-[--color-border] bg-[--color-surface-raised] p-1">
         {TABS.map(({ id, label, icon }) => (
           <button
             key={id}
@@ -598,7 +598,7 @@ export function KnowledgeBase() {
               "flex flex-1 items-center justify-center gap-1.5 rounded-lg py-2 text-sm font-medium transition-colors",
               tab === id
                 ? "bg-white text-black shadow-sm dark:bg-black dark:text-white"
-                : "text-(--color-muted) hover:text-inherit",
+                : "text-[--color-muted] hover:text-inherit",
             )}
           >
             {icon}

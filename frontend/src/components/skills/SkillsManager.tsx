@@ -92,32 +92,32 @@ function PreviewModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-      <div className="flex w-full max-w-3xl flex-col rounded-xl border border-(--color-border) bg-white dark:bg-zinc-900 shadow-2xl"
+      <div className="flex w-full max-w-3xl flex-col rounded-xl border border-[--color-border] bg-white dark:bg-zinc-900 shadow-2xl"
            style={{ maxHeight: "80vh" }}>
 
         {/* Header */}
-        <div className="flex items-center gap-3 border-b border-(--color-border) px-5 py-3 shrink-0">
+        <div className="flex items-center gap-3 border-b border-[--color-border] px-5 py-3 shrink-0">
           <Zap className="h-4 w-4 text-amber-500" />
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-1.5">
               <p className="truncate text-sm font-semibold">{skill.name}</p>
               {versionNumber != null && (
-                <span className="shrink-0 rounded bg-(--color-surface-raised) px-1.5 py-0.5 text-[10px] font-mono font-semibold">
+                <span className="shrink-0 rounded bg-[--color-surface-raised] px-1.5 py-0.5 text-[10px] font-mono font-semibold">
                   v{versionNumber}
                 </span>
               )}
             </div>
-            <p className="text-[10px] text-(--color-muted)">
+            <p className="text-[10px] text-[--color-muted]">
               {skill.fileName} · {skill.fileType.toUpperCase()}
             </p>
           </div>
-          <button onClick={onClose} className="text-(--color-muted) hover:text-(--color-fg)">
+          <button onClick={onClose} className="text-[--color-muted] hover:text-[--color-fg]">
             <X className="h-4 w-4" />
           </button>
         </div>
 
         {loading ? (
-          <div className="flex flex-1 items-center justify-center py-16 text-(--color-muted)">
+          <div className="flex flex-1 items-center justify-center py-16 text-[--color-muted]">
             <RefreshCw className="h-4 w-4 animate-spin mr-2" />
             <span className="text-sm">Loading…</span>
           </div>
@@ -125,15 +125,15 @@ function PreviewModal({
           /* ZIP: sidebar file tree + content pane */
           <div className="flex flex-1 overflow-hidden">
             {/* File tree */}
-            <div className="w-52 shrink-0 overflow-y-auto border-r border-(--color-border) py-2">
-              <p className="px-3 pb-1 text-[10px] font-semibold uppercase tracking-wide text-(--color-muted)">
+            <div className="w-52 shrink-0 overflow-y-auto border-r border-[--color-border] py-2">
+              <p className="px-3 pb-1 text-[10px] font-semibold uppercase tracking-wide text-[--color-muted]">
                 Files ({zipFiles.length})
               </p>
               {buildFileTree(zipFiles).map(entry =>
                 entry.kind === "folder" ? (
                   <div
                     key={`folder:${entry.path}`}
-                    className="flex items-center gap-1.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-(--color-muted) select-none"
+                    className="flex items-center gap-1.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-[--color-muted] select-none"
                     style={{ paddingLeft: `${8 + entry.depth * 12}px` }}
                   >
                     <Folder className="h-3 w-3 shrink-0" />
@@ -146,8 +146,8 @@ function PreviewModal({
                     className={cn(
                       "flex w-full items-center gap-2 py-1.5 pr-3 text-left text-xs transition-colors",
                       activeFile === entry.path
-                        ? "bg-(--color-surface-raised) font-medium"
-                        : "hover:bg-(--color-surface-raised) text-(--color-muted)",
+                        ? "bg-[--color-surface-raised] font-medium"
+                        : "hover:bg-[--color-surface-raised] text-[--color-muted]",
                     )}
                     style={{ paddingLeft: `${8 + entry.depth * 12}px` }}
                   >
@@ -164,19 +164,19 @@ function PreviewModal({
             {/* Content pane */}
             <div className="flex-1 overflow-y-auto p-4">
               {activeContent !== null ? (
-                <pre className="text-[11px] leading-relaxed whitespace-pre-wrap break-words font-mono text-(--color-fg)">
-                  {activeContent || <span className="text-(--color-muted) italic">(empty file)</span>}
+                <pre className="text-[11px] leading-relaxed whitespace-pre-wrap break-words font-mono text-[--color-fg]">
+                  {activeContent || <span className="text-[--color-muted] italic">(empty file)</span>}
                 </pre>
               ) : (
-                <p className="text-sm text-(--color-muted)">Select a file to preview.</p>
+                <p className="text-sm text-[--color-muted]">Select a file to preview.</p>
               )}
             </div>
           </div>
         ) : (
           /* Plain text / old ZIP (no section markers) */
           <div className="flex-1 overflow-y-auto p-4">
-            <pre className="text-[11px] leading-relaxed whitespace-pre-wrap break-words font-mono text-(--color-fg)">
-              {content || <span className="text-(--color-muted) italic">(empty)</span>}
+            <pre className="text-[11px] leading-relaxed whitespace-pre-wrap break-words font-mono text-[--color-fg]">
+              {content || <span className="text-[--color-muted] italic">(empty)</span>}
             </pre>
           </div>
         )}
@@ -217,22 +217,22 @@ function VersionHistoryModal({ skill, onClose }: { skill: Skill; onClose: () => 
   return (
     <>
       <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-        <div className="flex w-full max-w-lg flex-col rounded-xl border border-(--color-border) bg-white dark:bg-zinc-900 shadow-2xl"
+        <div className="flex w-full max-w-lg flex-col rounded-xl border border-[--color-border] bg-white dark:bg-zinc-900 shadow-2xl"
              style={{ maxHeight: "80vh" }}>
 
           {/* Header */}
-          <div className="flex items-center gap-3 border-b border-(--color-border) px-5 py-3 shrink-0">
-            <History className="h-4 w-4 text-(--color-muted)" />
+          <div className="flex items-center gap-3 border-b border-[--color-border] px-5 py-3 shrink-0">
+            <History className="h-4 w-4 text-[--color-muted]" />
             <p className="flex-1 min-w-0 truncate text-sm font-semibold">{skill.name} — Version history</p>
-            <button onClick={onClose} className="text-(--color-muted) hover:text-(--color-fg)">
+            <button onClick={onClose} className="text-[--color-muted] hover:text-[--color-fg]">
               <X className="h-4 w-4" />
             </button>
           </div>
 
           {/* Upload new version */}
-          <div className="border-b border-(--color-border) px-5 py-3 shrink-0">
+          <div className="border-b border-[--color-border] px-5 py-3 shrink-0">
             <label className={cn(
-              "flex cursor-pointer items-center justify-center gap-2 rounded-md border border-dashed border-(--color-border) px-3 py-2 text-xs font-medium transition-colors hover:bg-(--color-border)/40",
+              "flex cursor-pointer items-center justify-center gap-2 rounded-md border border-dashed border-[--color-border] px-3 py-2 text-xs font-medium transition-colors hover:bg-[--color-border]/40",
               uploading && "pointer-events-none opacity-60",
             )}>
               {uploading ? <RefreshCw className="h-3.5 w-3.5 animate-spin" /> : <UploadCloud className="h-3.5 w-3.5" />}
@@ -254,16 +254,16 @@ function VersionHistoryModal({ skill, onClose }: { skill: Skill; onClose: () => 
           {/* Versions list */}
           <div className="flex-1 overflow-y-auto p-2">
             {loading ? (
-              <div className="flex items-center justify-center py-10 text-(--color-muted)">
+              <div className="flex items-center justify-center py-10 text-[--color-muted]">
                 <RefreshCw className="h-4 w-4 animate-spin" />
               </div>
             ) : versions.length === 0 ? (
-              <p className="py-10 text-center text-sm text-(--color-muted)">No versions yet.</p>
+              <p className="py-10 text-center text-sm text-[--color-muted]">No versions yet.</p>
             ) : (
               <div className="space-y-1.5">
                 {versions.map((v) => (
-                  <div key={v.id} className="flex items-center gap-3 rounded-md border border-(--color-border) px-3 py-2">
-                    <span className="shrink-0 rounded bg-(--color-surface-raised) px-1.5 py-0.5 text-[10px] font-mono font-semibold">
+                  <div key={v.id} className="flex items-center gap-3 rounded-md border border-[--color-border] px-3 py-2">
+                    <span className="shrink-0 rounded bg-[--color-surface-raised] px-1.5 py-0.5 text-[10px] font-mono font-semibold">
                       v{v.versionNumber}
                     </span>
                     <div className="min-w-0 flex-1">
@@ -280,14 +280,14 @@ function VersionHistoryModal({ skill, onClose }: { skill: Skill; onClose: () => 
                           </span>
                         )}
                       </div>
-                      <p className="text-[10px] text-(--color-muted)">
+                      <p className="text-[10px] text-[--color-muted]">
                         {v.createdByEmail ?? "unknown"} · {new Date(v.createdAt).toLocaleString()}
                       </p>
                     </div>
                     <Button
                       size="icon"
                       variant="ghost"
-                      className="h-7 w-7 shrink-0 text-(--color-muted) hover:text-(--color-fg)"
+                      className="h-7 w-7 shrink-0 text-[--color-muted] hover:text-[--color-fg]"
                       onClick={() => setViewing(v.versionNumber)}
                       title="View content"
                     >
@@ -381,13 +381,13 @@ function UploadPanel({ onUploaded }: { onUploaded: () => void }) {
           "flex flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed px-6 py-10 text-center transition-colors",
           dragging
             ? "border-black bg-black/5 dark:border-white dark:bg-white/5"
-            : "border-(--color-border) hover:border-(--color-muted)",
+            : "border-[--color-border] hover:border-[--color-muted]",
         )}
       >
-        <Upload className="h-8 w-8 text-(--color-muted)" />
+        <Upload className="h-8 w-8 text-[--color-muted]" />
         <p className="text-sm font-medium">Drop skill files here</p>
-        <p className="text-xs text-(--color-muted)">.txt, .md, .csv, .zip, .pdf, .docx supported</p>
-        <label className="mt-2 cursor-pointer rounded-md border border-(--color-border) px-3 py-1.5 text-xs font-medium hover:bg-(--color-border)/40 transition-colors">
+        <p className="text-xs text-[--color-muted]">.txt, .md, .csv, .zip, .pdf, .docx supported</p>
+        <label className="mt-2 cursor-pointer rounded-md border border-[--color-border] px-3 py-1.5 text-xs font-medium hover:bg-[--color-border]/40 transition-colors">
           Browse files
           <input
             type="file"
@@ -402,8 +402,8 @@ function UploadPanel({ onUploaded }: { onUploaded: () => void }) {
       {entries.length > 0 && (
         <div className="space-y-2">
           {entries.map((entry, i) => (
-            <div key={i} className="flex items-center gap-3 rounded-md border border-(--color-border) px-3 py-2">
-              <FileText className="h-4 w-4 shrink-0 text-(--color-muted)" />
+            <div key={i} className="flex items-center gap-3 rounded-md border border-[--color-border] px-3 py-2">
+              <FileText className="h-4 w-4 shrink-0 text-[--color-muted]" />
               <div className="min-w-0 flex-1">
                 <input
                   value={entry.name}
@@ -416,18 +416,18 @@ function UploadPanel({ onUploaded }: { onUploaded: () => void }) {
                   placeholder="Skill name"
                   className="w-full bg-transparent text-xs font-medium focus:outline-none disabled:opacity-60"
                 />
-                <p className="text-[10px] text-(--color-muted)">{entry.file.name}</p>
+                <p className="text-[10px] text-[--color-muted]">{entry.file.name}</p>
               </div>
               <div className="shrink-0">
-                {entry.status === "pending"   && <span className="text-[10px] text-(--color-muted)">Pending</span>}
-                {entry.status === "uploading" && <RefreshCw className="h-3.5 w-3.5 animate-spin text-(--color-muted)" />}
+                {entry.status === "pending"   && <span className="text-[10px] text-[--color-muted]">Pending</span>}
+                {entry.status === "uploading" && <RefreshCw className="h-3.5 w-3.5 animate-spin text-[--color-muted]" />}
                 {entry.status === "done"      && <CheckCircle2 className="h-3.5 w-3.5 text-green-500" />}
                 {entry.status === "error"     && <XCircle className="h-3.5 w-3.5 text-red-500" />}
               </div>
               {entry.status === "pending" && (
                 <button
                   onClick={() => setEntries((prev) => prev.filter((_, j) => j !== i))}
-                  className="shrink-0 text-(--color-muted) hover:text-red-500"
+                  className="shrink-0 text-[--color-muted] hover:text-red-500"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                 </button>
@@ -468,7 +468,7 @@ function ManagePanel({
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center py-12 text-(--color-muted)">
+      <div className="flex items-center justify-center py-12 text-[--color-muted]">
         <RefreshCw className="h-4 w-4 animate-spin" />
       </div>
     );
@@ -476,7 +476,7 @@ function ManagePanel({
 
   if (skills.length === 0) {
     return (
-      <p className="py-12 text-center text-sm text-(--color-muted)">
+      <p className="py-12 text-center text-sm text-[--color-muted]">
         No skills uploaded yet. Use the Upload tab to add your first skill.
       </p>
     );
@@ -489,17 +489,17 @@ function ManagePanel({
   return (
     <>
       <div className="relative mb-3">
-        <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-(--color-muted) pointer-events-none" />
+        <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[--color-muted] pointer-events-none" />
         <input
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Search skills…"
-          className="w-full rounded-lg border border-(--color-border) bg-transparent pl-8 pr-3 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-black dark:focus:ring-white"
+          className="w-full rounded-lg border border-[--color-border] bg-transparent pl-8 pr-3 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-black dark:focus:ring-white"
         />
       </div>
 
       {filtered.length === 0 && (
-        <p className="py-8 text-center text-sm text-(--color-muted)">
+        <p className="py-8 text-center text-sm text-[--color-muted]">
           No skills match &ldquo;{search}&rdquo;
         </p>
       )}
@@ -508,11 +508,11 @@ function ManagePanel({
         {filtered.map((skill) => (
           <div
             key={skill.id}
-            className="flex items-center gap-3 rounded-md border border-(--color-border) px-3 py-2.5"
+            className="flex items-center gap-3 rounded-md border border-[--color-border] px-3 py-2.5"
           >
             <Zap className={cn(
               "h-4 w-4 shrink-0",
-              (!skill.status || skill.status === "APPROVED") ? "text-amber-500" : "text-(--color-muted)",
+              (!skill.status || skill.status === "APPROVED") ? "text-amber-500" : "text-[--color-muted]",
             )} />
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2">
@@ -530,8 +530,8 @@ function ManagePanel({
                   </span>
                 )}
               </div>
-              <p className="text-[10px] text-(--color-muted)">
-                <span className="rounded bg-(--color-surface-raised) px-1 py-0.5 font-mono font-semibold">
+              <p className="text-[10px] text-[--color-muted]">
+                <span className="rounded bg-[--color-surface-raised] px-1 py-0.5 font-mono font-semibold">
                   v{skill.versionNumber}
                 </span>
                 {" · "}{skill.fileName} · {skill.fileType.toUpperCase()} ·{" "}
@@ -541,7 +541,7 @@ function ManagePanel({
             <Button
               size="icon"
               variant="ghost"
-              className="h-7 w-7 shrink-0 text-(--color-muted) hover:text-(--color-fg)"
+              className="h-7 w-7 shrink-0 text-[--color-muted] hover:text-[--color-fg]"
               onClick={() => setHistoryFor(skill)}
               title="Version history"
             >
@@ -550,7 +550,7 @@ function ManagePanel({
             <Button
               size="icon"
               variant="ghost"
-              className="h-7 w-7 shrink-0 text-(--color-muted) hover:text-(--color-fg)"
+              className="h-7 w-7 shrink-0 text-[--color-muted] hover:text-[--color-fg]"
               onClick={() => setPreviewing(skill)}
               title="Preview"
             >
@@ -559,7 +559,7 @@ function ManagePanel({
             <Button
               size="icon"
               variant="ghost"
-              className="h-7 w-7 shrink-0 text-(--color-muted) hover:text-red-500"
+              className="h-7 w-7 shrink-0 text-[--color-muted] hover:text-red-500"
               onClick={() => handleDelete(skill.id)}
               title="Delete skill"
             >
@@ -615,12 +615,12 @@ export function SkillsManager() {
           <Zap className="h-5 w-5 text-amber-500" />
           <h1 className="text-xl font-semibold">Skills</h1>
         </div>
-        <p className="text-sm text-(--color-muted)">
+        <p className="text-sm text-[--color-muted]">
           Upload reusable skill files that agents can leverage. Skills can be text, markdown, CSV, PDF, DOCX, or zip archives containing multiple files.
         </p>
       </div>
 
-      <div className="mb-6 flex gap-1 border-b border-(--color-border)">
+      <div className="mb-6 flex gap-1 border-b border-[--color-border]">
         {tabs.map((t) => (
           <button
             key={t.key}
@@ -629,7 +629,7 @@ export function SkillsManager() {
               "border-b-2 px-4 py-2 text-sm font-medium transition-colors",
               tab === t.key
                 ? "border-black text-black dark:border-white dark:text-white"
-                : "border-transparent text-(--color-muted) hover:text-(--color-fg)",
+                : "border-transparent text-[--color-muted] hover:text-[--color-fg]",
             )}
           >
             {t.label}

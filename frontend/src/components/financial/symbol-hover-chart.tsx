@@ -74,7 +74,7 @@ export function SymbolHoverChart({ tvSymbol, children }: {
       </span>
       {open && pos && tvSymbol && createPortal(
         <div
-          className="fixed z-[9998] overflow-hidden rounded-lg border border-(--color-border) bg-(--color-surface-raised) shadow-xl"
+          className="fixed z-[9998] overflow-hidden rounded-lg border border-[--color-border] bg-[--color-surface-raised] shadow-xl"
           style={{ top: pos.top, left: pos.left, width: CARD_W, height: CARD_H }}
           onMouseEnter={() => { if (timerRef.current) clearTimeout(timerRef.current); }}
           onMouseLeave={hide}

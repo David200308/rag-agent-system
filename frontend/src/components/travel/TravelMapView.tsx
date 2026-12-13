@@ -24,7 +24,7 @@ export default function TravelMapView(props: Props) {
       .catch(() => setConfig({ googleMapsApiKey: null, googleMapsMapId: null }));
   }, []);
 
-  if (!config) return <div className="h-full w-full bg-(--color-surface)" />;
+  if (!config) return <div className="h-full w-full bg-[--color-surface]" />;
   if (config.googleMapsApiKey) {
     return <GoogleTravelMap apiKey={config.googleMapsApiKey} mapId={config.googleMapsMapId} {...props} />;
   }

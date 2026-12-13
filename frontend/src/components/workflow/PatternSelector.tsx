@@ -60,20 +60,20 @@ export function PatternSelector({ pattern, teamExecMode, onChange, disabled }: P
 
   return (
     <div className="flex flex-col gap-1.5">
-      <p className="text-xs font-medium text-(--color-muted)">Agent Pattern</p>
+      <p className="text-xs font-medium text-[--color-muted]">Agent Pattern</p>
       <div className="flex items-center gap-2">
         <button
           ref={buttonRef}
           onClick={() => setOpen(v => !v)}
           disabled={disabled}
           className={cn(
-            "flex items-center gap-2 rounded-lg border border-(--color-border) px-3 py-1.5 text-left transition-colors hover:bg-(--color-border)/30",
+            "flex items-center gap-2 rounded-lg border border-[--color-border] px-3 py-1.5 text-left transition-colors hover:bg-[--color-border]/30",
             disabled && "opacity-50 cursor-not-allowed",
           )}
         >
           {current.icon}
           <span className="text-xs font-semibold">{current.label}</span>
-          <ChevronDown className={cn("h-3.5 w-3.5 text-(--color-muted) transition-transform", open && "rotate-180")} />
+          <ChevronDown className={cn("h-3.5 w-3.5 text-[--color-muted] transition-transform", open && "rotate-180")} />
         </button>
 
         {pattern === "TEAM" && (
@@ -98,7 +98,7 @@ export function PatternSelector({ pattern, teamExecMode, onChange, disabled }: P
         <div
           ref={menuRef}
           style={{ top: menuPos.top, left: menuPos.left, width: menuPos.width }}
-          className="fixed z-50 overflow-hidden rounded-lg border border-(--color-border) bg-white dark:bg-zinc-900 shadow-lg py-1"
+          className="fixed z-50 overflow-hidden rounded-lg border border-[--color-border] bg-white dark:bg-zinc-900 shadow-lg py-1"
         >
           {PATTERNS.map(p => {
             const active = p.value === pattern;
@@ -107,14 +107,14 @@ export function PatternSelector({ pattern, teamExecMode, onChange, disabled }: P
                 key={p.value}
                 onClick={() => select(p.value)}
                 className={cn(
-                  "flex w-full items-start gap-2.5 px-3 py-2 text-left transition-colors hover:bg-(--color-border)/30",
-                  active && "bg-(--color-border)/20",
+                  "flex w-full items-start gap-2.5 px-3 py-2 text-left transition-colors hover:bg-[--color-border]/30",
+                  active && "bg-[--color-border]/20",
                 )}
               >
                 <span className="mt-0.5">{p.icon}</span>
                 <span className="flex-1 min-w-0">
                   <span className="flex items-center gap-1.5 text-xs font-semibold">{p.label}</span>
-                  <span className="block text-[10px] text-(--color-muted)">{p.desc}</span>
+                  <span className="block text-[10px] text-[--color-muted]">{p.desc}</span>
                 </span>
                 {active && <Check className="h-3.5 w-3.5 shrink-0 text-black dark:text-white" />}
               </button>
@@ -138,7 +138,7 @@ function ModeChip({ active, label, onClick, disabled }: {
         "rounded-full border px-3 py-0.5 text-xs font-medium transition-colors",
         active
           ? "border-black bg-black text-white dark:border-white dark:bg-white dark:text-black"
-          : "border-(--color-border) text-(--color-muted) hover:border-black dark:hover:border-white",
+          : "border-[--color-border] text-[--color-muted] hover:border-black dark:hover:border-white",
         disabled && "opacity-50 cursor-not-allowed",
       )}
     >

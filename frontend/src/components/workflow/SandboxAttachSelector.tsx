@@ -54,44 +54,44 @@ export function SandboxAttachSelector({ attachedSandboxId, sandboxes, onChange, 
 
   return (
     <div className="flex flex-col gap-1.5">
-      <p className="text-xs font-medium text-(--color-muted)">Sandbox</p>
+      <p className="text-xs font-medium text-[--color-muted]">Sandbox</p>
       <button
         ref={buttonRef}
         onClick={() => setOpen(v => !v)}
         disabled={disabled}
         className={cn(
-          "flex items-center gap-2 rounded-lg border border-(--color-border) px-3 py-1.5 text-left transition-colors hover:bg-(--color-border)/30",
+          "flex items-center gap-2 rounded-lg border border-[--color-border] px-3 py-1.5 text-left transition-colors hover:bg-[--color-border]/30",
           disabled && "opacity-50 cursor-not-allowed",
         )}
       >
         <Box className="h-4 w-4" />
         <span className="text-xs font-semibold">{attached ? attached.name : "Ephemeral (default)"}</span>
-        <ChevronDown className={cn("h-3.5 w-3.5 text-(--color-muted) transition-transform", open && "rotate-180")} />
+        <ChevronDown className={cn("h-3.5 w-3.5 text-[--color-muted] transition-transform", open && "rotate-180")} />
       </button>
 
       {open && menuPos && typeof document !== "undefined" && createPortal(
         <div
           ref={menuRef}
           style={{ top: menuPos.top, left: menuPos.left, width: menuPos.width }}
-          className="fixed z-50 overflow-hidden rounded-lg border border-(--color-border) bg-white dark:bg-zinc-900 shadow-lg py-1"
+          className="fixed z-50 overflow-hidden rounded-lg border border-[--color-border] bg-white dark:bg-zinc-900 shadow-lg py-1"
         >
           <button
             onClick={() => select(null)}
             className={cn(
-              "flex w-full items-start gap-2.5 px-3 py-2 text-left transition-colors hover:bg-(--color-border)/30",
-              attachedSandboxId === null && "bg-(--color-border)/20",
+              "flex w-full items-start gap-2.5 px-3 py-2 text-left transition-colors hover:bg-[--color-border]/30",
+              attachedSandboxId === null && "bg-[--color-border]/20",
             )}
           >
             <Zap className="mt-0.5 h-3.5 w-3.5" />
             <span className="flex-1 min-w-0">
               <span className="block text-xs font-semibold">Ephemeral (default)</span>
-              <span className="block text-[10px] text-(--color-muted)">Fresh sandbox per run, destroyed when it finishes</span>
+              <span className="block text-[10px] text-[--color-muted]">Fresh sandbox per run, destroyed when it finishes</span>
             </span>
             {attachedSandboxId === null && <Check className="h-3.5 w-3.5 shrink-0 text-black dark:text-white" />}
           </button>
 
           {sandboxes.length === 0 ? (
-            <p className="px-3 py-2 text-[10px] text-(--color-muted)">
+            <p className="px-3 py-2 text-[10px] text-[--color-muted]">
               No persistent sandboxes yet — launch one from the Sandboxes page.
             </p>
           ) : sandboxes.map(s => {
@@ -101,14 +101,14 @@ export function SandboxAttachSelector({ attachedSandboxId, sandboxes, onChange, 
                 key={s.id}
                 onClick={() => select(s.id)}
                 className={cn(
-                  "flex w-full items-start gap-2.5 px-3 py-2 text-left transition-colors hover:bg-(--color-border)/30",
-                  active && "bg-(--color-border)/20",
+                  "flex w-full items-start gap-2.5 px-3 py-2 text-left transition-colors hover:bg-[--color-border]/30",
+                  active && "bg-[--color-border]/20",
                 )}
               >
                 <Box className="mt-0.5 h-3.5 w-3.5" />
                 <span className="flex-1 min-w-0">
                   <span className="block text-xs font-semibold truncate">{s.name}</span>
-                  <span className="block text-[10px] text-(--color-muted)">
+                  <span className="block text-[10px] text-[--color-muted]">
                     {s.status === "RUNNING" ? "Running" : "Stopped"} · reused across runs
                   </span>
                 </span>

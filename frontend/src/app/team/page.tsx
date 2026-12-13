@@ -53,7 +53,7 @@ type Tab = "members" | "approvals";
 
 // ── Shared table styles ────────────────────────────────────────────────────────
 
-const thCls = "px-3 py-2 text-left text-[11px] font-semibold uppercase tracking-wide text-(--color-muted)";
+const thCls = "px-3 py-2 text-left text-[11px] font-semibold uppercase tracking-wide text-[--color-muted]";
 const tdCls = "px-3 py-2.5 text-sm align-middle";
 
 // ── Tab bar ───────────────────────────────────────────────────────────────────
@@ -68,7 +68,7 @@ function TabBar({
   pendingCount: number;
 }) {
   return (
-    <div className="flex gap-1 border-b border-(--color-border)">
+    <div className="flex gap-1 border-b border-[--color-border]">
       {(["members", "approvals"] as Tab[]).map((t) => (
         <button
           key={t}
@@ -77,7 +77,7 @@ function TabBar({
             "flex items-center gap-1.5 border-b-2 px-4 py-2.5 text-sm font-medium transition-colors capitalize",
             tab === t
               ? "border-black text-black dark:border-white dark:text-white"
-              : "border-transparent text-(--color-muted) hover:text-(--color-fg)",
+              : "border-transparent text-[--color-muted] hover:text-[--color-fg]",
           )}
         >
           {t === "members" && <Users className="h-3.5 w-3.5" />}
@@ -151,22 +151,22 @@ function MembersTab({
   return (
     <div className="space-y-6">
       {/* Member table */}
-      <div className="overflow-hidden rounded-xl border border-(--color-border)">
+      <div className="overflow-hidden rounded-xl border border-[--color-border]">
         {/* Search bar */}
-        <div className="border-b border-(--color-border) bg-(--color-surface) px-3 py-2">
-          <div className="flex items-center gap-2 rounded-md border border-(--color-border) bg-(--color-surface-raised) px-2.5 py-1.5">
-            <Search className="h-3.5 w-3.5 shrink-0 text-(--color-muted)" />
+        <div className="border-b border-[--color-border] bg-[--color-surface] px-3 py-2">
+          <div className="flex items-center gap-2 rounded-md border border-[--color-border] bg-[--color-surface-raised] px-2.5 py-1.5">
+            <Search className="h-3.5 w-3.5 shrink-0 text-[--color-muted]" />
             <input
               type="text"
               placeholder="Search members…"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="flex-1 bg-transparent text-sm outline-none placeholder:text-(--color-muted)"
+              className="flex-1 bg-transparent text-sm outline-none placeholder:text-[--color-muted]"
             />
             {search && (
               <button
                 onClick={() => setSearch("")}
-                className="shrink-0 text-(--color-muted) hover:text-(--color-fg)"
+                className="shrink-0 text-[--color-muted] hover:text-[--color-fg]"
               >
                 <X className="h-3 w-3" />
               </button>
@@ -174,7 +174,7 @@ function MembersTab({
           </div>
         </div>
         <table className="w-full table-fixed">
-          <thead className="border-b border-(--color-border) bg-(--color-surface)">
+          <thead className="border-b border-[--color-border] bg-[--color-surface]">
             <tr>
               <th className={cn(thCls, "w-8")} />
               <th className={thCls}>Email</th>
@@ -183,22 +183,22 @@ function MembersTab({
               {isOwner && <th className={cn(thCls, "w-12")} />}
             </tr>
           </thead>
-          <tbody className="divide-y divide-(--color-border)">
+          <tbody className="divide-y divide-[--color-border]">
             {filtered.map((m) => {
               const isMe = m.email.toLowerCase() === (myEmail ?? "").toLowerCase();
               return (
-                <tr key={m.email} className="bg-(--color-surface) hover:bg-(--color-surface-raised) transition-colors">
+                <tr key={m.email} className="bg-[--color-surface] hover:bg-[--color-surface-raised] transition-colors">
                   <td className={tdCls}>
                     {m.role === "OWNER"
                       ? <Crown className="h-3.5 w-3.5 text-amber-400" />
-                      : <User className="h-3.5 w-3.5 text-(--color-muted)" />}
+                      : <User className="h-3.5 w-3.5 text-[--color-muted]" />}
                   </td>
                   <td className={cn(tdCls, "max-w-0")}>
                     <div className="flex items-center gap-1 min-w-0">
-                      <span className={cn("truncate font-medium", isMe && "text-(--color-accent)")}>
+                      <span className={cn("truncate font-medium", isMe && "text-[--color-accent]")}>
                         {m.email}
                       </span>
-                      {isMe && <span className="text-[10px] text-(--color-muted) shrink-0">(you)</span>}
+                      {isMe && <span className="text-[10px] text-[--color-muted] shrink-0">(you)</span>}
                     </div>
                   </td>
                   <td className={tdCls}>
@@ -206,12 +206,12 @@ function MembersTab({
                       "rounded-full px-2 py-0.5 text-[10px] font-semibold",
                       m.role === "OWNER"
                         ? "bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-400"
-                        : "bg-(--color-surface-raised) text-(--color-muted)",
+                        : "bg-[--color-surface-raised] text-[--color-muted]",
                     )}>
                       {m.role.toLowerCase()}
                     </span>
                   </td>
-                  <td className={cn(tdCls, "text-(--color-muted) text-xs")}>
+                  <td className={cn(tdCls, "text-[--color-muted] text-xs")}>
                     {new Date(m.joinedAt).toLocaleDateString()}
                   </td>
                   {isOwner && (
@@ -219,7 +219,7 @@ function MembersTab({
                       {!isMe && (
                         <button
                           onClick={() => onRemove(m.email)}
-                          className="text-(--color-muted) hover:text-red-500 transition-colors"
+                          className="text-[--color-muted] hover:text-red-500 transition-colors"
                           title="Remove member"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
@@ -232,7 +232,7 @@ function MembersTab({
             })}
             {filtered.length === 0 && (
               <tr>
-                <td colSpan={isOwner ? 5 : 4} className="px-3 py-8 text-center text-sm text-(--color-muted)">
+                <td colSpan={isOwner ? 5 : 4} className="px-3 py-8 text-center text-sm text-[--color-muted]">
                   {search ? `No members matching "${search}".` : "No members yet."}
                 </td>
               </tr>
@@ -243,28 +243,28 @@ function MembersTab({
 
       {/* Add member — owner only */}
       {isOwner && (
-        <div className="rounded-xl border border-(--color-border) bg-(--color-surface) overflow-hidden">
-          <div className="flex items-center gap-2 border-b border-(--color-border) px-4 py-3">
-            <UserPlus className="h-4 w-4 text-(--color-muted)" />
+        <div className="rounded-xl border border-[--color-border] bg-[--color-surface] overflow-hidden">
+          <div className="flex items-center gap-2 border-b border-[--color-border] px-4 py-3">
+            <UserPlus className="h-4 w-4 text-[--color-muted]" />
             <h2 className="text-sm font-semibold">Add Member</h2>
           </div>
           <form onSubmit={handleAdd} className="flex flex-wrap items-end gap-3 px-4 py-4">
             <div className="flex-1 min-w-48">
-              <label className="mb-1 block text-xs text-(--color-muted)">Email</label>
+              <label className="mb-1 block text-xs text-[--color-muted]">Email</label>
               <input
                 type="email"
                 placeholder="member@example.com"
                 value={addEmail}
                 onChange={(e) => setAddEmail(e.target.value)}
-                className="w-full rounded-md border border-(--color-border) bg-(--color-surface-raised) px-3 py-1.5 text-sm outline-none focus:ring-1 focus:ring-(--color-border)"
+                className="w-full rounded-md border border-[--color-border] bg-[--color-surface-raised] px-3 py-1.5 text-sm outline-none focus:ring-1 focus:ring-[--color-border]"
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs text-(--color-muted)">Role</label>
+              <label className="mb-1 block text-xs text-[--color-muted]">Role</label>
               <select
                 value={addRole}
                 onChange={(e) => setAddRole(e.target.value as "MEMBER" | "OWNER")}
-                className="rounded-md border border-(--color-border) bg-(--color-surface-raised) px-3 py-1.5 text-sm outline-none"
+                className="rounded-md border border-[--color-border] bg-[--color-surface-raised] px-3 py-1.5 text-sm outline-none"
               >
                 <option value="MEMBER">Member</option>
                 <option value="OWNER">Owner</option>
@@ -280,18 +280,18 @@ function MembersTab({
 
       {/* Transfer ownership — owner only */}
       {isOwner && (
-        <div className="rounded-xl border border-(--color-border) bg-(--color-surface) overflow-hidden">
-          <div className="flex items-center gap-2 border-b border-(--color-border) px-4 py-3">
-            <ArrowRightLeft className="h-4 w-4 text-(--color-muted)" />
+        <div className="rounded-xl border border-[--color-border] bg-[--color-surface] overflow-hidden">
+          <div className="flex items-center gap-2 border-b border-[--color-border] px-4 py-3">
+            <ArrowRightLeft className="h-4 w-4 text-[--color-muted]" />
             <h2 className="text-sm font-semibold">Transfer Ownership</h2>
           </div>
           <form onSubmit={handleTransfer} className="flex flex-wrap items-end gap-3 px-4 py-4">
             <div className="flex-1 min-w-48">
-              <label className="mb-1 block text-xs text-(--color-muted)">New owner</label>
+              <label className="mb-1 block text-xs text-[--color-muted]">New owner</label>
               <select
                 value={transferEmail}
                 onChange={(e) => setTransferEmail(e.target.value)}
-                className="w-full rounded-md border border-(--color-border) bg-(--color-surface-raised) px-3 py-1.5 text-sm outline-none"
+                className="w-full rounded-md border border-[--color-border] bg-[--color-surface-raised] px-3 py-1.5 text-sm outline-none"
               >
                 <option value="">Select member…</option>
                 {members
@@ -307,7 +307,7 @@ function MembersTab({
           </form>
           {transferError && <p className="px-4 pb-3 text-xs text-red-400">{transferError}</p>}
           {transferDone && <p className="px-4 pb-3 text-xs text-green-400">Ownership transferred successfully.</p>}
-          <p className="px-4 pb-4 text-xs text-(--color-muted)">
+          <p className="px-4 pb-4 text-xs text-[--color-muted]">
             You will become a regular member after transferring.
           </p>
         </div>
@@ -337,7 +337,7 @@ function ApprovalsTab({
 
   if (!hasItems) {
     return (
-      <div className="flex flex-col items-center justify-center gap-2 py-16 text-(--color-muted)">
+      <div className="flex flex-col items-center justify-center gap-2 py-16 text-[--color-muted]">
         <ClipboardCheck className="h-8 w-8 opacity-40" />
         <p className="text-sm">No pending submissions.</p>
       </div>
@@ -374,16 +374,16 @@ function ApprovalsTab({
     <div className="space-y-6">
       {/* Knowledge Base table */}
       {approvals!.knowledge.length > 0 && (
-        <div className="overflow-hidden rounded-xl border border-(--color-border)">
-          <div className="flex items-center gap-2 border-b border-(--color-border) bg-(--color-surface) px-4 py-3">
-            <BookOpen className="h-4 w-4 text-(--color-muted)" />
+        <div className="overflow-hidden rounded-xl border border-[--color-border]">
+          <div className="flex items-center gap-2 border-b border-[--color-border] bg-[--color-surface] px-4 py-3">
+            <BookOpen className="h-4 w-4 text-[--color-muted]" />
             <h2 className="text-sm font-semibold">Knowledge Base</h2>
             <span className="ml-auto rounded-full bg-yellow-100 px-2 py-0.5 text-[10px] font-semibold text-yellow-700 dark:bg-yellow-900/40 dark:text-yellow-400">
               {approvals!.knowledge.length} pending
             </span>
           </div>
           <table className="w-full table-fixed">
-            <thead className="border-b border-(--color-border) bg-(--color-surface)">
+            <thead className="border-b border-[--color-border] bg-[--color-surface]">
               <tr>
                 <th className={thCls}>Name</th>
                 <th className={cn(thCls, "w-40")}>Submitted by</th>
@@ -391,17 +391,17 @@ function ApprovalsTab({
                 <th className={cn(thCls, "w-20")} />
               </tr>
             </thead>
-            <tbody className="divide-y divide-(--color-border)">
+            <tbody className="divide-y divide-[--color-border]">
               {approvals!.knowledge.map((ks) => (
-                <tr key={ks.id} className="bg-(--color-surface) hover:bg-(--color-surface-raised) transition-colors">
+                <tr key={ks.id} className="bg-[--color-surface] hover:bg-[--color-surface-raised] transition-colors">
                   <td className={cn(tdCls, "max-w-0")}>
                     <div className="truncate font-medium">{ks.label ?? ks.source}</div>
-                    {ks.category && <div className="truncate text-[10px] text-(--color-muted)">{ks.category}</div>}
+                    {ks.category && <div className="truncate text-[10px] text-[--color-muted]">{ks.category}</div>}
                   </td>
-                  <td className={cn(tdCls, "max-w-0 text-xs text-(--color-muted)")}>
+                  <td className={cn(tdCls, "max-w-0 text-xs text-[--color-muted]")}>
                     <div className="truncate">{ks.ownerEmail}</div>
                   </td>
-                  <td className={cn(tdCls, "text-xs text-(--color-muted) whitespace-nowrap")}>
+                  <td className={cn(tdCls, "text-xs text-[--color-muted] whitespace-nowrap")}>
                     {new Date(ks.ingestedAt).toLocaleDateString()}
                   </td>
                   <td className={tdCls}>
@@ -416,16 +416,16 @@ function ApprovalsTab({
 
       {/* Skills table */}
       {approvals!.skills.length > 0 && (
-        <div className="overflow-hidden rounded-xl border border-(--color-border)">
-          <div className="flex items-center gap-2 border-b border-(--color-border) bg-(--color-surface) px-4 py-3">
-            <Wrench className="h-4 w-4 text-(--color-muted)" />
+        <div className="overflow-hidden rounded-xl border border-[--color-border]">
+          <div className="flex items-center gap-2 border-b border-[--color-border] bg-[--color-surface] px-4 py-3">
+            <Wrench className="h-4 w-4 text-[--color-muted]" />
             <h2 className="text-sm font-semibold">Skills</h2>
             <span className="ml-auto rounded-full bg-yellow-100 px-2 py-0.5 text-[10px] font-semibold text-yellow-700 dark:bg-yellow-900/40 dark:text-yellow-400">
               {approvals!.skills.length} pending
             </span>
           </div>
           <table className="w-full table-fixed">
-            <thead className="border-b border-(--color-border) bg-(--color-surface)">
+            <thead className="border-b border-[--color-border] bg-[--color-surface]">
               <tr>
                 <th className={thCls}>Name</th>
                 <th className={cn(thCls, "w-36")}>File</th>
@@ -434,27 +434,27 @@ function ApprovalsTab({
                 <th className={cn(thCls, "w-20")} />
               </tr>
             </thead>
-            <tbody className="divide-y divide-(--color-border)">
+            <tbody className="divide-y divide-[--color-border]">
               {approvals!.skills.map((skill) => (
-                <tr key={skill.versionId} className="bg-(--color-surface) hover:bg-(--color-surface-raised) transition-colors">
+                <tr key={skill.versionId} className="bg-[--color-surface] hover:bg-[--color-surface-raised] transition-colors">
                   <td className={cn(tdCls, "max-w-0")}>
                     <div className="flex items-center gap-1.5 truncate font-medium">
                       <span>{skill.skillName}</span>
-                      <span className="shrink-0 rounded bg-(--color-surface-raised) px-1 py-0.5 text-[10px] font-mono font-semibold">
+                      <span className="shrink-0 rounded bg-[--color-surface-raised] px-1 py-0.5 text-[10px] font-mono font-semibold">
                         v{skill.versionNumber}
                       </span>
                     </div>
                   </td>
-                  <td className={cn(tdCls, "max-w-0 text-xs text-(--color-muted)")}>
+                  <td className={cn(tdCls, "max-w-0 text-xs text-[--color-muted]")}>
                     <div className="flex items-center gap-1 min-w-0">
                       <span className="font-mono shrink-0">{skill.fileType.toUpperCase()}</span>
                       <span className="truncate">{skill.fileName}</span>
                     </div>
                   </td>
-                  <td className={cn(tdCls, "max-w-0 text-xs text-(--color-muted)")}>
+                  <td className={cn(tdCls, "max-w-0 text-xs text-[--color-muted]")}>
                     <div className="truncate">{skill.createdByEmail ?? skill.ownerEmail}</div>
                   </td>
-                  <td className={cn(tdCls, "text-xs text-(--color-muted) whitespace-nowrap")}>
+                  <td className={cn(tdCls, "text-xs text-[--color-muted] whitespace-nowrap")}>
                     {new Date(skill.createdAt).toLocaleDateString()}
                   </td>
                   <td className={tdCls}>
@@ -632,7 +632,7 @@ export default function TeamPage() {
       >
         <div className="flex flex-1 flex-col overflow-y-auto">
           {/* Mobile header */}
-          <div className="flex items-center gap-3 border-b border-(--color-border) px-4 py-3 sm:hidden">
+          <div className="flex items-center gap-3 border-b border-[--color-border] px-4 py-3 sm:hidden">
             <Button size="icon" variant="ghost" onClick={() => setSidebarOpen(true)}>
               <Menu className="h-5 w-5" />
             </Button>
@@ -647,12 +647,12 @@ export default function TeamPage() {
                 <h1 className="text-xl font-semibold">Team Management</h1>
               </div>
               {orgId && (
-                <p className="text-xs text-(--color-muted) font-mono">org: {orgId}</p>
+                <p className="text-xs text-[--color-muted] font-mono">org: {orgId}</p>
               )}
             </div>
 
             {!isTeam ? (
-              <div className="rounded-xl border border-(--color-border) bg-(--color-surface) px-5 py-8 text-center text-sm text-(--color-muted)">
+              <div className="rounded-xl border border-[--color-border] bg-[--color-surface] px-5 py-8 text-center text-sm text-[--color-muted]">
                 Team management is only available in team mode.
               </div>
             ) : loading ? (

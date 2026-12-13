@@ -176,7 +176,7 @@ export function AgentConfigPanel({ agent, pattern, onSave, onDelete, onClose }: 
       >
         <div className={cn(
           "absolute inset-y-0 left-1/2 w-0.5 -translate-x-1/2 rounded-full transition-colors duration-150",
-          dragging ? "bg-blue-500" : "bg-(--color-border) group-hover:bg-blue-400",
+          dragging ? "bg-blue-500" : "bg-[--color-border] group-hover:bg-blue-400",
         )} />
       </div>
 
@@ -185,13 +185,13 @@ export function AgentConfigPanel({ agent, pattern, onSave, onDelete, onClose }: 
         className={cn(
           "flex flex-col",
           // Mobile: fixed bottom sheet
-          "fixed inset-x-0 bottom-0 z-50 max-h-[70vh] rounded-t-xl border-t border-(--color-border)",
+          "fixed inset-x-0 bottom-0 z-50 max-h-[70vh] rounded-t-xl border-t border-[--color-border]",
           // Desktop: inline right panel, width driven by --panel-w (resizable)
           "sm:relative sm:inset-auto sm:z-auto sm:h-full sm:max-h-none sm:w-[var(--panel-w)] sm:shrink-0 sm:rounded-none sm:border-l sm:border-t-0",
         )}
       >
       {/* Header */}
-      <div className="flex items-center justify-between border-b border-(--color-border) px-4 py-3">
+      <div className="flex items-center justify-between border-b border-[--color-border] px-4 py-3">
         <span className="text-sm font-semibold">
           {isCondition ? "Configure Condition" : isEnd ? "Configure End" : "Configure Agent"}
         </span>
@@ -203,26 +203,26 @@ export function AgentConfigPanel({ agent, pattern, onSave, onDelete, onClose }: 
       <div className="flex-1 overflow-y-auto space-y-4 px-4 py-4">
         {/* Name */}
         <div className="space-y-1">
-          <label className="text-xs font-medium text-(--color-muted)">Name</label>
+          <label className="text-xs font-medium text-[--color-muted]">Name</label>
           <input
             value={name}
             onChange={e => setName(e.target.value)}
-            className="w-full rounded-md border border-(--color-border) bg-transparent px-3 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-black dark:focus:ring-white"
+            className="w-full rounded-md border border-[--color-border] bg-transparent px-3 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-black dark:focus:ring-white"
           />
         </div>
 
         {/* Condition node: just the branch-selection description */}
         {isCondition && (
           <div className="space-y-1">
-            <label className="text-xs font-medium text-(--color-muted)">Condition</label>
+            <label className="text-xs font-medium text-[--color-muted]">Condition</label>
             <textarea
               value={conditionExpr}
               onChange={e => setConditionExpr(e.target.value)}
               rows={5}
               placeholder={'Describe how to pick a branch, e.g. "yes if the output mentions urgent, otherwise no".'}
-              className="w-full rounded-md border border-(--color-border) bg-transparent px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-black dark:focus:ring-white resize-none"
+              className="w-full rounded-md border border-[--color-border] bg-transparent px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-black dark:focus:ring-white resize-none"
             />
-            <p className="text-[10px] text-(--color-muted)">
+            <p className="text-[10px] text-[--color-muted]">
               Draw an edge from this node for each possible outcome and label it (e.g. &quot;yes&quot; / &quot;no&quot;) — the run engine picks the matching edge based on this description.
             </p>
           </div>
@@ -230,7 +230,7 @@ export function AgentConfigPanel({ agent, pattern, onSave, onDelete, onClose }: 
 
         {/* End node: nothing beyond the name — it terminates the run */}
         {isEnd && (
-          <p className="text-[10px] text-(--color-muted)">
+          <p className="text-[10px] text-[--color-muted]">
             Reaching this node ends the workflow run and returns whatever output flowed into it.
           </p>
         )}
@@ -238,7 +238,7 @@ export function AgentConfigPanel({ agent, pattern, onSave, onDelete, onClose }: 
         {/* Role (only for ORCHESTRATOR pattern) */}
         {isAgentNode && pattern === "ORCHESTRATOR" && (
           <div className="space-y-1">
-            <label className="text-xs font-medium text-(--color-muted)">Role</label>
+            <label className="text-xs font-medium text-[--color-muted]">Role</label>
             <div className="space-y-1">
               {roleOptions.map(r => (
                 <button
@@ -248,11 +248,11 @@ export function AgentConfigPanel({ agent, pattern, onSave, onDelete, onClose }: 
                     "flex w-full flex-col rounded-md border px-3 py-2 text-left transition-colors",
                     role === r.value
                       ? "border-black bg-black/5 dark:border-white dark:bg-white/10"
-                      : "border-(--color-border) hover:bg-(--color-border)/30",
+                      : "border-[--color-border] hover:bg-[--color-border]/30",
                   )}
                 >
                   <span className="text-xs font-medium">{r.label}</span>
-                  <span className="text-[10px] text-(--color-muted)">{r.desc}</span>
+                  <span className="text-[10px] text-[--color-muted]">{r.desc}</span>
                 </button>
               ))}
             </div>
@@ -262,14 +262,14 @@ export function AgentConfigPanel({ agent, pattern, onSave, onDelete, onClose }: 
         {/* Skills */}
         {isAgentNode && (
         <div className="space-y-1.5">
-          <label className="flex items-center gap-1.5 text-xs font-medium text-(--color-muted)">
+          <label className="flex items-center gap-1.5 text-xs font-medium text-[--color-muted]">
             <Zap className="h-3.5 w-3.5 text-amber-500" />
             Skills
           </label>
           {skills.length === 0 ? (
-            <p className="text-[10px] text-(--color-muted)">
+            <p className="text-[10px] text-[--color-muted]">
               No skills uploaded. Add skills in the{" "}
-              <a href="/skills" className="underline hover:text-(--color-fg)">
+              <a href="/skills" className="underline hover:text-[--color-fg]">
                 Skills
               </a>{" "}
               section.
@@ -284,7 +284,7 @@ export function AgentConfigPanel({ agent, pattern, onSave, onDelete, onClose }: 
                     "flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-medium transition-colors",
                     selectedSkillIds.includes(skill.id)
                       ? "border-amber-500 bg-amber-500/10 text-amber-600 dark:text-amber-400"
-                      : "border-(--color-border) text-(--color-muted) hover:border-amber-400",
+                      : "border-[--color-border] text-[--color-muted] hover:border-amber-400",
                   )}
                 >
                   <Zap className="h-2.5 w-2.5" />
@@ -299,13 +299,13 @@ export function AgentConfigPanel({ agent, pattern, onSave, onDelete, onClose }: 
         {/* System Prompt */}
         {isAgentNode && (
         <div className="space-y-1">
-          <label className="text-xs font-medium text-(--color-muted)">System Prompt</label>
+          <label className="text-xs font-medium text-[--color-muted]">System Prompt</label>
           <textarea
             value={systemPrompt}
             onChange={e => setSystemPrompt(e.target.value)}
             rows={8}
             placeholder="You are a helpful agent that…"
-            className="w-full rounded-md border border-(--color-border) bg-transparent px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-black dark:focus:ring-white resize-none"
+            className="w-full rounded-md border border-[--color-border] bg-transparent px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-black dark:focus:ring-white resize-none"
           />
         </div>
         )}
@@ -313,7 +313,7 @@ export function AgentConfigPanel({ agent, pattern, onSave, onDelete, onClose }: 
         {/* Connected Tools */}
         {isAgentNode && CONNECTOR_TOOLS.some(ct => connectorStatus[ct.provider]) && (
           <div className="space-y-1.5">
-            <label className="text-xs font-medium text-(--color-muted)">
+            <label className="text-xs font-medium text-[--color-muted]">
               Connected Tools
               <span className="ml-1 text-[10px] font-normal">(your integrations)</span>
             </label>
@@ -326,7 +326,7 @@ export function AgentConfigPanel({ agent, pattern, onSave, onDelete, onClose }: 
                     "flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-medium transition-colors",
                     tools.includes(ct.id)
                       ? "border-sky-500 bg-sky-500/10 text-sky-600 dark:text-sky-400"
-                      : "border-(--color-border) text-(--color-muted) hover:border-sky-400",
+                      : "border-[--color-border] text-[--color-muted] hover:border-sky-400",
                   )}
                 >
                   <span>{ct.icon}</span>
@@ -335,9 +335,9 @@ export function AgentConfigPanel({ agent, pattern, onSave, onDelete, onClose }: 
               ))}
             </div>
             {CONNECTOR_TOOLS.some(ct => !connectorStatus[ct.provider]) && (
-              <p className="text-[10px] text-(--color-muted)">
+              <p className="text-[10px] text-[--color-muted]">
                 More integrations available in{" "}
-                <a href="/mcp" className="underline hover:text-(--color-fg)">Integrations</a>.
+                <a href="/mcp" className="underline hover:text-[--color-fg]">Integrations</a>.
               </p>
             )}
           </div>
@@ -346,7 +346,7 @@ export function AgentConfigPanel({ agent, pattern, onSave, onDelete, onClose }: 
         {/* Sandbox Tools */}
         {isAgentNode && (
         <div className="space-y-1.5">
-          <label className="text-xs font-medium text-(--color-muted)">
+          <label className="text-xs font-medium text-[--color-muted]">
             Sandbox Tools
             <span className="ml-1 text-[10px] font-normal">(runs in Docker)</span>
           </label>
@@ -359,7 +359,7 @@ export function AgentConfigPanel({ agent, pattern, onSave, onDelete, onClose }: 
                   "rounded-full border px-2.5 py-0.5 text-xs font-medium transition-colors",
                   tools.includes(tool)
                     ? "border-black bg-black text-white dark:border-white dark:bg-white dark:text-black"
-                    : "border-(--color-border) text-(--color-muted) hover:border-black dark:hover:border-white",
+                    : "border-[--color-border] text-[--color-muted] hover:border-black dark:hover:border-white",
                 )}
               >
                 {tool.toLowerCase()}
@@ -372,7 +372,7 @@ export function AgentConfigPanel({ agent, pattern, onSave, onDelete, onClose }: 
         {/* Output Schema */}
         {isAgentNode && (
         <div className="space-y-1">
-          <label className="text-xs font-medium text-(--color-muted)">
+          <label className="text-xs font-medium text-[--color-muted]">
             Output Schema
             <span className="ml-1 text-[10px] font-normal">(optional — validates the final answer)</span>
           </label>
@@ -384,13 +384,13 @@ export function AgentConfigPanel({ agent, pattern, onSave, onDelete, onClose }: 
             placeholder={'{"type":"object","properties":{"summary":{"type":"string"}},"required":["summary"]}'}
             className={cn(
               "w-full rounded-md border bg-transparent px-3 py-2 font-mono text-xs focus:outline-none focus:ring-1 focus:ring-black dark:focus:ring-white resize-none",
-              schemaJsonError ? "border-red-400" : "border-(--color-border)",
+              schemaJsonError ? "border-red-400" : "border-[--color-border]",
             )}
           />
           {schemaJsonError ? (
             <p className="text-[10px] text-red-500">Invalid JSON: {schemaJsonError}</p>
           ) : (
-            <p className="text-[10px] text-(--color-muted)">
+            <p className="text-[10px] text-[--color-muted]">
               If set, the agent&apos;s final answer must be JSON matching this schema — it gets one retry with the validation errors before falling back to its raw answer.
             </p>
           )}
@@ -399,7 +399,7 @@ export function AgentConfigPanel({ agent, pattern, onSave, onDelete, onClose }: 
       </div>
 
       {/* Footer */}
-      <div className="flex items-center gap-2 border-t border-(--color-border) px-4 py-3">
+      <div className="flex items-center gap-2 border-t border-[--color-border] px-4 py-3">
         <Button
           size="sm"
           variant="ghost"
