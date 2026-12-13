@@ -109,9 +109,9 @@ export function ShareModal({ conversationId, onClose }: ShareModalProps) {
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
     >
-      <div className="w-full max-w-md rounded-xl border border-[--color-border] bg-white dark:bg-neutral-900 shadow-2xl">
+      <div className="w-full max-w-md rounded-xl border border-(--color-border) bg-white dark:bg-neutral-900 shadow-2xl">
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-[--color-border] px-5 py-4">
+        <div className="flex items-center justify-between border-b border-(--color-border) px-5 py-4">
           <div className="flex items-center gap-2">
             <Link2 className="h-4 w-4" />
             <h2 className="text-sm font-semibold">Share conversation</h2>
@@ -134,7 +134,7 @@ export function ShareModal({ conversationId, onClose }: ShareModalProps) {
             <>
               {/* Access type */}
               <div>
-                <p className="mb-2 text-xs font-medium text-[--color-muted] uppercase tracking-wide">
+                <p className="mb-2 text-xs font-medium text-(--color-muted) uppercase tracking-wide">
                   Who can access
                 </p>
                 <div className="grid grid-cols-2 gap-2">
@@ -147,7 +147,7 @@ export function ShareModal({ conversationId, onClose }: ShareModalProps) {
                         "rounded-lg border px-3 py-2 text-xs font-medium text-left transition-colors",
                         accessType === type
                           ? "border-gray-900 bg-gray-900 text-white dark:border-gray-100 dark:bg-gray-100 dark:text-black"
-                          : "border-[--color-border] text-[--color-muted] hover:border-gray-400",
+                          : "border-(--color-border) text-(--color-muted) hover:border-gray-400",
                       ].join(" ")}
                     >
                       <div className="font-semibold">
@@ -166,7 +166,7 @@ export function ShareModal({ conversationId, onClose }: ShareModalProps) {
               {/* Whitelist email input */}
               {accessType === "WHITELIST" && (
                 <div>
-                  <p className="mb-2 text-xs font-medium text-[--color-muted] uppercase tracking-wide">
+                  <p className="mb-2 text-xs font-medium text-(--color-muted) uppercase tracking-wide">
                     Allowed emails
                   </p>
                   <div className="flex gap-2">
@@ -177,7 +177,7 @@ export function ShareModal({ conversationId, onClose }: ShareModalProps) {
                       onChange={(e) => setEmailInput(e.target.value)}
                       onKeyDown={(e) => e.key === "Enter" && addEmail()}
                       placeholder="user@example.com"
-                      className="flex-1 rounded-lg border border-[--color-border] bg-transparent px-3 py-1.5 text-xs outline-none focus:border-gray-400"
+                      className="flex-1 rounded-lg border border-(--color-border) bg-transparent px-3 py-1.5 text-xs outline-none focus:border-gray-400"
                     />
                     <Button size="sm" onClick={addEmail} disabled={!emailInput.trim()}>
                       <Plus className="h-3.5 w-3.5" />
@@ -188,13 +188,13 @@ export function ShareModal({ conversationId, onClose }: ShareModalProps) {
                       {whitelist.map((email) => (
                         <span
                           key={email}
-                          className="flex items-center gap-1 rounded-full border border-[--color-border] bg-[--color-surface-raised] px-2 py-0.5 text-[11px]"
+                          className="flex items-center gap-1 rounded-full border border-(--color-border) bg-(--color-surface-raised) px-2 py-0.5 text-[11px]"
                         >
                           {email}
                           <button
                             type="button"
                             onClick={() => removeEmail(email)}
-                            className="ml-0.5 text-[--color-muted] hover:text-red-500"
+                            className="ml-0.5 text-(--color-muted) hover:text-red-500"
                           >
                             <X className="h-2.5 w-2.5" />
                           </button>
@@ -212,7 +212,7 @@ export function ShareModal({ conversationId, onClose }: ShareModalProps) {
 
               {/* Expiry */}
               <div>
-                <p className="mb-2 text-xs font-medium text-[--color-muted] uppercase tracking-wide">
+                <p className="mb-2 text-xs font-medium text-(--color-muted) uppercase tracking-wide">
                   Link expires
                 </p>
                 <div className="flex flex-wrap gap-2">
@@ -225,7 +225,7 @@ export function ShareModal({ conversationId, onClose }: ShareModalProps) {
                         "rounded-full border px-3 py-1 text-xs font-medium transition-colors",
                         expireDays === opt.value
                           ? "border-gray-900 bg-gray-900 text-white dark:border-gray-100 dark:bg-gray-100 dark:text-black"
-                          : "border-[--color-border] text-[--color-muted] hover:border-gray-400",
+                          : "border-(--color-border) text-(--color-muted) hover:border-gray-400",
                       ].join(" ")}
                     >
                       {opt.label}
@@ -250,16 +250,16 @@ export function ShareModal({ conversationId, onClose }: ShareModalProps) {
           {/* Share exists — show URL + settings summary */}
           {share && (
             <>
-              <div className="flex items-center gap-2 rounded-lg border border-[--color-border] bg-[--color-surface-raised] px-2.5 py-1.5 text-xs">
+              <div className="flex items-center gap-2 rounded-lg border border-(--color-border) bg-(--color-surface-raised) px-2.5 py-1.5 text-xs">
                 <span className="rounded-full px-2 py-0.5 font-medium bg-gray-100 text-gray-600 dark:bg-neutral-800 dark:text-gray-400">
                   Read only
                 </span>
-                <span className="rounded-full border border-[--color-border] px-2 py-0.5 font-medium text-[--color-muted]">
+                <span className="rounded-full border border-(--color-border) px-2 py-0.5 font-medium text-(--color-muted)">
                   {share.accessType === "WHITELIST"
                     ? `Whitelist (${share.whitelist?.length ?? 0})`
                     : "Anyone (login req.)"}
                 </span>
-                <span className="ml-auto text-[--color-muted]">{formatExpiry(share.expiresAt)}</span>
+                <span className="ml-auto text-(--color-muted)">{formatExpiry(share.expiresAt)}</span>
               </div>
 
               {share.accessType === "WHITELIST" && (share.whitelist?.length ?? 0) > 0 && (
@@ -267,7 +267,7 @@ export function ShareModal({ conversationId, onClose }: ShareModalProps) {
                   {share.whitelist.map((email) => (
                     <span
                       key={email}
-                      className="rounded-full border border-[--color-border] bg-[--color-surface-raised] px-2 py-0.5 text-[11px] text-[--color-muted]"
+                      className="rounded-full border border-(--color-border) bg-(--color-surface-raised) px-2 py-0.5 text-[11px] text-(--color-muted)"
                     >
                       {email}
                     </span>
@@ -275,19 +275,19 @@ export function ShareModal({ conversationId, onClose }: ShareModalProps) {
                 </div>
               )}
 
-              <div className="flex items-center gap-2 rounded-lg border border-[--color-border] bg-[--color-surface-raised] px-3 py-2">
-                <p className="flex-1 truncate text-xs font-mono text-[--color-muted]">
+              <div className="flex items-center gap-2 rounded-lg border border-(--color-border) bg-(--color-surface-raised) px-3 py-2">
+                <p className="flex-1 truncate text-xs font-mono text-(--color-muted)">
                   {shareUrl}
                 </p>
                 <button
                   type="button"
                   onClick={handleCopy}
-                  className="shrink-0 rounded p-1 hover:bg-[--color-border]/50 transition-colors"
+                  className="shrink-0 rounded p-1 hover:bg-(--color-border)/50 transition-colors"
                   title="Copy link"
                 >
                   {copied
                     ? <Check className="h-3.5 w-3.5 text-green-500" />
-                    : <Copy className="h-3.5 w-3.5 text-[--color-muted]" />}
+                    : <Copy className="h-3.5 w-3.5 text-(--color-muted)" />}
                 </button>
               </div>
 

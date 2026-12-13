@@ -84,14 +84,14 @@ export default function WorkflowListPage() {
           <div className="flex items-center gap-2 min-w-0">
             <button
               onClick={openSidebar}
-              className="rounded-md p-1 text-[--color-muted] hover:bg-[--color-border]/50 sm:hidden shrink-0"
+              className="rounded-md p-1 text-(--color-muted) hover:bg-(--color-border)/50 sm:hidden shrink-0"
               aria-label="Open menu"
             >
               <Menu className="h-5 w-5" />
             </button>
             <div className="min-w-0">
               <h1 className="text-lg font-bold">Workflows</h1>
-              <p className="text-xs text-[--color-muted] mt-0.5 hidden sm:block">
+              <p className="text-xs text-(--color-muted) mt-0.5 hidden sm:block">
                 Multi-agent pipelines with sandbox execution
               </p>
             </div>
@@ -105,17 +105,17 @@ export default function WorkflowListPage() {
 
         {/* New workflow form */}
         {showNew && (
-          <div className="mb-6 rounded-xl border border-[--color-border] bg-[--color-surface-raised] p-5 space-y-4">
+          <div className="mb-6 rounded-xl border border-(--color-border) bg-(--color-surface-raised) p-5 space-y-4">
             <p className="text-sm font-semibold">New Workflow</p>
             <div className="space-y-1">
-              <label className="text-xs text-[--color-muted]">Name</label>
+              <label className="text-xs text-(--color-muted)">Name</label>
               <input
                 autoFocus
                 value={newName}
                 onChange={e => setNewName(e.target.value)}
                 onKeyDown={e => e.key === "Enter" && handleCreate()}
                 placeholder="My agent pipeline"
-                className="w-full rounded-md border border-[--color-border] bg-transparent px-3 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-black dark:focus:ring-white"
+                className="w-full rounded-md border border-(--color-border) bg-transparent px-3 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-black dark:focus:ring-white"
               />
             </div>
             <PatternSelector
@@ -136,37 +136,37 @@ export default function WorkflowListPage() {
         {workflows.length > 0 && (
           <div className="mb-4 flex items-center gap-2">
             <div className="relative flex-1">
-              <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[--color-muted] pointer-events-none" />
+              <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-(--color-muted) pointer-events-none" />
               <input
                 value={search}
                 onChange={e => setSearch(e.target.value)}
                 placeholder="Search workflows…"
-                className="w-full rounded-lg border border-[--color-border] bg-transparent pl-8 pr-3 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-black dark:focus:ring-white"
+                className="w-full rounded-lg border border-(--color-border) bg-transparent pl-8 pr-3 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-black dark:focus:ring-white"
               />
             </div>
             {/* List / Grid toggle */}
-            <div className="flex items-center rounded-lg border border-[--color-border] overflow-hidden shrink-0">
+            <div className="flex items-center rounded-lg border border-(--color-border) overflow-hidden shrink-0">
               <button
                 onClick={() => setViewMode("list")}
                 title="List view"
                 className={cn(
                   "flex items-center justify-center px-2.5 py-1.5 transition-colors",
                   viewMode === "list"
-                    ? "bg-[--color-border]/60 text-[--color-text]"
-                    : "text-[--color-muted] hover:bg-[--color-border]/30",
+                    ? "bg-(--color-border)/60 text-(--color-text)"
+                    : "text-(--color-muted) hover:bg-(--color-border)/30",
                 )}
               >
                 <LayoutList className="h-4 w-4" />
               </button>
-              <div className="w-px h-5 bg-[--color-border]" />
+              <div className="w-px h-5 bg-(--color-border)" />
               <button
                 onClick={() => setViewMode("grid")}
                 title="Grid view"
                 className={cn(
                   "flex items-center justify-center px-2.5 py-1.5 transition-colors",
                   viewMode === "grid"
-                    ? "bg-[--color-border]/60 text-[--color-text]"
-                    : "text-[--color-muted] hover:bg-[--color-border]/30",
+                    ? "bg-(--color-border)/60 text-(--color-text)"
+                    : "text-(--color-muted) hover:bg-(--color-border)/30",
                 )}
               >
                 <LayoutGrid className="h-4 w-4" />
@@ -186,7 +186,7 @@ export default function WorkflowListPage() {
                   "rounded-full border px-2.5 py-1 text-xs font-medium transition-colors",
                   patternFilter === id
                     ? "border-gray-900 bg-gray-900 text-white dark:border-gray-100 dark:bg-gray-100 dark:text-black"
-                    : "border-[--color-border] text-[--color-muted] hover:border-gray-400 hover:text-inherit",
+                    : "border-(--color-border) text-(--color-muted) hover:border-gray-400 hover:text-inherit",
                 )}
               >
                 {label}
@@ -197,14 +197,14 @@ export default function WorkflowListPage() {
 
         {/* Empty states */}
         {workflows.length === 0 && !showNew && (
-          <div className="rounded-xl border border-dashed border-[--color-border] py-16 text-center text-[--color-muted]">
+          <div className="rounded-xl border border-dashed border-(--color-border) py-16 text-center text-(--color-muted)">
             <p className="text-sm">No workflows yet</p>
             <p className="text-xs mt-1">Create one to build a multi-agent pipeline</p>
           </div>
         )}
 
         {workflows.length > 0 && filtered.length === 0 && (
-          <div className="rounded-xl border border-dashed border-[--color-border] py-12 text-center text-[--color-muted]">
+          <div className="rounded-xl border border-dashed border-(--color-border) py-12 text-center text-(--color-muted)">
             <p className="text-sm">
               {search
                 ? <>No workflows match &ldquo;{search}&rdquo;</>
@@ -269,17 +269,17 @@ function WorkflowListCard({ workflow, onOpen, onDelete }: {
   return (
     <div
       className={cn(
-        "group flex items-center gap-3 rounded-xl border border-[--color-border] px-4 py-3",
-        "hover:bg-[--color-border]/20 transition-colors cursor-pointer",
+        "group flex items-center gap-3 rounded-xl border border-(--color-border) px-4 py-3",
+        "hover:bg-(--color-border)/20 transition-colors cursor-pointer",
       )}
       onClick={onOpen}
     >
-      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[--color-border]">
+      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-(--color-border)">
         <PatternIcon pattern={workflow.agentPattern} />
       </div>
       <div className="min-w-0 flex-1">
         <p className="text-sm font-medium truncate">{workflow.name}</p>
-        <p className="text-xs text-[--color-muted]">{patternLabel(workflow)}</p>
+        <p className="text-xs text-(--color-muted)">{patternLabel(workflow)}</p>
       </div>
       <div className="flex items-center gap-1 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
         <Button
@@ -290,7 +290,7 @@ function WorkflowListCard({ workflow, onOpen, onDelete }: {
         >
           <Trash2 className="h-3.5 w-3.5 text-red-400" />
         </Button>
-        <ArrowRight className="h-4 w-4 text-[--color-muted]" />
+        <ArrowRight className="h-4 w-4 text-(--color-muted)" />
       </div>
     </div>
   );
@@ -306,33 +306,33 @@ function WorkflowGridCard({ workflow, onOpen, onDelete }: {
   return (
     <div
       className={cn(
-        "group relative flex flex-col gap-3 rounded-xl border border-[--color-border] p-4",
-        "hover:bg-[--color-border]/20 transition-colors cursor-pointer",
+        "group relative flex flex-col gap-3 rounded-xl border border-(--color-border) p-4",
+        "hover:bg-(--color-border)/20 transition-colors cursor-pointer",
       )}
       onClick={onOpen}
     >
       {/* Delete button — top-right on hover */}
       <button
         onClick={e => { e.stopPropagation(); onDelete(); }}
-        className="absolute right-3 top-3 rounded-md p-1 opacity-0 group-hover:opacity-100 transition-opacity hover:bg-[--color-border]/50"
+        className="absolute right-3 top-3 rounded-md p-1 opacity-0 group-hover:opacity-100 transition-opacity hover:bg-(--color-border)/50"
         title="Delete workflow"
       >
         <Trash2 className="h-3.5 w-3.5 text-red-400" />
       </button>
 
       {/* Icon */}
-      <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[--color-border] bg-[--color-surface-raised]">
+      <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-(--color-border) bg-(--color-surface-raised)">
         <PatternIcon pattern={workflow.agentPattern} size={5} />
       </div>
 
       {/* Name + meta */}
       <div className="flex-1 min-w-0">
         <p className="text-sm font-semibold leading-snug line-clamp-2">{workflow.name}</p>
-        <p className="text-xs text-[--color-muted] mt-1">{patternLabel(workflow)}</p>
+        <p className="text-xs text-(--color-muted) mt-1">{patternLabel(workflow)}</p>
       </div>
 
       {/* Footer */}
-      <div className="flex items-center justify-end text-[--color-muted] group-hover:text-[--color-text] transition-colors">
+      <div className="flex items-center justify-end text-(--color-muted) group-hover:text-(--color-text) transition-colors">
         <span className="text-xs mr-1">Open</span>
         <ArrowRight className="h-3.5 w-3.5" />
       </div>

@@ -350,8 +350,8 @@ export function DownloadModal({ deposits, stocks, crypto, futures, cards, salary
 
         {/* Sections */}
         <div>
-          <p className="mb-1 text-xs text-[--color-muted]">Sections</p>
-          <div className="divide-y divide-[--color-border] rounded-xl border border-[--color-border] px-3">
+          <p className="mb-1 text-xs text-(--color-muted)">Sections</p>
+          <div className="divide-y divide-(--color-border) rounded-xl border border-(--color-border) px-3">
             {(["deposits", "stocks", "crypto", "futures", "cards", "salary"] as DownloadSection[]).map((s) => (
               <SwitchRow key={s} label={SECTION_LABELS[s]}
                 checked={sections.includes(s)} onChange={() => toggle(s)} />
@@ -361,8 +361,8 @@ export function DownloadModal({ deposits, stocks, crypto, futures, cards, salary
 
         {/* Format */}
         <div>
-          <p className="mb-1 text-xs text-[--color-muted]">Format</p>
-          <div className="flex gap-1 rounded-xl border border-[--color-border] p-1">
+          <p className="mb-1 text-xs text-(--color-muted)">Format</p>
+          <div className="flex gap-1 rounded-xl border border-(--color-border) p-1">
             <SegBtn label="Markdown (.md)" active={format === "markdown"} onClick={() => setFormat("markdown")} />
             <SegBtn label="PDF (print)"    active={format === "pdf"}      onClick={() => setFormat("pdf")} />
           </div>
@@ -370,8 +370,8 @@ export function DownloadModal({ deposits, stocks, crypto, futures, cards, salary
 
         {/* Output */}
         <div>
-          <p className="mb-1 text-xs text-[--color-muted]">Output</p>
-          <div className="flex gap-1 rounded-xl border border-[--color-border] p-1">
+          <p className="mb-1 text-xs text-(--color-muted)">Output</p>
+          <div className="flex gap-1 rounded-xl border border-(--color-border) p-1">
             <SegBtn label="Combined"       active={mode === "combined"}  onClick={() => setMode("combined")} />
             <SegBtn label="Separate files" active={mode === "separate"} onClick={() => setMode("separate")} />
           </div>

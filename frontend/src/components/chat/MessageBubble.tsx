@@ -81,7 +81,7 @@ export function MessageBubble({ message, choiceActive = false, choiceAnswer, onC
                 ? "rounded-tr-sm bg-black text-white dark:bg-white dark:text-black whitespace-pre-wrap"
                 : isError
                 ? "rounded-tl-sm bg-gray-100 text-gray-700 border border-gray-200 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-700 whitespace-pre-wrap"
-                : "rounded-tl-sm bg-[--color-surface-raised] text-inherit border border-[--color-border]",
+                : "rounded-tl-sm bg-(--color-surface-raised) text-inherit border border-(--color-border)",
             )}
           >
             {isUser || isError ? (
@@ -111,11 +111,11 @@ export function MessageBubble({ message, choiceActive = false, choiceAnswer, onC
                 href={link.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-2.5 rounded-xl border border-[--color-border] bg-[--color-surface-raised] px-3 py-2 text-sm transition-colors hover:bg-[--color-surface] group"
+                className="flex items-center gap-2.5 rounded-xl border border-(--color-border) bg-(--color-surface-raised) px-3 py-2 text-sm transition-colors hover:bg-(--color-surface) group"
               >
                 <span className={link.color}>{link.icon}</span>
                 <span className="flex-1 font-medium truncate">{link.label}</span>
-                <ExternalLink className="h-3.5 w-3.5 text-[--color-muted] group-hover:text-inherit transition-colors shrink-0" />
+                <ExternalLink className="h-3.5 w-3.5 text-(--color-muted) group-hover:text-inherit transition-colors shrink-0" />
               </a>
             ))}
           </div>
@@ -152,7 +152,7 @@ export function MessageBubble({ message, choiceActive = false, choiceAnswer, onC
         {/* Source documents */}
         {message.sources && message.sources.length > 0 && (
           <div className="w-full space-y-1.5">
-            <p className="flex items-center gap-1 text-xs text-[--color-muted]">
+            <p className="flex items-center gap-1 text-xs text-(--color-muted)">
               <ArrowRight className="h-3 w-3" />
               {message.sources.length} source{message.sources.length > 1 ? "s" : ""}
             </p>
@@ -163,7 +163,7 @@ export function MessageBubble({ message, choiceActive = false, choiceAnswer, onC
         )}
 
         {/* Timestamp */}
-        <span className="text-[10px] text-[--color-muted]">
+        <span className="text-[10px] text-(--color-muted)">
           {formatTime(message.timestamp, timezone)}
         </span>
       </div>

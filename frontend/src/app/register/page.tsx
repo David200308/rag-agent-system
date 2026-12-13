@@ -77,7 +77,7 @@ export default function RegisterPage() {
 
   if (checking) {
     return (
-      <div className="flex h-screen items-center justify-center bg-[--color-surface]">
+      <div className="flex h-screen items-center justify-center bg-(--color-surface)">
         <div className="h-6 w-6 animate-spin rounded-full border-2 border-gray-900 dark:border-gray-100 border-t-transparent" />
       </div>
     );
@@ -90,8 +90,8 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="relative flex h-screen flex-col items-center justify-center bg-[--color-surface]">
-      <div className="w-full max-w-sm rounded-2xl border border-[--color-border] bg-[--color-surface-raised] p-8 shadow-sm">
+    <div className="relative flex h-screen flex-col items-center justify-center bg-(--color-surface)">
+      <div className="w-full max-w-sm rounded-2xl border border-(--color-border) bg-(--color-surface-raised) p-8 shadow-sm">
 
         {/* Logo / title */}
         <div className="mb-8 text-center">
@@ -102,14 +102,14 @@ export default function RegisterPage() {
             </svg>
           </div>
           <h1 className="text-lg font-semibold">Register for SkyProton Agent System</h1>
-          <p className="mt-1 text-sm text-[--color-muted]">{subtitle()}</p>
+          <p className="mt-1 text-sm text-(--color-muted)">{subtitle()}</p>
         </div>
 
         {/* ── Email step ─────────────────────────────────────────────────── */}
         {step === "email" && (
           <form onSubmit={handleEmailSubmit} className="space-y-4">
             <div>
-              <label className="mb-1.5 block text-xs font-medium text-[--color-muted]">Email address</label>
+              <label className="mb-1.5 block text-xs font-medium text-(--color-muted)">Email address</label>
               <input
                 type="email"
                 autoComplete="email"
@@ -117,8 +117,8 @@ export default function RegisterPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@company.com"
-                className="w-full rounded-lg border border-[--color-border] bg-[--color-surface] px-3 py-2 text-sm outline-none
-                           placeholder:text-[--color-muted] focus:border-gray-900 focus:ring-2
+                className="w-full rounded-lg border border-(--color-border) bg-(--color-surface) px-3 py-2 text-sm outline-none
+                           placeholder:text-(--color-muted) focus:border-gray-900 focus:ring-2
                            focus:ring-gray-900/10 dark:focus:border-gray-100 dark:focus:ring-gray-100/10 transition-all"
               />
             </div>
@@ -134,7 +134,7 @@ export default function RegisterPage() {
             <button
               type="button"
               onClick={() => router.push("/login")}
-              className="w-full text-center text-xs text-[--color-muted] hover:text-current transition-colors"
+              className="w-full text-center text-xs text-(--color-muted) hover:text-current transition-colors"
             >
               Already have access? Sign in
             </button>
@@ -145,7 +145,7 @@ export default function RegisterPage() {
         {step === "code" && (
           <form onSubmit={handleCodeSubmit} className="space-y-4">
             <div>
-              <label className="mb-1.5 block text-xs font-medium text-[--color-muted]">6-digit code</label>
+              <label className="mb-1.5 block text-xs font-medium text-(--color-muted)">6-digit code</label>
               <input
                 ref={codeRef}
                 type="text"
@@ -157,8 +157,8 @@ export default function RegisterPage() {
                 value={code}
                 onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
                 placeholder="000000"
-                className="w-full rounded-lg border border-[--color-border] bg-[--color-surface] px-3 py-2 text-center
-                           font-mono text-2xl tracking-[.5em] outline-none placeholder:text-[--color-muted]
+                className="w-full rounded-lg border border-(--color-border) bg-(--color-surface) px-3 py-2 text-center
+                           font-mono text-2xl tracking-[.5em] outline-none placeholder:text-(--color-muted)
                            focus:border-gray-900 dark:border-gray-100 focus:ring-2 focus:ring-indigo-500/20 transition-all"
               />
             </div>
@@ -174,7 +174,7 @@ export default function RegisterPage() {
             <button
               type="button"
               onClick={() => { setStep("email"); setCode(""); setError(""); }}
-              className="w-full text-center text-xs text-[--color-muted] hover:text-current transition-colors"
+              className="w-full text-center text-xs text-(--color-muted) hover:text-current transition-colors"
             >
               Back — use a different email
             </button>
@@ -196,7 +196,7 @@ export default function RegisterPage() {
           </div>
         )}
       </div>
-      <p className="absolute bottom-6 pointer-events-none text-center text-xs text-[--color-muted]">
+      <p className="absolute bottom-6 pointer-events-none text-center text-xs text-(--color-muted)">
         &copy; {new Date().getFullYear()} SkyProton
       </p>
     </div>

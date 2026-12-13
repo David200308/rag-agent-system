@@ -224,7 +224,7 @@ export const TYPE_COLORS: Record<CardType, string> = {
 };
 
 export const inputCls =
-  "w-full rounded-md border border-[--color-border] bg-[--color-surface] px-3 py-1.5 text-sm outline-none focus:border-[--color-primary] focus:ring-1 focus:ring-[--color-primary]/30";
+  "w-full rounded-md border border-(--color-border) bg-(--color-surface) px-3 py-1.5 text-sm outline-none focus:border-(--color-primary) focus:ring-1 focus:ring-(--color-primary)/30";
 export const selectCls =
-  "w-full rounded-md border border-[--color-border] bg-white dark:bg-neutral-900 px-3 py-1.5 text-sm outline-none " +
-  "focus:border-[--color-primary] focus:ring-1 focus:ring-[--color-primary]/30 cursor-pointer appearance-none";
+  "w-full rounded-md border border-(--color-border) bg-white dark:bg-neutral-900 px-3 py-1.5 text-sm outline-none " +
+  "focus:border-(--color-primary) focus:ring-1 focus:ring-(--color-primary)/30 cursor-pointer appearance-none";

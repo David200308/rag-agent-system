@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import {
-  ArrowLeft, ChevronDown, ChevronRight, Download, Eye, Folder, LayoutGrid, List, Search, Tag,
+  ArrowLeft, ChevronDown, ChevronRight, Download, Eye, Folder, LayoutGrid, List, Maximize2, Minimize2, Search, Tag,
   Trash2, Upload, X,
 } from "lucide-react";
 
@@ -78,6 +78,7 @@ function PreviewModal({ tripId, file, onClose }: {
 }) {
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [error, setError]   = useState<string | null>(null);
+  const [fullscreen, setFullscreen] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -119,36 +120,41 @@ function PreviewModal({ tripId, file, onClose }: {
   }
 
   return createPortal(
-    <div className="fixed inset-0 z-[10000] flex items-center justify-center bg-black/40 backdrop-blur-sm p-4"
+    <div className={`fixed inset-0 z-[10000] flex items-center justify-center bg-black/40 backdrop-blur-sm ${fullscreen ? "" : "p-4"}`}
          onClick={onClose}>
-      <div className="flex h-[88vh] w-full max-w-4xl flex-col overflow-hidden rounded-xl border border-[--color-border] bg-[--color-surface-raised] shadow-2xl"
+      <div className={`flex w-full flex-col overflow-hidden bg-(--color-surface-raised) shadow-2xl ${fullscreen ? "h-full" : "h-[88vh] max-w-4xl rounded-xl border border-(--color-border)"}`}
            onClick={(e) => e.stopPropagation()}>
-        <div className="flex items-center justify-between gap-3 border-b border-[--color-border] px-4 py-2.5">
+        <div className="flex items-center justify-between gap-3 border-b border-(--color-border) px-4 py-2.5">
           <div className="flex min-w-0 items-center gap-2">
             <span>{TYPE_ICON[file.fileType]}</span>
             <p className="truncate text-sm font-semibold">{file.filename}</p>
             {file.category && (
-              <span className="shrink-0 rounded-full bg-[--color-primary]/10 px-2 py-0.5 text-[11px] text-[--color-primary]">
+              <span className="shrink-0 rounded-full bg-(--color-primary)/10 px-2 py-0.5 text-[11px] text-(--color-primary)">
                 {file.category}
               </span>
             )}
           </div>
           <div className="flex shrink-0 items-center gap-1">
+            <button onClick={() => setFullscreen((v) => !v)}
+                    className="rounded-md p-1.5 text-(--color-muted) hover:bg-(--color-border)/50"
+                    title={fullscreen ? "Exit full screen" : "Full screen"}>
+              {fullscreen ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
+            </button>
             <button onClick={download} disabled={!loaded}
-                    className="rounded-md p-1.5 text-[--color-muted] hover:bg-[--color-border]/50 disabled:opacity-40"
+                    className="rounded-md p-1.5 text-(--color-muted) hover:bg-(--color-border)/50 disabled:opacity-40"
                     title="Download">
               <Download className="h-4 w-4" />
             </button>
-            <button onClick={onClose} className="rounded-md p-1.5 text-[--color-muted] hover:bg-[--color-border]/50"
+            <button onClick={onClose} className="rounded-md p-1.5 text-(--color-muted) hover:bg-(--color-border)/50"
                     title="Close">
               <X className="h-4 w-4" />
             </button>
           </div>
         </div>
 
-        <div className="min-h-0 flex-1 overflow-auto bg-[--color-surface]">
+        <div className="min-h-0 flex-1 overflow-auto bg-(--color-surface)">
           {error && <p className="p-6 text-sm text-red-500">{error}</p>}
-          {!error && !loaded && <p className="p-6 text-sm text-[--color-muted]">Loading…</p>}
+          {!error && !loaded && <p className="p-6 text-sm text-(--color-muted)">Loading…</p>}
           {loaded?.kind === "pdf" && (
             <iframe src={loaded.url} title={file.filename} className="h-full w-full border-0" />
           )}
@@ -171,7 +177,7 @@ function PreviewModal({ tripId, file, onClose }: {
                     <a href={href} target="_blank" rel="noopener noreferrer nofollow">{children}</a>
                   ),
                   // Don't fetch remote images from an uploaded doc; show the alt text instead.
-                  img: ({ alt }) => <span className="text-[--color-muted]">[image{alt ? `: ${alt}` : ""}]</span>,
+                  img: ({ alt }) => <span className="text-(--color-muted)">[image{alt ? `: ${alt}` : ""}]</span>,
                 }}
               >
                 {loaded.text}
@@ -214,7 +220,7 @@ function CategoryEditor({ value, suggestionsId, onSave, onCancel }: {
         if (e.key === "Enter") finish(true);
         if (e.key === "Escape") { e.stopPropagation(); finish(false); }
       }}
-      className="w-40 rounded-md border border-[--color-border] bg-[--color-surface] px-2 py-0.5 text-xs outline-none focus:border-[--color-primary]"
+      className="w-40 rounded-md border border-(--color-border) bg-(--color-surface) px-2 py-0.5 text-xs outline-none focus:border-(--color-primary)"
     />
   );
 }
@@ -223,7 +229,7 @@ function CategoryEditor({ value, suggestionsId, onSave, onCancel }: {
 
 type ViewMode = "grid" | "list";
 
-const iconBtn = "rounded-md p-1.5 text-[--color-muted] hover:bg-[--color-border]/50";
+const iconBtn = "rounded-md p-1.5 text-(--color-muted) hover:bg-(--color-border)/50";
 
 function FolderGlyph({ className = "h-12 w-12" }: { className?: string }) {
   return <Folder className={`${className} fill-sky-400/80 text-sky-500`} strokeWidth={1.25} />;
@@ -412,13 +418,13 @@ export function TravelFilesTab({ tripId, readOnly = false }: { tripId: string; r
 
   // ── pieces ───────────────────────────────────────────────────────────────
 
-  const PILL_SET   = "rounded-full bg-[--color-primary]/10 px-2 py-0.5 text-[--color-primary] hover:bg-[--color-primary]/20";
-  const PILL_EMPTY = "rounded-full border border-dashed border-[--color-border] px-2 py-0.5 hover:border-[--color-primary]/50";
+  const PILL_SET   = "rounded-full bg-(--color-primary)/10 px-2 py-0.5 text-(--color-primary) hover:bg-(--color-primary)/20";
+  const PILL_EMPTY = "rounded-full border border-dashed border-(--color-border) px-2 py-0.5 hover:border-(--color-primary)/50";
 
   function categoryPill(f: TravelFile) {
     if (readOnly) {
       return f.category
-        ? <span className="rounded-full bg-[--color-primary]/10 px-2 py-0.5 text-[--color-primary]">{f.category}</span>
+        ? <span className="rounded-full bg-(--color-primary)/10 px-2 py-0.5 text-(--color-primary)">{f.category}</span>
         : null;
     }
     if (editingId === f.id) {
@@ -446,7 +452,7 @@ export function TravelFilesTab({ tripId, readOnly = false }: { tripId: string; r
       </button>
       {!readOnly && (
         <button onClick={(e) => { e.stopPropagation(); void remove(f); }} title="Delete"
-                className="rounded-md p-1.5 text-[--color-muted] hover:bg-red-500/10 hover:text-red-500">
+                className="rounded-md p-1.5 text-(--color-muted) hover:bg-red-500/10 hover:text-red-500">
           <Trash2 className="h-3.5 w-3.5" />
         </button>
       )}
@@ -455,20 +461,20 @@ export function TravelFilesTab({ tripId, readOnly = false }: { tripId: string; r
 
   const fileRow = (f: TravelFile, indent = false, showCategory = true) => (
     <li key={f.id} {...fileDragProps(f)}
-        className={`flex items-center gap-3 py-2 pr-3 ${indent ? "pl-10" : "pl-3"} hover:bg-[--color-border]/20`}>
+        className={`flex items-center gap-3 py-2 pr-3 ${indent ? "pl-10" : "pl-3"} hover:bg-(--color-border)/20`}>
       <span className="text-base">{TYPE_ICON[f.fileType]}</span>
       <div className="min-w-0 flex-1">
         <button onClick={() => setPreview(f)}
-                className="block max-w-full truncate text-left text-sm font-medium hover:text-[--color-primary]">
+                className="block max-w-full truncate text-left text-sm font-medium hover:text-(--color-primary)">
           {f.filename}
         </button>
-        <div className="mt-0.5 flex items-center gap-2 text-[11px] text-[--color-muted]">
+        <div className="mt-0.5 flex items-center gap-2 text-[11px] text-(--color-muted)">
           {showCategory && categoryPill(f)}
           <span>{formatSize(f.sizeBytes)}</span>
           <span>{new Date(f.createdAt).toLocaleDateString()}</span>
           {!showCategory && editingId === f.id && categoryPill(f)}
           {!showCategory && editingId !== f.id && !readOnly && (
-            <button onClick={() => setEditingId(f.id)} className="hover:text-[--color-primary]"
+            <button onClick={() => setEditingId(f.id)} className="hover:text-(--color-primary)"
                     title="Move to another folder">
               Move…
             </button>
@@ -482,14 +488,14 @@ export function TravelFilesTab({ tripId, readOnly = false }: { tripId: string; r
   const fileTile = (f: TravelFile) => (
     <div key={f.id} {...fileDragProps(f)}
          onClick={() => setPreview(f)}
-         className="group relative flex cursor-pointer flex-col items-center gap-1.5 rounded-lg p-2 text-center hover:bg-[--color-border]/30">
+         className="group relative flex cursor-pointer flex-col items-center gap-1.5 rounded-lg p-2 text-center hover:bg-(--color-border)/30">
       <span className="text-4xl leading-none">{TYPE_ICON[f.fileType]}</span>
       <p className="line-clamp-2 w-full break-words text-xs" title={f.filename}>{f.filename}</p>
-      <p className="text-[10px] text-[--color-muted]">{formatSize(f.sizeBytes)}</p>
+      <p className="text-[10px] text-(--color-muted)">{formatSize(f.sizeBytes)}</p>
       {editingId === f.id ? (
         <div onClick={(e) => e.stopPropagation()}>{categoryPill(f)}</div>
       ) : (
-        <div className="absolute right-1 top-1 hidden items-center rounded-md bg-[--color-surface-raised] shadow-sm group-hover:flex">
+        <div className="absolute right-1 top-1 hidden items-center rounded-md bg-(--color-surface-raised) shadow-sm group-hover:flex">
           {!readOnly && (
             <button onClick={(e) => { e.stopPropagation(); setEditingId(f.id); }} title="Move to folder"
                     className={iconBtn}>
@@ -501,7 +507,7 @@ export function TravelFilesTab({ tripId, readOnly = false }: { tripId: string; r
           </button>
           {!readOnly && (
             <button onClick={(e) => { e.stopPropagation(); void remove(f); }} title="Delete"
-                    className="rounded-md p-1.5 text-[--color-muted] hover:bg-red-500/10 hover:text-red-500">
+                    className="rounded-md p-1.5 text-(--color-muted) hover:bg-red-500/10 hover:text-red-500">
               <Trash2 className="h-3.5 w-3.5" />
             </button>
           )}
@@ -514,11 +520,11 @@ export function TravelFilesTab({ tripId, readOnly = false }: { tripId: string; r
     <div key={`folder:${name}`} {...dropProps(name, name)}
          onClick={() => enterFolder(name)}
          className={`flex cursor-pointer flex-col items-center gap-1.5 rounded-lg p-2 text-center transition-colors ${
-           dropFolder === name ? "bg-[--color-primary]/15 ring-2 ring-[--color-primary]" : "hover:bg-[--color-border]/30"
+           dropFolder === name ? "bg-(--color-primary)/15 ring-2 ring-(--color-primary)" : "hover:bg-(--color-border)/30"
          }`}>
       <FolderGlyph />
       <p className="line-clamp-2 w-full break-words text-xs font-medium" title={name}>{name}</p>
-      <p className="text-[10px] text-[--color-muted]">{count} item{count !== 1 ? "s" : ""}</p>
+      <p className="text-[10px] text-(--color-muted)">{count} item{count !== 1 ? "s" : ""}</p>
     </div>
   );
 
@@ -543,7 +549,7 @@ export function TravelFilesTab({ tripId, readOnly = false }: { tripId: string; r
 
   function renderList() {
     return (
-      <ul className="divide-y divide-[--color-border] rounded-lg border border-[--color-border]">
+      <ul className="divide-y divide-(--color-border) rounded-lg border border-(--color-border)">
         {folders.map((folder) => {
           const open = expanded.has(folder.name);
           return (
@@ -551,19 +557,19 @@ export function TravelFilesTab({ tripId, readOnly = false }: { tripId: string; r
               <div {...dropProps(folder.name, folder.name)}
                    onClick={() => toggleExpanded(folder.name)}
                    className={`flex cursor-pointer select-none items-center gap-2 px-3 py-2 ${
-                     dropFolder === folder.name ? "bg-[--color-primary]/15" : "hover:bg-[--color-border]/20"
+                     dropFolder === folder.name ? "bg-(--color-primary)/15" : "hover:bg-(--color-border)/20"
                    }`}>
                 {open
-                  ? <ChevronDown className="h-3.5 w-3.5 text-[--color-muted]" />
-                  : <ChevronRight className="h-3.5 w-3.5 text-[--color-muted]" />}
+                  ? <ChevronDown className="h-3.5 w-3.5 text-(--color-muted)" />
+                  : <ChevronRight className="h-3.5 w-3.5 text-(--color-muted)" />}
                 <FolderGlyph className="h-5 w-5" />
                 <span className="flex-1 truncate text-sm font-medium">{folder.name}</span>
-                <span className="text-[11px] text-[--color-muted]">
+                <span className="text-[11px] text-(--color-muted)">
                   {folder.files.length} item{folder.files.length !== 1 ? "s" : ""}
                 </span>
               </div>
               {open && (
-                <ul className="divide-y divide-[--color-border]/60 border-t border-[--color-border]/60">
+                <ul className="divide-y divide-(--color-border)/60 border-t border-(--color-border)/60">
                   {folder.files.map((f) => fileRow(f, true, false))}
                 </ul>
               )}
@@ -577,12 +583,12 @@ export function TravelFilesTab({ tripId, readOnly = false }: { tripId: string; r
 
   function renderSearchResults() {
     if (results.length === 0) {
-      return <p className="py-8 text-center text-sm text-[--color-muted]">No files match “{query.trim()}”.</p>;
+      return <p className="py-8 text-center text-sm text-(--color-muted)">No files match “{query.trim()}”.</p>;
     }
     return (
       <div className="space-y-1.5">
-        <p className="text-[11px] text-[--color-muted]">{results.length} result{results.length === 1 ? "" : "s"}</p>
-        <ul className="divide-y divide-[--color-border] rounded-lg border border-[--color-border]">
+        <p className="text-[11px] text-(--color-muted)">{results.length} result{results.length === 1 ? "" : "s"}</p>
+        <ul className="divide-y divide-(--color-border) rounded-lg border border-(--color-border)">
           {results.map((f) => fileRow(f))}
         </ul>
       </div>
@@ -591,13 +597,13 @@ export function TravelFilesTab({ tripId, readOnly = false }: { tripId: string; r
 
   function renderContent() {
     if (loading) {
-      return <p className="py-8 text-center text-sm text-[--color-muted]">Loading…</p>;
+      return <p className="py-8 text-center text-sm text-(--color-muted)">Loading…</p>;
     }
     if (files.length === 0) {
       return (
         <div className="flex flex-col items-center gap-2 py-10 text-center">
           <span className="text-3xl opacity-40">📎</span>
-          <p className="text-sm text-[--color-muted]">
+          <p className="text-sm text-(--color-muted)">
             {readOnly
               ? "No files have been added to this trip yet."
               : "No files yet — upload tickets, bookings or itineraries. Give them a category to group them into folders."}
@@ -612,8 +618,8 @@ export function TravelFilesTab({ tripId, readOnly = false }: { tripId: string; r
   const viewBtn = (v: ViewMode, Icon: typeof List, label: string) => (
     <button onClick={() => changeView(v)} title={label}
             className={`rounded-md p-1.5 ${view === v
-              ? "bg-[--color-primary]/10 text-[--color-primary]"
-              : "text-[--color-muted] hover:bg-[--color-border]/50"}`}>
+              ? "bg-(--color-primary)/10 text-(--color-primary)"
+              : "text-(--color-muted) hover:bg-(--color-border)/50"}`}>
       <Icon className="h-4 w-4" />
     </button>
   );
@@ -635,34 +641,34 @@ export function TravelFilesTab({ tripId, readOnly = false }: { tripId: string; r
 
       {/* Upload */}
       {readOnly ? (
-        <p className="rounded-md bg-[--color-border]/40 px-3 py-1.5 text-xs text-[--color-muted]">
+        <p className="rounded-md bg-(--color-border)/40 px-3 py-1.5 text-xs text-(--color-muted)">
           View only — you can preview and download these files.
         </p>
       ) : (
       <div className={`rounded-lg border border-dashed p-3 transition-colors ${
-             dragOver ? "border-[--color-primary] bg-[--color-primary]/5" : "border-[--color-border]"
+             dragOver ? "border-(--color-primary) bg-(--color-primary)/5" : "border-(--color-border)"
            }`}>
         <div className="flex flex-wrap items-center gap-2">
           <button
             onClick={() => inputRef.current?.click()}
             disabled={uploading}
-            className="flex items-center gap-1.5 rounded-md bg-[--color-primary] px-3 py-1.5 text-xs font-medium text-white disabled:opacity-50"
+            className="flex items-center gap-1.5 rounded-md bg-(--color-primary) px-3 py-1.5 text-xs font-medium text-white disabled:opacity-50"
           >
             <Upload className="h-3.5 w-3.5" />
             {uploading ? "Uploading…" : "Upload files"}
           </button>
           <div className="flex items-center gap-1.5">
-            <Tag className="h-3.5 w-3.5 text-[--color-muted]" />
+            <Tag className="h-3.5 w-3.5 text-(--color-muted)" />
             <input
               list={suggestionsId}
               value={uploadCat}
               maxLength={64}
               onChange={(e) => setUploadCat(e.target.value)}
               placeholder="Folder / category (optional)"
-              className="w-52 rounded-md border border-[--color-border] bg-[--color-surface] px-2 py-1 text-xs outline-none focus:border-[--color-primary]"
+              className="w-52 rounded-md border border-(--color-border) bg-(--color-surface) px-2 py-1 text-xs outline-none focus:border-(--color-primary)"
             />
           </div>
-          <p className="text-[11px] text-[--color-muted]">
+          <p className="text-[11px] text-(--color-muted)">
             or drop here · PDF, HTML, Markdown, TXT · max 8 MB each · not visible to chat
           </p>
         </div>
@@ -688,34 +694,34 @@ export function TravelFilesTab({ tripId, readOnly = false }: { tripId: string; r
                 <ArrowLeft className="h-4 w-4" />
               </button>
               <button {...dropProps(null, "__root__")} onClick={() => enterFolder(null)}
-                      className={`rounded px-1 ${openFolder ? "text-[--color-muted] hover:text-[--color-primary]" : "font-semibold"} ${
-                        dropFolder === "__root__" ? "bg-[--color-primary]/15" : ""}`}>
+                      className={`rounded px-1 ${openFolder ? "text-(--color-muted) hover:text-(--color-primary)" : "font-semibold"} ${
+                        dropFolder === "__root__" ? "bg-(--color-primary)/15" : ""}`}>
                 All files
               </button>
               {openFolder && (
                 <>
-                  <ChevronRight className="h-3.5 w-3.5 shrink-0 text-[--color-muted]" />
+                  <ChevronRight className="h-3.5 w-3.5 shrink-0 text-(--color-muted)" />
                   <span className="truncate font-semibold">{openFolder}</span>
                 </>
               )}
             </div>
           )}
           <div className="relative min-w-0 flex-1">
-            <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[--color-muted]" />
+            <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-(--color-muted)" />
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search file name or category…"
-              className="w-full rounded-md border border-[--color-border] bg-[--color-surface] py-1.5 pl-8 pr-8 text-sm outline-none focus:border-[--color-primary]"
+              className="w-full rounded-md border border-(--color-border) bg-(--color-surface) py-1.5 pl-8 pr-8 text-sm outline-none focus:border-(--color-primary)"
             />
             {query && (
               <button onClick={() => setQuery("")}
-                      className="absolute right-2 top-1/2 -translate-y-1/2 text-[--color-muted]">
+                      className="absolute right-2 top-1/2 -translate-y-1/2 text-(--color-muted)">
                 <X className="h-3.5 w-3.5" />
               </button>
             )}
           </div>
-          <div className="flex shrink-0 items-center rounded-md border border-[--color-border] p-0.5">
+          <div className="flex shrink-0 items-center rounded-md border border-(--color-border) p-0.5">
             {viewBtn("grid", LayoutGrid, "Icons")}
             {viewBtn("list", List, "List")}
           </div>
@@ -726,7 +732,7 @@ export function TravelFilesTab({ tripId, readOnly = false }: { tripId: string; r
       {renderContent()}
 
       {files.length > 0 && !q && !readOnly && (
-        <p className="text-[11px] text-[--color-muted]">
+        <p className="text-[11px] text-(--color-muted)">
           Tip: drag a file onto a folder to move it{view === "grid" ? " (or onto “All files” to un-file it)" : ""}.
         </p>
       )}

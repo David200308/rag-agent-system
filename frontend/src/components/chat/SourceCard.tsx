@@ -18,26 +18,26 @@ export function SourceCard({ doc, index }: SourceCardProps) {
     scorePercent >= 85 ? "success" : scorePercent >= 70 ? "warning" : "default";
 
   return (
-    <div className="rounded-lg border border-[--color-border] bg-[--color-surface-raised] text-sm overflow-hidden">
+    <div className="rounded-lg border border-(--color-border) bg-(--color-surface-raised) text-sm overflow-hidden">
       <button
         onClick={() => setExpanded((v) => !v)}
-        className="flex w-full items-center gap-2 px-3 py-2 text-left hover:bg-[--color-border]/30 transition-colors"
+        className="flex w-full items-center gap-2 px-3 py-2 text-left hover:bg-(--color-border)/30 transition-colors"
       >
-        <FileText className="h-3.5 w-3.5 shrink-0 text-[--color-muted]" />
+        <FileText className="h-3.5 w-3.5 shrink-0 text-(--color-muted)" />
         <span className="flex-1 truncate font-medium text-xs">[{index + 1}] {doc.source}</span>
         <Badge variant={scoreVariant}>{scorePercent}%</Badge>
         {doc.category && (
           <Badge variant="info">{doc.category}</Badge>
         )}
         {expanded ? (
-          <ChevronUp className="h-3.5 w-3.5 text-[--color-muted]" />
+          <ChevronUp className="h-3.5 w-3.5 text-(--color-muted)" />
         ) : (
-          <ChevronDown className="h-3.5 w-3.5 text-[--color-muted]" />
+          <ChevronDown className="h-3.5 w-3.5 text-(--color-muted)" />
         )}
       </button>
 
       {expanded && (
-        <div className="border-t border-[--color-border] px-3 py-2 text-xs text-[--color-muted] leading-relaxed">
+        <div className="border-t border-(--color-border) px-3 py-2 text-xs text-(--color-muted) leading-relaxed">
           <p>{doc.content}</p>
           {doc.source.startsWith("http") && (
             <a

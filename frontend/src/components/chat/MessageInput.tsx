@@ -86,7 +86,7 @@ function ToggleChip({
         "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition-colors",
         active
           ? "border-gray-900 bg-gray-900 text-white dark:border-gray-100 dark:bg-gray-100 dark:text-black"
-          : "border-[--color-border] bg-transparent text-[--color-muted] hover:border-gray-400 hover:text-inherit",
+          : "border-(--color-border) bg-transparent text-(--color-muted) hover:border-gray-400 hover:text-inherit",
       )}
     >
       {icon}
@@ -151,29 +151,29 @@ function SkillPickerDropdown({
   return (
     <div
       ref={ref}
-      className="absolute bottom-full right-0 z-50 mb-1 w-56 overflow-hidden rounded-xl border border-[--color-border] bg-white shadow-xl dark:bg-zinc-900"
+      className="absolute bottom-full right-0 z-50 mb-1 w-56 overflow-hidden rounded-xl border border-(--color-border) bg-white shadow-xl dark:bg-zinc-900"
     >
-      <p className="px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wide text-[--color-muted]">
+      <p className="px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wide text-(--color-muted)">
         Attach Skills
       </p>
       {skills.length === 0 ? (
-        <p className="px-3 pb-3 text-xs text-[--color-muted]">
+        <p className="px-3 pb-3 text-xs text-(--color-muted)">
           No skills uploaded yet.
         </p>
       ) : (
         <>
           <div className="relative px-2 pb-1.5">
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-3 w-3 text-[--color-muted] pointer-events-none" />
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-3 w-3 text-(--color-muted) pointer-events-none" />
             <input
               autoFocus
               value={filter}
               onChange={(e) => setFilter(e.target.value)}
               placeholder="Search skills…"
-              className="w-full rounded-md border border-[--color-border] bg-transparent py-1 pl-7 pr-2 text-xs focus:outline-none focus:ring-1 focus:ring-gray-900 dark:focus:ring-gray-100"
+              className="w-full rounded-md border border-(--color-border) bg-transparent py-1 pl-7 pr-2 text-xs focus:outline-none focus:ring-1 focus:ring-gray-900 dark:focus:ring-gray-100"
             />
           </div>
           {filtered.length === 0 ? (
-            <p className="px-3 pb-3 text-xs text-[--color-muted]">
+            <p className="px-3 pb-3 text-xs text-(--color-muted)">
               No skills match &ldquo;{filter}&rdquo;
             </p>
           ) : (
@@ -186,8 +186,8 @@ function SkillPickerDropdown({
                 type="button"
                 onClick={() => onToggle(skill)}
                 className={cn(
-                  "flex w-full items-center gap-2.5 px-3 py-2 text-left text-sm transition-colors hover:bg-[--color-surface-raised]",
-                  checked && "bg-[--color-surface-raised]",
+                  "flex w-full items-center gap-2.5 px-3 py-2 text-left text-sm transition-colors hover:bg-(--color-surface-raised)",
+                  checked && "bg-(--color-surface-raised)",
                 )}
               >
                 <span
@@ -195,7 +195,7 @@ function SkillPickerDropdown({
                     "flex h-4 w-4 shrink-0 items-center justify-center rounded border",
                     checked
                       ? "border-amber-500 bg-amber-500"
-                      : "border-[--color-border]",
+                      : "border-(--color-border)",
                   )}
                 >
                   {checked && (
@@ -217,7 +217,7 @@ function SkillPickerDropdown({
                 <Zap
                   className={cn(
                     "h-3.5 w-3.5 shrink-0",
-                    checked ? "text-amber-500" : "text-[--color-muted]",
+                    checked ? "text-amber-500" : "text-(--color-muted)",
                   )}
                 />
                 <span className="truncate">{skill.name}</span>
@@ -396,12 +396,12 @@ export function MessageInput({ onSend, disabled = false, onStop, ref }: MessageI
   // ── render ───────────────────────────────────────────────────────────────────
 
   return (
-    <div className="border-t border-[--color-border] bg-[--color-surface] p-4">
+    <div className="border-t border-(--color-border) bg-(--color-surface) p-4">
       {/* Controls row */}
-      <div className="mb-3 flex flex-wrap items-center gap-3 rounded-lg border border-[--color-border] bg-[--color-surface-raised] px-3 py-2 text-sm">
+      <div className="mb-3 flex flex-wrap items-center gap-3 rounded-lg border border-(--color-border) bg-(--color-surface-raised) px-3 py-2 text-sm">
         {/* Source toggles */}
         <div className="flex items-center gap-2">
-          <span className="text-xs text-[--color-muted]">Sources:</span>
+          <span className="text-xs text-(--color-muted)">Sources:</span>
           <ToggleChip
             icon={<Database className="h-3 w-3" />}
             label="Knowledge Base"
@@ -419,8 +419,8 @@ export function MessageInput({ onSend, disabled = false, onStop, ref }: MessageI
         {/* Top-K — only meaningful (and shown) when Knowledge Base is enabled */}
         {useKnowledgeBase && (
           <>
-            <span className="hidden h-4 w-px bg-[--color-border] sm:block" />
-            <label className="flex items-center gap-2 text-[--color-muted]">
+            <span className="hidden h-4 w-px bg-(--color-border) sm:block" />
+            <label className="flex items-center gap-2 text-(--color-muted)">
               Top-K
               <input
                 type="number"
@@ -428,17 +428,17 @@ export function MessageInput({ onSend, disabled = false, onStop, ref }: MessageI
                 max={20}
                 value={topK}
                 onChange={(e) => setTopK(Number(e.target.value))}
-                className="w-14 rounded border border-[--color-border] bg-[--color-surface] px-2 py-0.5 text-center text-sm focus:outline-none focus:ring-1 focus:ring-gray-900 dark:focus:ring-gray-100"
+                className="w-14 rounded border border-(--color-border) bg-(--color-surface) px-2 py-0.5 text-center text-sm focus:outline-none focus:ring-1 focus:ring-gray-900 dark:focus:ring-gray-100"
               />
             </label>
           </>
         )}
 
-        <span className="hidden h-4 w-px bg-[--color-border] sm:block" />
+        <span className="hidden h-4 w-px bg-(--color-border) sm:block" />
 
         {/* Skill chips + picker */}
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="text-xs text-[--color-muted]">Skills:</span>
+          <span className="text-xs text-(--color-muted)">Skills:</span>
 
           {selectedSkills.map((skill) => (
             <SkillChip
@@ -457,7 +457,7 @@ export function MessageInput({ onSend, disabled = false, onStop, ref }: MessageI
                 "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium transition-colors",
                 showSkillPicker
                   ? "border-amber-500 bg-amber-50 text-amber-700 dark:bg-amber-950 dark:text-amber-300"
-                  : "border-[--color-border] text-[--color-muted] hover:border-amber-400 hover:text-amber-600",
+                  : "border-(--color-border) text-(--color-muted) hover:border-amber-400 hover:text-amber-600",
               )}
               title="Select skills to attach"
             >
@@ -477,11 +477,11 @@ export function MessageInput({ onSend, disabled = false, onStop, ref }: MessageI
           </div>
         </div>
 
-        <span className="hidden h-4 w-px bg-[--color-border] sm:block" />
+        <span className="hidden h-4 w-px bg-(--color-border) sm:block" />
 
         {/* File attachments — this turn only, not saved to the knowledge base */}
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="text-xs text-[--color-muted]">Files:</span>
+          <span className="text-xs text-(--color-muted)">Files:</span>
 
           {attachments.map((file, i) => (
             <AttachmentChip
@@ -508,7 +508,7 @@ export function MessageInput({ onSend, disabled = false, onStop, ref }: MessageI
             type="button"
             onClick={() => fileInputRef.current?.click()}
             disabled={attachments.length >= MAX_ATTACHMENTS}
-            className="inline-flex items-center gap-1 rounded-full border border-[--color-border] px-2 py-0.5 text-xs font-medium text-[--color-muted] transition-colors hover:border-sky-400 hover:text-sky-600 disabled:opacity-40 disabled:hover:border-[--color-border] disabled:hover:text-[--color-muted]"
+            className="inline-flex items-center gap-1 rounded-full border border-(--color-border) px-2 py-0.5 text-xs font-medium text-(--color-muted) transition-colors hover:border-sky-400 hover:text-sky-600 disabled:opacity-40 disabled:hover:border-(--color-border) disabled:hover:text-(--color-muted)"
             title={`Attach up to ${MAX_ATTACHMENTS} files (this reply only)`}
           >
             <Paperclip className="h-3 w-3" />
@@ -529,7 +529,7 @@ export function MessageInput({ onSend, disabled = false, onStop, ref }: MessageI
           />
         )}
 
-        <div className="flex items-center gap-2 rounded-xl border border-[--color-border] bg-[--color-surface-raised] px-3 py-2 focus-within:border-gray-900 dark:focus-within:border-gray-100">
+        <div className="flex items-center gap-2 rounded-xl border border-(--color-border) bg-(--color-surface-raised) px-3 py-2 focus-within:border-gray-900 dark:focus-within:border-gray-100">
           <textarea
             ref={textareaRef}
             value={text}
@@ -541,7 +541,7 @@ export function MessageInput({ onSend, disabled = false, onStop, ref }: MessageI
             disabled={disabled}
             className={cn(
               "flex-1 resize-none bg-transparent text-sm focus:outline-none disabled:opacity-50",
-              "placeholder:text-[--color-muted]",
+              "placeholder:text-(--color-muted)",
             )}
           />
           <div className="flex shrink-0 items-center gap-1">
@@ -562,7 +562,7 @@ export function MessageInput({ onSend, disabled = false, onStop, ref }: MessageI
         </div>
       </div>
 
-      <p className="mt-1.5 hidden text-center text-[10px] text-[--color-muted] sm:block">
+      <p className="mt-1.5 hidden text-center text-[10px] text-(--color-muted) sm:block">
         Enter to send · Shift+Enter for newline · / for commands
       </p>
     </div>

@@ -53,7 +53,7 @@ function PermissionSelect({ value, onChange, disabled }: {
       value={value}
       disabled={disabled}
       onChange={(e) => onChange(e.target.value as SharePermission)}
-      className="rounded-md border border-[--color-border] bg-white px-2 py-1 text-xs outline-none focus:border-[--color-primary] dark:bg-neutral-900"
+      className="rounded-md border border-(--color-border) bg-white px-2 py-1 text-xs outline-none focus:border-(--color-primary) dark:bg-neutral-900"
     >
       <option value="READ">{PERMISSION_LABEL.READ}</option>
       <option value="WRITE">{PERMISSION_LABEL.WRITE}</option>
@@ -71,7 +71,7 @@ function SectionSwitches({ value, onChange, disabled }: {
     <div className="grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-4">
       <label className="flex items-center gap-2 text-xs" title="Detail and Transport are always shared">
         <Switch checked disabled label="Basic info" />
-        <span className="flex items-center gap-1 text-[--color-muted]">
+        <span className="flex items-center gap-1 text-(--color-muted)">
           Basic info <Lock className="h-3 w-3" />
         </span>
       </label>
@@ -167,20 +167,20 @@ export function TripShareModal({ tripId, tripTitle, onClose }: {
   return createPortal(
     <div className="fixed inset-0 z-[10001] flex items-center justify-center p-4">
       <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" onClick={onClose} />
-      <div className="relative flex max-h-[90vh] w-full max-w-xl flex-col overflow-hidden rounded-xl border border-[--color-border] bg-[--color-surface-raised] shadow-2xl">
-        <div className="flex items-start justify-between gap-3 border-b border-[--color-border] px-5 py-4">
+      <div className="relative flex max-h-[90vh] w-full max-w-xl flex-col overflow-hidden rounded-xl border border-(--color-border) bg-(--color-surface-raised) shadow-2xl">
+        <div className="flex items-start justify-between gap-3 border-b border-(--color-border) px-5 py-4">
           <div className="min-w-0">
             <h2 className="text-sm font-semibold">Share trip</h2>
-            <p className="mt-0.5 truncate text-xs text-[--color-muted]">{tripTitle}</p>
+            <p className="mt-0.5 truncate text-xs text-(--color-muted)">{tripTitle}</p>
           </div>
-          <button onClick={onClose} className="rounded-md p-1 text-[--color-muted] hover:bg-[--color-border]/50">
+          <button onClick={onClose} className="rounded-md p-1 text-(--color-muted) hover:bg-(--color-border)/50">
             <X className="h-4 w-4" />
           </button>
         </div>
 
         <div className="flex-1 space-y-5 overflow-y-auto px-5 py-4">
           {/* Add person */}
-          <form onSubmit={add} className="space-y-3 rounded-lg border border-[--color-border] bg-[--color-surface] p-3">
+          <form onSubmit={add} className="space-y-3 rounded-lg border border-(--color-border) bg-(--color-surface) p-3">
             <div className="flex flex-wrap items-center gap-2">
               <input
                 type="email"
@@ -188,19 +188,19 @@ export function TripShareModal({ tripId, tripTitle, onClose }: {
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="Email of a registered user"
                 maxLength={255}
-                className="min-w-0 flex-1 rounded-md border border-[--color-border] bg-[--color-surface-raised] px-3 py-1.5 text-sm outline-none focus:border-[--color-primary]"
+                className="min-w-0 flex-1 rounded-md border border-(--color-border) bg-(--color-surface-raised) px-3 py-1.5 text-sm outline-none focus:border-(--color-primary)"
               />
               <PermissionSelect value={permission} onChange={setPermission} />
               <button
                 type="submit"
                 disabled={adding || !email.trim()}
-                className="flex items-center gap-1.5 rounded-md bg-[--color-primary] px-3 py-1.5 text-xs font-medium text-white disabled:opacity-50"
+                className="flex items-center gap-1.5 rounded-md bg-(--color-primary) px-3 py-1.5 text-xs font-medium text-white disabled:opacity-50"
               >
                 <UserPlus className="h-3.5 w-3.5" /> {adding ? "Sharing…" : "Share"}
               </button>
             </div>
             <SectionSwitches value={sections} onChange={(s, v) => setSections((p) => ({ ...p, [s]: v }))} />
-            <p className="text-[11px] text-[--color-muted]">
+            <p className="text-[11px] text-(--color-muted)">
               Basic info (Detail + Transport) is always shared. “Can view &amp; edit” lets them change the trip
               and any section you switch on — they can never delete the trip, re-share it or change Allow Chat.
             </p>
@@ -215,24 +215,24 @@ export function TripShareModal({ tripId, tripTitle, onClose }: {
 
           {/* People with access */}
           <div className="space-y-2">
-            <p className="text-[11px] font-semibold uppercase tracking-wide text-[--color-muted]">People with access</p>
+            <p className="text-[11px] font-semibold uppercase tracking-wide text-(--color-muted)">People with access</p>
             {loading ? (
-              <p className="text-xs text-[--color-muted]">Loading…</p>
+              <p className="text-xs text-(--color-muted)">Loading…</p>
             ) : shares.length === 0 ? (
-              <p className="text-xs text-[--color-muted]">Only you can see this trip.</p>
+              <p className="text-xs text-(--color-muted)">Only you can see this trip.</p>
             ) : (
-              <ul className="divide-y divide-[--color-border] rounded-lg border border-[--color-border]">
+              <ul className="divide-y divide-(--color-border) rounded-lg border border-(--color-border)">
                 {shares.map((s) => (
                   <li key={s.id} className="space-y-2.5 px-3 py-3">
                     <div className="flex items-center gap-2">
-                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[--color-primary]/10 text-xs font-semibold uppercase text-[--color-primary]">
+                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-(--color-primary)/10 text-xs font-semibold uppercase text-(--color-primary)">
                         {s.granteeEmail.charAt(0)}
                       </span>
                       <span className="min-w-0 flex-1 truncate text-sm">{s.granteeEmail}</span>
                       <PermissionSelect value={s.permission} disabled={busyId === s.id}
                                         onChange={(v) => void patch(s, { permission: v })} />
                       <button onClick={() => void remove(s)} disabled={busyId === s.id} title="Stop sharing"
-                              className="rounded-md p-1.5 text-[--color-muted] hover:bg-red-500/10 hover:text-red-500 disabled:opacity-40">
+                              className="rounded-md p-1.5 text-(--color-muted) hover:bg-red-500/10 hover:text-red-500 disabled:opacity-40">
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
                     </div>

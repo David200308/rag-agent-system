@@ -82,7 +82,7 @@ function HtmlPreview({ source }: { source: string }) {
   return (
     <>
       {/* Code block with "Preview" button */}
-      <div className="rounded-lg border border-[--color-border] overflow-hidden my-2">
+      <div className="rounded-lg border border-(--color-border) overflow-hidden my-2">
         <div className="flex items-center justify-between bg-gray-950 px-4 py-1.5">
           <span className="text-[10px] font-semibold text-gray-400 uppercase tracking-wide">HTML</span>
           <button
@@ -311,8 +311,8 @@ export function MarkdownContent({ content, className, compact }: MarkdownContent
           th({ children }) {
             return (
               <th className={cn(
-                "border border-[--color-border] px-2 py-1 text-left font-semibold",
-                !compact && "bg-[--color-surface-raised]",
+                "border border-(--color-border) px-2 py-1 text-left font-semibold",
+                !compact && "bg-(--color-surface-raised)",
               )}>
                 {children}
               </th>
@@ -320,14 +320,14 @@ export function MarkdownContent({ content, className, compact }: MarkdownContent
           },
           td({ children }) {
             return (
-              <td className="border border-[--color-border] px-2 py-1">{children}</td>
+              <td className="border border-(--color-border) px-2 py-1">{children}</td>
             );
           },
           blockquote({ children }) {
             return (
               <blockquote className={cn(
-                "border-l-2 pl-3 italic text-[--color-muted]",
-                compact ? "my-1 border-[--color-border]" : "my-2 border-l-4 border-[--color-border]",
+                "border-l-2 pl-3 italic text-(--color-muted)",
+                compact ? "my-1 border-(--color-border)" : "my-2 border-l-4 border-(--color-border)",
               )}>
                 {children}
               </blockquote>

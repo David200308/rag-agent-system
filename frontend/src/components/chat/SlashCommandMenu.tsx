@@ -69,11 +69,11 @@ export function SlashCommandMenu({
   return (
     <div
       ref={listRef}
-      className="absolute bottom-full left-0 right-0 z-50 mb-1 max-h-64 overflow-y-auto rounded-xl border border-[--color-border] bg-white shadow-xl dark:bg-zinc-900"
+      className="absolute bottom-full left-0 right-0 z-50 mb-1 max-h-64 overflow-y-auto rounded-xl border border-(--color-border) bg-white shadow-xl dark:bg-zinc-900"
     >
       {matchedBuiltins.length > 0 && (
         <>
-          <p className="sticky top-0 bg-white dark:bg-zinc-900 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wide text-[--color-muted]">
+          <p className="sticky top-0 bg-white dark:bg-zinc-900 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wide text-(--color-muted)">
             Commands
           </p>
           {matchedBuiltins.map((item, i) => (
@@ -86,15 +86,15 @@ export function SlashCommandMenu({
               className={cn(
                 "flex w-full items-center gap-3 px-3 py-2 text-left text-sm transition-colors",
                 activeIndex === i
-                  ? "bg-[--color-surface-raised]"
-                  : "hover:bg-[--color-surface-raised]",
+                  ? "bg-(--color-surface-raised)"
+                  : "hover:bg-(--color-surface-raised)",
               )}
             >
-              <span className="shrink-0 text-[--color-muted]">{item.icon}</span>
-              <span className="font-mono font-medium text-[--color-fg]">
+              <span className="shrink-0 text-(--color-muted)">{item.icon}</span>
+              <span className="font-mono font-medium text-(--color-fg)">
                 /{item.label}
               </span>
-              <span className="text-xs text-[--color-muted]">
+              <span className="text-xs text-(--color-muted)">
                 {item.description}
               </span>
             </button>
@@ -106,8 +106,8 @@ export function SlashCommandMenu({
         <>
           <p
             className={cn(
-              "sticky top-0 bg-white dark:bg-zinc-900 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wide text-[--color-muted]",
-              matchedBuiltins.length > 0 && "border-t border-[--color-border]",
+              "sticky top-0 bg-white dark:bg-zinc-900 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wide text-(--color-muted)",
+              matchedBuiltins.length > 0 && "border-t border-(--color-border)",
             )}
           >
             Skills
@@ -122,15 +122,15 @@ export function SlashCommandMenu({
                 className={cn(
                   "flex w-full items-center gap-3 px-3 py-2 text-left text-sm transition-colors",
                   activeIndex === globalIdx
-                    ? "bg-[--color-surface-raised]"
-                    : "hover:bg-[--color-surface-raised]",
+                    ? "bg-(--color-surface-raised)"
+                    : "hover:bg-(--color-surface-raised)",
                 )}
               >
                 <Zap className="h-3.5 w-3.5 shrink-0 text-amber-500" />
-                <span className="font-mono font-medium text-[--color-fg]">
+                <span className="font-mono font-medium text-(--color-fg)">
                   /{skill.name}
                 </span>
-                <span className="text-xs text-[--color-muted]">Attach skill</span>
+                <span className="text-xs text-(--color-muted)">Attach skill</span>
               </button>
             );
           })}

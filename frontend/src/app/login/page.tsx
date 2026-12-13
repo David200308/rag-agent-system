@@ -172,7 +172,7 @@ export default function LoginPage() {
 
   if (checking) {
     return (
-      <div className="flex h-screen items-center justify-center bg-[--color-surface]">
+      <div className="flex h-screen items-center justify-center bg-(--color-surface)">
         <div className="h-6 w-6 animate-spin rounded-full border-2 border-gray-900 dark:border-gray-100 border-t-transparent" />
       </div>
     );
@@ -187,8 +187,8 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="relative flex h-screen flex-col items-center justify-center bg-[--color-surface]">
-      <div className="w-full max-w-sm rounded-2xl border border-[--color-border] bg-[--color-surface-raised] p-8 shadow-sm">
+    <div className="relative flex h-screen flex-col items-center justify-center bg-(--color-surface)">
+      <div className="w-full max-w-sm rounded-2xl border border-(--color-border) bg-(--color-surface-raised) p-8 shadow-sm">
 
         {/* Logo / title */}
         <div className="mb-8 text-center">
@@ -199,7 +199,7 @@ export default function LoginPage() {
             </svg>
           </div>
           <h1 className="text-lg font-semibold">Sign in to SkyProton Agent System</h1>
-          <p className="mt-1 text-sm text-[--color-muted]">{subtitle()}</p>
+          <p className="mt-1 text-sm text-(--color-muted)">{subtitle()}</p>
         </div>
 
         {/* ── Mode selection ──────────────────────────────────────────────── */}
@@ -208,23 +208,23 @@ export default function LoginPage() {
             <button
               type="button"
               onClick={() => handleModeSelect("PERSONAL")}
-              className="w-full flex items-center gap-3 rounded-xl border border-[--color-border] bg-[--color-surface] px-4 py-3 text-left
-                         hover:bg-[--color-surface-raised] hover:border-gray-400 dark:hover:border-gray-500 transition-all"
+              className="w-full flex items-center gap-3 rounded-xl border border-(--color-border) bg-(--color-surface) px-4 py-3 text-left
+                         hover:bg-(--color-surface-raised) hover:border-gray-400 dark:hover:border-gray-500 transition-all"
             >
               <div>
                 <p className="text-sm font-medium">Personal</p>
-                <p className="text-xs text-[--color-muted]">Your private workspace</p>
+                <p className="text-xs text-(--color-muted)">Your private workspace</p>
               </div>
             </button>
             <button
               type="button"
               onClick={() => handleModeSelect("TEAM")}
-              className="w-full flex items-center gap-3 rounded-xl border border-[--color-border] bg-[--color-surface] px-4 py-3 text-left
-                         hover:bg-[--color-surface-raised] hover:border-gray-400 dark:hover:border-gray-500 transition-all"
+              className="w-full flex items-center gap-3 rounded-xl border border-(--color-border) bg-(--color-surface) px-4 py-3 text-left
+                         hover:bg-(--color-surface-raised) hover:border-gray-400 dark:hover:border-gray-500 transition-all"
             >
               <div>
                 <p className="text-sm font-medium">Team</p>
-                <p className="text-xs text-[--color-muted]">Shared org workspace</p>
+                <p className="text-xs text-(--color-muted)">Shared org workspace</p>
               </div>
             </button>
           </div>
@@ -234,7 +234,7 @@ export default function LoginPage() {
         {step === "email" && (
           <form onSubmit={handleEmailSubmit} className="space-y-4">
             <div>
-              <label className="mb-1.5 block text-xs font-medium text-[--color-muted]">Email address</label>
+              <label className="mb-1.5 block text-xs font-medium text-(--color-muted)">Email address</label>
               <input
                 type="email"
                 autoComplete="email"
@@ -242,8 +242,8 @@ export default function LoginPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@company.com"
-                className="w-full rounded-lg border border-[--color-border] bg-[--color-surface] px-3 py-2 text-sm outline-none
-                           placeholder:text-[--color-muted] focus:border-gray-900 focus:ring-2
+                className="w-full rounded-lg border border-(--color-border) bg-(--color-surface) px-3 py-2 text-sm outline-none
+                           placeholder:text-(--color-muted) focus:border-gray-900 focus:ring-2
                            focus:ring-gray-900/10 dark:focus:border-gray-100 dark:focus:ring-gray-100/10 transition-all"
               />
             </div>
@@ -259,7 +259,7 @@ export default function LoginPage() {
             <button
               type="button"
               onClick={() => { setStep(mode === "TEAM" ? "org-id" : "mode"); setError(""); }}
-              className="w-full text-center text-xs text-[--color-muted] hover:text-current transition-colors"
+              className="w-full text-center text-xs text-(--color-muted) hover:text-current transition-colors"
             >
               {mode === "TEAM" ? "Back — change org ID" : "Back — choose a different mode"}
             </button>
@@ -267,7 +267,7 @@ export default function LoginPage() {
               <button
                 type="button"
                 onClick={() => router.push("/register")}
-                className="w-full text-center text-xs text-[--color-muted] hover:text-current transition-colors"
+                className="w-full text-center text-xs text-(--color-muted) hover:text-current transition-colors"
               >
                 New here? Register
               </button>
@@ -279,7 +279,7 @@ export default function LoginPage() {
         {step === "org-id" && (
           <form onSubmit={handleOrgIdSubmit} className="space-y-4">
             <div>
-              <label className="mb-1.5 block text-xs font-medium text-[--color-muted]">Organization ID</label>
+              <label className="mb-1.5 block text-xs font-medium text-(--color-muted)">Organization ID</label>
               <input
                 type="text"
                 autoComplete="off"
@@ -287,11 +287,11 @@ export default function LoginPage() {
                 value={orgId}
                 onChange={(e) => setOrgId(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ""))}
                 placeholder="e.g. google, skyproton, my-team"
-                className="w-full rounded-lg border border-[--color-border] bg-[--color-surface] px-3 py-2 text-sm outline-none
-                           placeholder:text-[--color-muted] focus:border-gray-900 focus:ring-2
+                className="w-full rounded-lg border border-(--color-border) bg-(--color-surface) px-3 py-2 text-sm outline-none
+                           placeholder:text-(--color-muted) focus:border-gray-900 focus:ring-2
                            focus:ring-gray-900/10 dark:focus:border-gray-100 dark:focus:ring-gray-100/10 transition-all font-mono"
               />
-              <p className="mt-1.5 text-xs text-[--color-muted]">Lowercase letters, numbers, and hyphens only</p>
+              <p className="mt-1.5 text-xs text-(--color-muted)">Lowercase letters, numbers, and hyphens only</p>
             </div>
             {error && <p className="rounded-lg bg-red-500/10 px-3 py-2 text-xs text-red-400">{error}</p>}
             <button
@@ -305,7 +305,7 @@ export default function LoginPage() {
             <button
               type="button"
               onClick={() => { setStep("mode"); setOrgId(""); setError(""); }}
-              className="w-full text-center text-xs text-[--color-muted] hover:text-current transition-colors"
+              className="w-full text-center text-xs text-(--color-muted) hover:text-current transition-colors"
             >
               Back — choose a different mode
             </button>
@@ -339,15 +339,15 @@ export default function LoginPage() {
               type="button"
               onClick={handleChooseOtp}
               disabled={loading || passkeyLoading}
-              className="w-full rounded-lg border border-[--color-border] px-4 py-2.5 text-sm font-medium
-                         hover:bg-[--color-surface] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              className="w-full rounded-lg border border-(--color-border) px-4 py-2.5 text-sm font-medium
+                         hover:bg-(--color-surface) transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {loading ? "Sending…" : "Use email code instead"}
             </button>
             <button
               type="button"
               onClick={() => { setStep("email"); setError(""); }}
-              className="w-full text-center text-xs text-[--color-muted] hover:text-current transition-colors"
+              className="w-full text-center text-xs text-(--color-muted) hover:text-current transition-colors"
             >
               Back — use a different email
             </button>
@@ -363,7 +363,7 @@ export default function LoginPage() {
               </div>
             )}
             <div>
-              <label className="mb-1.5 block text-xs font-medium text-[--color-muted]">6-digit code</label>
+              <label className="mb-1.5 block text-xs font-medium text-(--color-muted)">6-digit code</label>
               <input
                 ref={codeRef}
                 type="text"
@@ -375,8 +375,8 @@ export default function LoginPage() {
                 value={code}
                 onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
                 placeholder="000000"
-                className="w-full rounded-lg border border-[--color-border] bg-[--color-surface] px-3 py-2 text-center
-                           font-mono text-2xl tracking-[.5em] outline-none placeholder:text-[--color-muted]
+                className="w-full rounded-lg border border-(--color-border) bg-(--color-surface) px-3 py-2 text-center
+                           font-mono text-2xl tracking-[.5em] outline-none placeholder:text-(--color-muted)
                            focus:border-gray-900 dark:border-gray-100 focus:ring-2 focus:ring-indigo-500/20 transition-all"
               />
             </div>
@@ -392,14 +392,14 @@ export default function LoginPage() {
             <button
               type="button"
               onClick={() => { setStep("email"); setCode(""); setError(""); }}
-              className="w-full text-center text-xs text-[--color-muted] hover:text-current transition-colors"
+              className="w-full text-center text-xs text-(--color-muted) hover:text-current transition-colors"
             >
               Back — use a different email
             </button>
           </form>
         )}
       </div>
-      <p className="absolute bottom-6 pointer-events-none text-center text-xs text-[--color-muted]">
+      <p className="absolute bottom-6 pointer-events-none text-center text-xs text-(--color-muted)">
         &copy; {new Date().getFullYear()} SkyProton
       </p>
     </div>

@@ -98,7 +98,7 @@ function AgentNodeCard({ data }: {
   const roleColors: Record<string, string> = {
     MAIN: "border-purple-500 bg-purple-50 dark:bg-purple-950/30",
     SUB:  "border-blue-400  bg-blue-50   dark:bg-blue-950/30",
-    PEER: "border-[--color-border] bg-[--color-surface-raised]",
+    PEER: "border-(--color-border) bg-(--color-surface-raised)",
   };
 
   return (
@@ -113,14 +113,14 @@ function AgentNodeCard({ data }: {
       <Handle
         type="target"
         position={Position.Top}
-        className="!w-2 !h-2 !border-[--color-border] !bg-[--color-surface-raised]"
+        className="!w-2 !h-2 !border-(--color-border) !bg-(--color-surface-raised)"
       />
 
-      <p className="text-[9px] font-semibold uppercase tracking-wide text-[--color-muted]">{agent.role}</p>
+      <p className="text-[9px] font-semibold uppercase tracking-wide text-(--color-muted)">{agent.role}</p>
       <p className="text-xs font-bold truncate">{agent.name}</p>
 
       {agentTools.length > 0 && (
-        <p className="text-[9px] text-[--color-muted] mt-0.5 truncate">
+        <p className="text-[9px] text-(--color-muted) mt-0.5 truncate">
           {agentTools.map((t: string) => t.toLowerCase()).join(", ")}
         </p>
       )}
@@ -141,7 +141,7 @@ function AgentNodeCard({ data }: {
       <Handle
         type="source"
         position={Position.Bottom}
-        className="!w-2 !h-2 !border-[--color-border] !bg-[--color-surface-raised]"
+        className="!w-2 !h-2 !border-(--color-border) !bg-(--color-surface-raised)"
       />
     </div>
   );
@@ -161,15 +161,15 @@ function ConditionNodeCard({ data }: {
         selected && "ring-2 ring-black dark:ring-white ring-offset-1",
       )}
     >
-      <Handle type="target" position={Position.Top} className="!w-2 !h-2 !border-[--color-border] !bg-[--color-surface-raised]" />
+      <Handle type="target" position={Position.Top} className="!w-2 !h-2 !border-(--color-border) !bg-(--color-surface-raised)" />
       <p className="flex items-center gap-1 text-[9px] font-semibold uppercase tracking-wide text-amber-700 dark:text-amber-400">
         <GitBranch className="h-2.5 w-2.5" /> Condition
       </p>
       <p className="text-xs font-bold truncate">{agent.name}</p>
       {agent.conditionExpr && (
-        <p className="text-[9px] text-[--color-muted] mt-0.5 line-clamp-2">{agent.conditionExpr}</p>
+        <p className="text-[9px] text-(--color-muted) mt-0.5 line-clamp-2">{agent.conditionExpr}</p>
       )}
-      <Handle type="source" position={Position.Bottom} className="!w-2 !h-2 !border-[--color-border] !bg-[--color-surface-raised]" />
+      <Handle type="source" position={Position.Bottom} className="!w-2 !h-2 !border-(--color-border) !bg-(--color-surface-raised)" />
     </div>
   );
 }
@@ -186,8 +186,8 @@ function EndNodeCard({ data }: {
         selected && "ring-2 ring-black dark:ring-white ring-offset-1",
       )}
     >
-      <Handle type="target" position={Position.Top} className="!w-2 !h-2 !border-[--color-border] !bg-[--color-surface-raised]" />
-      <p className="flex items-center gap-1 text-[9px] font-semibold uppercase tracking-wide text-[--color-muted]">
+      <Handle type="target" position={Position.Top} className="!w-2 !h-2 !border-(--color-border) !bg-(--color-surface-raised)" />
+      <p className="flex items-center gap-1 text-[9px] font-semibold uppercase tracking-wide text-(--color-muted)">
         <FlagOff className="h-2.5 w-2.5" /> End
       </p>
       <p className="text-xs font-bold truncate">{agent.name}</p>
@@ -817,7 +817,7 @@ export function WorkflowBuilder({ workflow }: Props) {
   return (
     <div className="flex h-full flex-col">
       {/* Toolbar */}
-      <div className="overflow-x-auto border-b border-[--color-border]">
+      <div className="overflow-x-auto border-b border-(--color-border)">
         <div className="flex min-w-max items-center gap-3 px-4 py-3">
           <PatternSelector
             pattern={pattern}
@@ -843,23 +843,23 @@ export function WorkflowBuilder({ workflow }: Props) {
               <div
                 ref={addMenuPopupRef}
                 style={{ top: addMenuPos.top, left: addMenuPos.left }}
-                className="fixed z-50 w-40 overflow-hidden rounded-md border border-[--color-border] bg-white dark:bg-zinc-900 shadow-lg py-1"
+                className="fixed z-50 w-40 overflow-hidden rounded-md border border-(--color-border) bg-white dark:bg-zinc-900 shadow-lg py-1"
               >
                 <button
                   onClick={() => { addComponent("AGENT"); setShowAddMenu(false); }}
-                  className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-xs hover:bg-[--color-border]/30"
+                  className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-xs hover:bg-(--color-border)/30"
                 >
                   <Bot className="h-3.5 w-3.5" /> Agent
                 </button>
                 <button
                   onClick={() => { addComponent("CONDITION"); setShowAddMenu(false); }}
-                  className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-xs hover:bg-[--color-border]/30"
+                  className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-xs hover:bg-(--color-border)/30"
                 >
                   <GitBranch className="h-3.5 w-3.5" /> Condition
                 </button>
                 <button
                   onClick={() => { addComponent("END"); setShowAddMenu(false); }}
-                  className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-xs hover:bg-[--color-border]/30"
+                  className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-xs hover:bg-(--color-border)/30"
                 >
                   <FlagOff className="h-3.5 w-3.5" /> End
                 </button>
@@ -912,7 +912,7 @@ export function WorkflowBuilder({ workflow }: Props) {
       {/* Run input overlay */}
       {showRunInput && (
         <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/30">
-          <div className="w-full max-w-md rounded-xl border border-[--color-border] bg-white dark:bg-zinc-900 p-6 shadow-xl mx-4">
+          <div className="w-full max-w-md rounded-xl border border-(--color-border) bg-white dark:bg-zinc-900 p-6 shadow-xl mx-4">
             <p className="mb-3 text-sm font-semibold">Enter workflow input</p>
             <textarea
               autoFocus
@@ -920,7 +920,7 @@ export function WorkflowBuilder({ workflow }: Props) {
               onChange={e => setRunInput(e.target.value)}
               rows={4}
               placeholder="Describe the task for the agents…"
-              className="w-full rounded-md border border-[--color-border] bg-transparent px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-black dark:focus:ring-white resize-none"
+              className="w-full rounded-md border border-(--color-border) bg-transparent px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-black dark:focus:ring-white resize-none"
             />
 
             {/* File attachments */}
@@ -938,18 +938,18 @@ export function WorkflowBuilder({ workflow }: Props) {
               />
               <button
                 onClick={() => runFilesInputRef.current?.click()}
-                className="flex items-center gap-1.5 text-xs text-[--color-muted] hover:text-[--color-fg]"
+                className="flex items-center gap-1.5 text-xs text-(--color-muted) hover:text-(--color-fg)"
               >
                 <Paperclip className="h-3.5 w-3.5" /> Attach files
               </button>
               {runFiles.length > 0 && (
                 <ul className="space-y-1">
                   {runFiles.map((f, i) => (
-                    <li key={`${f.name}-${i}`} className="flex items-center justify-between rounded-md border border-[--color-border] px-2 py-1 text-[11px]">
+                    <li key={`${f.name}-${i}`} className="flex items-center justify-between rounded-md border border-(--color-border) px-2 py-1 text-[11px]">
                       <span className="truncate">{f.name}</span>
                       <button
                         onClick={() => setRunFiles(prev => prev.filter((_, idx) => idx !== i))}
-                        className="ml-2 shrink-0 text-[--color-muted] hover:text-red-500"
+                        className="ml-2 shrink-0 text-(--color-muted) hover:text-red-500"
                       >
                         Remove
                       </button>
@@ -960,7 +960,7 @@ export function WorkflowBuilder({ workflow }: Props) {
             </div>
 
             {/* Notification preferences */}
-            <div className="mt-4 rounded-md border border-[--color-border] divide-y divide-[--color-border]">
+            <div className="mt-4 rounded-md border border-(--color-border) divide-y divide-(--color-border)">
               <NotifyToggle
                 icon="🔔"
                 label="Browser notification"
@@ -988,8 +988,8 @@ export function WorkflowBuilder({ workflow }: Props) {
       {/* JSON editor modal */}
       {showJsonEditor && (
         <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/30">
-          <div className="flex flex-col w-full max-w-2xl max-h-[80vh] rounded-xl border border-[--color-border] bg-white dark:bg-zinc-900 shadow-xl mx-4">
-            <div className="flex items-center justify-between px-5 py-3 border-b border-[--color-border]">
+          <div className="flex flex-col w-full max-w-2xl max-h-[80vh] rounded-xl border border-(--color-border) bg-white dark:bg-zinc-900 shadow-xl mx-4">
+            <div className="flex items-center justify-between px-5 py-3 border-b border-(--color-border)">
               <p className="text-sm font-semibold">Flow JSON</p>
               <div className="flex items-center gap-2">
                 <Button size="sm" variant="ghost" onClick={handleDownloadJson}>
@@ -1003,14 +1003,14 @@ export function WorkflowBuilder({ workflow }: Props) {
                 value={jsonText}
                 onChange={e => { setJsonText(e.target.value); setJsonError(null); }}
                 spellCheck={false}
-                className="w-full h-full min-h-[320px] font-mono text-xs rounded-md border border-[--color-border] bg-transparent px-3 py-2 focus:outline-none focus:ring-1 focus:ring-black dark:focus:ring-white resize-none"
+                className="w-full h-full min-h-[320px] font-mono text-xs rounded-md border border-(--color-border) bg-transparent px-3 py-2 focus:outline-none focus:ring-1 focus:ring-black dark:focus:ring-white resize-none"
               />
             </div>
             {jsonError && (
               <p className="px-5 pb-2 text-xs text-red-500">{jsonError}</p>
             )}
-            <div className="px-5 py-3 border-t border-[--color-border] flex items-center justify-between gap-2">
-              <p className="text-xs text-[--color-muted]">Importing will replace all current agents.</p>
+            <div className="px-5 py-3 border-t border-(--color-border) flex items-center justify-between gap-2">
+              <p className="text-xs text-(--color-muted)">Importing will replace all current agents.</p>
               <div className="flex gap-2">
                 <Button size="sm" variant="ghost" onClick={() => setShowJsonEditor(false)}>Cancel</Button>
                 <Button size="sm" onClick={() => applyFlowJson(jsonText)} disabled={importing}>
@@ -1025,12 +1025,12 @@ export function WorkflowBuilder({ workflow }: Props) {
       {/* Versions modal */}
       {showVersionsPanel && (
         <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/30">
-          <div className="flex flex-col w-full max-w-md max-h-[80vh] rounded-xl border border-[--color-border] bg-white dark:bg-zinc-900 shadow-xl mx-4">
-            <div className="flex items-center justify-between px-5 py-3 border-b border-[--color-border]">
+          <div className="flex flex-col w-full max-w-md max-h-[80vh] rounded-xl border border-(--color-border) bg-white dark:bg-zinc-900 shadow-xl mx-4">
+            <div className="flex items-center justify-between px-5 py-3 border-b border-(--color-border)">
               <p className="text-sm font-semibold">Workflow Versions</p>
               <Button size="sm" variant="ghost" onClick={() => setShowVersionsPanel(false)}>Close</Button>
             </div>
-            <div className="px-5 py-3 border-b border-[--color-border]">
+            <div className="px-5 py-3 border-b border-(--color-border)">
               <Button size="sm" onClick={handleSaveVersion} disabled={savingVersion} className="w-full flex items-center justify-center gap-1.5">
                 <Save className="h-3.5 w-3.5" />
                 {savingVersion ? "Saving…" : "Save Current as Version"}
@@ -1038,24 +1038,24 @@ export function WorkflowBuilder({ workflow }: Props) {
             </div>
             <div className="flex-1 overflow-y-auto">
               {loadingVersions && (
-                <p className="px-5 py-6 text-center text-xs text-[--color-muted]">Loading…</p>
+                <p className="px-5 py-6 text-center text-xs text-(--color-muted)">Loading…</p>
               )}
               {!loadingVersions && versions.length === 0 && (
-                <p className="px-5 py-6 text-center text-xs text-[--color-muted]">No versions saved yet</p>
+                <p className="px-5 py-6 text-center text-xs text-(--color-muted)">No versions saved yet</p>
               )}
               {versions.map(v => (
                 <div
                   key={v.id}
-                  className="flex items-center gap-3 px-5 py-3 border-b border-[--color-border] last:border-b-0"
+                  className="flex items-center gap-3 px-5 py-3 border-b border-(--color-border) last:border-b-0"
                 >
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2">
-                      <span className="rounded-full border border-[--color-border] px-1.5 py-0 text-[10px] font-medium text-[--color-muted]">
+                      <span className="rounded-full border border-(--color-border) px-1.5 py-0 text-[10px] font-medium text-(--color-muted)">
                         v{v.versionNumber}
                       </span>
                       {v.label && <span className="text-xs font-medium truncate">{v.label}</span>}
                     </div>
-                    <p className="text-[10px] text-[--color-muted] mt-0.5">
+                    <p className="text-[10px] text-(--color-muted) mt-0.5">
                       {new Date(v.createdAt).toLocaleString()}
                     </p>
                   </div>
@@ -1095,7 +1095,7 @@ export function WorkflowBuilder({ workflow }: Props) {
 
           {agents.length === 0 && (
             <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-              <div className="text-center text-[--color-muted]">
+              <div className="text-center text-(--color-muted)">
                 <p className="text-sm font-medium">No components yet</p>
                 <p className="text-xs mt-1">
                   Click &quot;{pattern === "GRAPH" ? "Add Component" : "Add Agent"}&quot; to get started
@@ -1126,7 +1126,7 @@ export function WorkflowBuilder({ workflow }: Props) {
             >
               <div className={cn(
                 "absolute inset-y-0 left-1/2 w-0.5 -translate-x-1/2 rounded-full transition-colors duration-150",
-                runsDragging ? "bg-blue-500" : "bg-[--color-border] group-hover:bg-blue-400",
+                runsDragging ? "bg-blue-500" : "bg-(--color-border) group-hover:bg-blue-400",
               )} />
             </div>
             <WorkflowRunsPanel
@@ -1158,7 +1158,7 @@ function NotifyToggle({
 }) {
   return (
     <label className="flex items-center justify-between px-3 py-2 cursor-pointer select-none">
-      <span className="flex items-center gap-2 text-xs text-[--color-fg]">
+      <span className="flex items-center gap-2 text-xs text-(--color-fg)">
         <span>{icon}</span>
         <span>{label}</span>
       </span>
@@ -1169,7 +1169,7 @@ function NotifyToggle({
         onClick={() => onChange(!checked)}
         className={cn(
           "relative inline-flex h-5 w-9 shrink-0 rounded-full border-2 border-transparent transition-colors cursor-pointer",
-          checked ? "bg-black dark:bg-white" : "bg-[--color-border]",
+          checked ? "bg-black dark:bg-white" : "bg-(--color-border)",
         )}
       >
         <span

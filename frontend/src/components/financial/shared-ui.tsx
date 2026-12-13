@@ -50,9 +50,9 @@ export function ComboInput({ value, onChange, suggestions, placeholder, required
         onChange={(e) => { onChange(e.target.value); setOpen(true); }}
         onFocus={() => setOpen(true)} />
       {open && filtered.length > 0 && (
-        <ul className="absolute z-50 mt-1 w-full rounded-md border border-[--color-border] bg-white dark:bg-neutral-900 py-1 shadow-lg">
+        <ul className="absolute z-50 mt-1 w-full rounded-md border border-(--color-border) bg-white dark:bg-neutral-900 py-1 shadow-lg">
           {filtered.map((s) => (
-            <li key={s} className="cursor-pointer px-3 py-1.5 text-sm hover:bg-[--color-border]/50"
+            <li key={s} className="cursor-pointer px-3 py-1.5 text-sm hover:bg-(--color-border)/50"
               onMouseDown={(e) => { e.preventDefault(); onChange(s); setOpen(false); }}>
               {s}
             </li>
@@ -73,11 +73,11 @@ export function Modal({ title, onClose, children }: {
   if (!mounted) return null;
   return createPortal(
     <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/20 backdrop-blur-sm p-4">
-      <div className="w-full max-w-md rounded-xl border border-[--color-border] bg-[--color-surface-raised] p-6 shadow-xl">
+      <div className="w-full max-w-md rounded-xl border border-(--color-border) bg-(--color-surface-raised) p-6 shadow-xl">
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-sm font-semibold">{title}</h2>
           <button onClick={onClose}
-            className="rounded-md p-1 text-[--color-muted] hover:bg-[--color-border]/50">✕</button>
+            className="rounded-md p-1 text-(--color-muted) hover:bg-(--color-border)/50">✕</button>
         </div>
         {children}
       </div>
@@ -89,7 +89,7 @@ export function Modal({ title, onClose, children }: {
 export function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="flex flex-col gap-1">
-      <label className="text-xs text-[--color-muted]">{label}</label>
+      <label className="text-xs text-(--color-muted)">{label}</label>
       {children}
     </div>
   );
@@ -101,7 +101,7 @@ export function SymbolIcon({ logoUrl, symbol }: { logoUrl: string | null; symbol
   const [failed, setFailed] = useState(false);
   if (!logoUrl || failed) {
     return (
-      <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[--color-border]/40 text-[9px] font-semibold text-[--color-muted]">
+      <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-(--color-border)/40 text-[9px] font-semibold text-(--color-muted)">
         {symbol.slice(0, 1)}
       </span>
     );
@@ -144,16 +144,16 @@ export function SummaryCard({ label, value, currency, pnlPercent, pnlAmount, sha
   usdValue?: number | null; usdLabel?: string; hide?: boolean;
 }) {
   return (
-    <div className="rounded-xl border border-[--color-border] bg-[--color-surface-raised] p-4 min-w-0">
+    <div className="rounded-xl border border-(--color-border) bg-(--color-surface-raised) p-4 min-w-0">
       <div className="flex items-center justify-between gap-2">
-        <p className="text-xs text-[--color-muted]">{label}</p>
+        <p className="text-xs text-(--color-muted)">{label}</p>
         {share != null && (
-          <span className="text-xs font-medium text-[--color-muted] tabular-nums">{share.toFixed(1)}%</span>
+          <span className="text-xs font-medium text-(--color-muted) tabular-nums">{share.toFixed(1)}%</span>
         )}
       </div>
       <p className="mt-1 text-lg font-semibold tabular-nums">{hide ? "***" : formatAmount(value, currency)}</p>
       {usdValue != null && (
-        <p className="mt-0.5 text-xs text-[--color-muted] tabular-nums">
+        <p className="mt-0.5 text-xs text-(--color-muted) tabular-nums">
           {usdLabel && <span>{usdLabel}: </span>}{hide ? "***" : formatAmount(usdValue, "USD")}
         </p>
       )}
@@ -172,7 +172,7 @@ export function SegBtn({ label, active, onClick }: { label: string; active: bool
       className={`flex-1 rounded-md py-1.5 text-xs font-medium transition-colors ${
         active
           ? "bg-black text-white dark:bg-white dark:text-black"
-          : "text-[--color-muted] hover:bg-[--color-border]/50"
+          : "text-(--color-muted) hover:bg-(--color-border)/50"
       }`}>
       {label}
     </button>

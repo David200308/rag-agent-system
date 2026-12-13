@@ -21,24 +21,24 @@ function StockDataCells({ row, defaultCurrency, total, hideAmounts }: {
       <td className="px-4 py-3 text-right tabular-nums">{maskAmount(formatAmount(row.investAmount, row.currency))}</td>
       <td className="px-4 py-3 text-right tabular-nums">
         {row.avgPrice != null
-          ? <span>{maskAmount(formatPrice(row.avgPrice))} <span className="text-[10px] text-[--color-muted]">{row.currency}</span></span>
-          : <span className="text-[--color-muted]">—</span>}
+          ? <span>{maskAmount(formatPrice(row.avgPrice))} <span className="text-[10px] text-(--color-muted)">{row.currency}</span></span>
+          : <span className="text-(--color-muted)">—</span>}
       </td>
       <td className="px-4 py-3 text-right tabular-nums">
         {row.currentPrice != null
-          ? <span>{maskAmount(formatPrice(row.currentPrice))} <span className="text-[10px] text-[--color-muted]">{row.priceCurrency}</span></span>
-          : <span className="text-[--color-muted]">—</span>}
+          ? <span>{maskAmount(formatPrice(row.currentPrice))} <span className="text-[10px] text-(--color-muted)">{row.priceCurrency}</span></span>
+          : <span className="text-(--color-muted)">—</span>}
       </td>
       <td className="px-4 py-3 text-right tabular-nums">
-        {row.currentValue != null ? maskAmount(formatAmount(row.currentValue, row.priceCurrency ?? row.currency)) : <span className="text-[--color-muted]">—</span>}
+        {row.currentValue != null ? maskAmount(formatAmount(row.currentValue, row.priceCurrency ?? row.currency)) : <span className="text-(--color-muted)">—</span>}
       </td>
-      <td className="px-4 py-3 text-right tabular-nums text-[--color-muted]">{maskAmount(formatAmount(convertedValue, defaultCurrency))}</td>
+      <td className="px-4 py-3 text-right tabular-nums text-(--color-muted)">{maskAmount(formatAmount(convertedValue, defaultCurrency))}</td>
       <td className="px-4 py-3 text-right tabular-nums">
         {row.pnlPercent != null
           ? <PnlBadge percent={row.pnlPercent} amount={convertedValue - row.convertedInvestAmount} currency={defaultCurrency} hide={hideAmounts} />
-          : <span className="text-[--color-muted]">—</span>}
+          : <span className="text-(--color-muted)">—</span>}
       </td>
-      <td className="px-4 py-3 text-right tabular-nums text-xs text-[--color-muted]">{formatPercentOfTotal(convertedValue, total)}</td>
+      <td className="px-4 py-3 text-right tabular-nums text-xs text-(--color-muted)">{formatPercentOfTotal(convertedValue, total)}</td>
     </>
   );
 }
@@ -51,7 +51,7 @@ export function StockGroupRows({ group, expanded, onToggle, defaultCurrency, tot
   if (group.rows.length === 1) {
     const s = group.rows[0]!;
     return (
-      <tr className="border-b border-[--color-border]/50 hover:bg-[--color-border]/20">
+      <tr className="border-b border-(--color-border)/50 hover:bg-(--color-border)/20">
         <td className="px-4 py-3">
           <span className="inline-flex items-center gap-1.5">
             <SymbolIcon logoUrl={s.logoUrl} symbol={s.symbol} />
@@ -59,18 +59,18 @@ export function StockGroupRows({ group, expanded, onToggle, defaultCurrency, tot
               <span className="font-semibold">{s.symbol}</span>
             </SymbolHoverChart>
           </span>
-          <span className="ml-1.5 text-[11px] text-[--color-muted]">{s.broker}</span>
+          <span className="ml-1.5 text-[11px] text-(--color-muted)">{s.broker}</span>
         </td>
         <td className="px-4 py-3">{s.name}</td>
-        <td className="px-4 py-3 text-xs text-[--color-muted]">{STOCK_TYPE_LABELS[s.stockType]}</td>
+        <td className="px-4 py-3 text-xs text-(--color-muted)">{STOCK_TYPE_LABELS[s.stockType]}</td>
         <StockDataCells row={{ ...s, avgPrice: group.avgPrice }} defaultCurrency={defaultCurrency} total={total} hideAmounts={hideAmounts} />
         <td className="px-4 py-3">
           <div className="flex justify-end gap-1">
             <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => onAlert(s.symbol)}>
-              <Bell className="h-3.5 w-3.5 text-[--color-muted]" />
+              <Bell className="h-3.5 w-3.5 text-(--color-muted)" />
             </Button>
             <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => onEdit(s)}>
-              <Pencil className="h-3.5 w-3.5 text-[--color-muted]" />
+              <Pencil className="h-3.5 w-3.5 text-(--color-muted)" />
             </Button>
             <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => onDelete(s.id)}>
               <Trash2 className="h-3.5 w-3.5 text-red-400" />
@@ -83,32 +83,32 @@ export function StockGroupRows({ group, expanded, onToggle, defaultCurrency, tot
 
   return (
     <>
-      <tr className="border-b border-[--color-border]/50 hover:bg-[--color-border]/20 cursor-pointer" onClick={onToggle}>
+      <tr className="border-b border-(--color-border)/50 hover:bg-(--color-border)/20 cursor-pointer" onClick={onToggle}>
         <td className="px-4 py-3 font-semibold">
           <span className="inline-flex items-center gap-1">
-            {expanded ? <ChevronDown className="h-3.5 w-3.5 text-[--color-muted]" /> : <ChevronRight className="h-3.5 w-3.5 text-[--color-muted]" />}
+            {expanded ? <ChevronDown className="h-3.5 w-3.5 text-(--color-muted)" /> : <ChevronRight className="h-3.5 w-3.5 text-(--color-muted)" />}
             <SymbolIcon logoUrl={group.logoUrl} symbol={group.symbol} />
             <SymbolHoverChart tvSymbol={toTradingViewSymbol(group.symbol, "stock", group.stockType)}>
               {group.symbol}
             </SymbolHoverChart>
-            <span className="text-[10px] font-normal text-[--color-muted]">· {group.rows.length} brokers</span>
+            <span className="text-[10px] font-normal text-(--color-muted)">· {group.rows.length} brokers</span>
           </span>
         </td>
         <td className="px-4 py-3">{group.name}</td>
-        <td className="px-4 py-3 text-xs text-[--color-muted]">{STOCK_TYPE_LABELS[group.stockType]}</td>
+        <td className="px-4 py-3 text-xs text-(--color-muted)">{STOCK_TYPE_LABELS[group.stockType]}</td>
         <StockDataCells row={group} defaultCurrency={defaultCurrency} total={total} hideAmounts={hideAmounts} />
         <td className="px-4 py-3">
           <div className="flex justify-end">
             <Button size="icon" variant="ghost" className="h-7 w-7"
               onClick={(e) => { e.stopPropagation(); onAlert(group.symbol); }}>
-              <Bell className="h-3.5 w-3.5 text-[--color-muted]" />
+              <Bell className="h-3.5 w-3.5 text-(--color-muted)" />
             </Button>
           </div>
         </td>
       </tr>
       {expanded && group.rows.map((s) => (
-        <tr key={s.id} className="border-b border-[--color-border]/50 bg-[--color-border]/10 hover:bg-[--color-border]/20">
-          <td className="px-4 py-3 pl-9 text-[--color-muted]">↳ {s.broker}</td>
+        <tr key={s.id} className="border-b border-(--color-border)/50 bg-(--color-border)/10 hover:bg-(--color-border)/20">
+          <td className="px-4 py-3 pl-9 text-(--color-muted)">↳ {s.broker}</td>
           <td className="px-4 py-3" />
           <td className="px-4 py-3" />
           <StockDataCells
@@ -118,7 +118,7 @@ export function StockGroupRows({ group, expanded, onToggle, defaultCurrency, tot
           <td className="px-4 py-3">
             <div className="flex justify-end gap-1">
               <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => onEdit(s)}>
-                <Pencil className="h-3.5 w-3.5 text-[--color-muted]" />
+                <Pencil className="h-3.5 w-3.5 text-(--color-muted)" />
               </Button>
               <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => onDelete(s.id)}>
                 <Trash2 className="h-3.5 w-3.5 text-red-400" />

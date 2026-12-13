@@ -246,10 +246,10 @@ export function ChatInterface({ conversationId, onMenuOpen }: ChatInterfaceProps
   return (
     <div className="flex h-full flex-col">
       {/* Header — mobile hamburger + title + share button */}
-      <div className="flex items-center gap-1.5 border-b border-[--color-border] bg-[--color-surface] px-3 py-2.5 sm:gap-2 sm:px-4 sm:py-3">
+      <div className="flex items-center gap-1.5 border-b border-(--color-border) bg-(--color-surface) px-3 py-2.5 sm:gap-2 sm:px-4 sm:py-3">
         <button
           onClick={onMenuOpen}
-          className="shrink-0 rounded-md p-1 text-[--color-muted] hover:bg-[--color-border]/50 sm:hidden"
+          className="shrink-0 rounded-md p-1 text-(--color-muted) hover:bg-(--color-border)/50 sm:hidden"
           aria-label="Open menu"
         >
           <Menu className="h-5 w-5" />
@@ -325,7 +325,7 @@ export function ChatInterface({ conversationId, onMenuOpen }: ChatInterfaceProps
             })}
 
             {isPendingHere && (
-              <div className="flex items-center gap-2 text-sm text-[--color-muted]">
+              <div className="flex items-center gap-2 text-sm text-(--color-muted)">
                 <Spinner className="h-4 w-4" />
                 Thinking…
               </div>
@@ -343,8 +343,8 @@ export function ChatInterface({ conversationId, onMenuOpen }: ChatInterfaceProps
 
 function EmptyState() {
   return (
-    <div className="flex h-full flex-col items-center justify-center gap-3 text-center text-[--color-muted]">
-      <div className="rounded-full bg-[--color-surface-raised] p-4">
+    <div className="flex h-full flex-col items-center justify-center gap-3 text-center text-(--color-muted)">
+      <div className="rounded-full bg-(--color-surface-raised) p-4">
         <MessageSquare className="h-8 w-8" />
       </div>
       <h2 className="text-lg font-semibold text-inherit">Ask anything</h2>

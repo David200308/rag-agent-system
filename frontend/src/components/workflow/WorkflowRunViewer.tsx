@@ -20,10 +20,10 @@ interface Props {
 const LOG_COLORS: Record<LogType, string> = {
   TOOL_CALL:    "text-blue-500",
   TOOL_RESULT:  "text-green-600 dark:text-green-400",
-  LLM_RESPONSE: "text-[--color-fg]",
+  LLM_RESPONSE: "text-(--color-fg)",
   DELEGATION:   "text-purple-500",
   ERROR:        "text-red-500",
-  SYSTEM:       "text-[--color-muted]",
+  SYSTEM:       "text-(--color-muted)",
 };
 
 const LOG_LABELS: Record<LogType, string> = {
@@ -151,7 +151,7 @@ export function WorkflowRunViewer({ runId, onDone, initialStatus, fill }: Props)
   if (!runId) return null;
 
   return (
-    <div className={cn("flex flex-col", fill ? "flex-1 overflow-hidden" : "border-t border-[--color-border]")}>
+    <div className={cn("flex flex-col", fill ? "flex-1 overflow-hidden" : "border-t border-(--color-border)")}>
       {/* Toolbar */}
       <div className="flex items-center gap-2 px-4 py-2 shrink-0">
         <StatusIcon status={status} />
@@ -164,11 +164,11 @@ export function WorkflowRunViewer({ runId, onDone, initialStatus, fill }: Props)
             : status === "CANCELLED" ? "Cancelled"
             : "Pending"}
         </span>
-        <span className="text-[10px] text-[--color-muted]">{logs.length} events</span>
+        <span className="text-[10px] text-(--color-muted)">{logs.length} events</span>
         {!fill && (
           <button
             onClick={() => setExpanded(v => !v)}
-            className="ml-auto text-[--color-muted] hover:text-[--color-fg]"
+            className="ml-auto text-(--color-muted) hover:text-(--color-fg)"
           >
             {expanded ? <ChevronDown className="h-4 w-4" /> : <ChevronUp className="h-4 w-4" />}
           </button>
@@ -181,11 +181,11 @@ export function WorkflowRunViewer({ runId, onDone, initialStatus, fill }: Props)
             <LogEntry key={i} log={log} />
           ))}
           {question && status === "SUSPENDED" && (
-            <div className="mt-3 rounded-lg border border-[--color-border] bg-[--color-surface-raised] p-3 space-y-2">
-              <p className="flex items-center gap-1.5 text-[10px] font-semibold text-[--color-muted]">
+            <div className="mt-3 rounded-lg border border-(--color-border) bg-(--color-surface-raised) p-3 space-y-2">
+              <p className="flex items-center gap-1.5 text-[10px] font-semibold text-(--color-muted)">
                 <PauseCircle className="h-3.5 w-3.5" /> Suspended — no response for a while
               </p>
-              <p className="text-sm text-[--color-muted]">
+              <p className="text-sm text-(--color-muted)">
                 The sandbox was stopped to free up resources; its workspace is preserved. The agent was asking:
               </p>
               <p className="text-sm italic">&ldquo;{question.question}&rdquo;</p>
@@ -228,7 +228,7 @@ export function WorkflowRunViewer({ runId, onDone, initialStatus, fill }: Props)
                     onKeyDown={e => { if (e.key === "Enter") submitTextAnswer(); }}
                     disabled={submitting}
                     placeholder="Type your answer…"
-                    className="flex-1 rounded-md border border-[--color-border] bg-transparent px-2.5 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-black dark:focus:ring-white"
+                    className="flex-1 rounded-md border border-(--color-border) bg-transparent px-2.5 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-black dark:focus:ring-white"
                   />
                   <Button size="sm" onClick={submitTextAnswer} disabled={submitting || !answerText.trim()}>
                     {submitting ? "Sending…" : "Send"}
@@ -238,8 +238,8 @@ export function WorkflowRunViewer({ runId, onDone, initialStatus, fill }: Props)
             </div>
           )}
           {status === "DONE" && output && (
-            <div className="mt-3 rounded-lg border border-[--color-border] bg-[--color-surface-raised] p-3">
-              <p className="text-[10px] font-semibold text-[--color-muted] mb-2">Final Output</p>
+            <div className="mt-3 rounded-lg border border-(--color-border) bg-(--color-surface-raised) p-3">
+              <p className="text-[10px] font-semibold text-(--color-muted) mb-2">Final Output</p>
               <MarkdownContent content={output} compact />
             </div>
           )}
@@ -262,7 +262,7 @@ function LogEntry({ log }: { log: WorkflowRunLog }) {
           {LOG_LABELS[log.logType]}
         </span>
         {log.agentName && (
-          <span className="shrink-0 rounded bg-[--color-border]/60 px-1 text-[10px] text-[--color-muted] font-mono">
+          <span className="shrink-0 rounded bg-(--color-border)/60 px-1 text-[10px] text-(--color-muted) font-mono">
             {log.agentName}
           </span>
         )}
@@ -284,7 +284,7 @@ function LogEntry({ log }: { log: WorkflowRunLog }) {
         {isLong && (
           <button
             onClick={() => setExpanded(v => !v)}
-            className="shrink-0 text-[10px] text-[--color-muted] underline"
+            className="shrink-0 text-[10px] text-(--color-muted) underline"
           >
             {expanded ? "less" : "more"}
           </button>
@@ -297,9 +297,9 @@ function LogEntry({ log }: { log: WorkflowRunLog }) {
 function StatusIcon({ status }: { status: RunStatus | null }) {
   if (status === "DONE")           return <CheckCircle2 className="h-3.5 w-3.5 text-green-500" />;
   if (status === "FAILED")         return <XCircle      className="h-3.5 w-3.5 text-red-500" />;
-  if (status === "CANCELLED")      return <Ban          className="h-3.5 w-3.5 text-[--color-muted]" />;
-  if (status === "SUSPENDED")      return <PauseCircle  className="h-3.5 w-3.5 text-[--color-muted]" />;
+  if (status === "CANCELLED")      return <Ban          className="h-3.5 w-3.5 text-(--color-muted)" />;
+  if (status === "SUSPENDED")      return <PauseCircle  className="h-3.5 w-3.5 text-(--color-muted)" />;
   if (status === "AWAITING_INPUT") return <HelpCircle   className="h-3.5 w-3.5 text-amber-500 animate-pulse" />;
   if (status === "RUNNING")        return <CircleDot    className="h-3.5 w-3.5 text-blue-500 animate-pulse" />;
-  return <CircleDot className="h-3.5 w-3.5 text-[--color-muted]" />;
+  return <CircleDot className="h-3.5 w-3.5 text-(--color-muted)" />;
 }

@@ -162,7 +162,7 @@ export function StockForm({ initial, brokers, onSave, onCancel, saving }: {
             value={f.fee} onChange={(e) => setField("fee", parseFloat(e.target.value) || 0)} />
         </Field>
       </div>
-      <p className="text-[11px] text-[--color-muted]">
+      <p className="text-[11px] text-(--color-muted)">
         Use Finnhub ticker format: AAPL (US), 0700.HK (HK), 600519.SS (CN), 7203.T (JP), MC.PA (FR)
       </p>
       <div className="mt-1 flex justify-end gap-2">
@@ -206,7 +206,7 @@ export function CryptoForm({ initial, onSave, onCancel, saving }: {
           </select>
         </Field>
       </div>
-      <p className="text-[11px] text-[--color-muted]">
+      <p className="text-[11px] text-(--color-muted)">
         Symbol must match Hyperliquid perp asset name (BTC, ETH, SOL…)
       </p>
       <div className="mt-1 flex justify-end gap-2">
@@ -242,7 +242,7 @@ export function FutureForm({ initial, onSave, onCancel, saving }: {
   return (
     <form className="flex flex-col gap-3" onSubmit={(e) => { e.preventDefault(); onSave(f); }}>
       <Field label="Exchange Kind">
-        <div className="flex gap-1.5 rounded-md bg-[--color-border]/30 p-1">
+        <div className="flex gap-1.5 rounded-md bg-(--color-border)/30 p-1">
           {FUTURE_EXCHANGE_KINDS.map((k) => (
             <SegBtn key={k} label={FUTURE_EXCHANGE_KIND_LABELS[k]} active={f.exchangeKind === k} onClick={() => setKind(k)} />
           ))}
@@ -262,7 +262,7 @@ export function FutureForm({ initial, onSave, onCancel, saving }: {
               onChange={(e) => setField("connectionAddress", e.target.value)}
               placeholder={DEX_ADDRESS_PLACEHOLDERS[f.exchange] ?? "0x…"} />
           </Field>
-          <p className="text-[11px] text-[--color-muted]">
+          <p className="text-[11px] text-(--color-muted)">
             We&apos;ll auto-track all open positions for this address — no need to enter symbol or size.
           </p>
         </>
@@ -282,7 +282,7 @@ export function FutureForm({ initial, onSave, onCancel, saving }: {
             </Field>
           </div>
           <Field label="Side *">
-            <div className="flex gap-1 rounded-xl border border-[--color-border] p-1">
+            <div className="flex gap-1 rounded-xl border border-(--color-border) p-1">
               {FUTURE_SIDES.map((s) => (
                 <SegBtn key={s} label={s === "LONG" ? "Long" : "Short"}
                   active={f.side === s} onClick={() => setField("side", s)} />
@@ -312,7 +312,7 @@ export function FutureForm({ initial, onSave, onCancel, saving }: {
               </select>
             </Field>
           </div>
-          <p className="text-[11px] text-[--color-muted]">
+          <p className="text-[11px] text-(--color-muted)">
             {f.exchangeKind === "CRYPTO_CEX"
               ? `Enter the symbol exactly as ${f.exchange} lists it — each exchange has its own live price fetched directly from ${f.exchange}, not a shared/unified feed.`
               : "Live price lookup is best-effort for futures/continuous contracts and may be unavailable."}
@@ -354,7 +354,7 @@ export function CardForm({ initial, banks, onSave, onCancel, saving }: {
             <label key={t} className="flex cursor-pointer select-none items-center gap-1.5 text-sm">
               <input
                 type="checkbox"
-                className="rounded border-[--color-border]"
+                className="rounded border-(--color-border)"
                 checked={f.types.includes(t)}
                 onChange={(e) => {
                   const next = e.target.checked ? [...f.types, t] : f.types.filter((x) => x !== t);
@@ -387,7 +387,7 @@ export function CardForm({ initial, banks, onSave, onCancel, saving }: {
           <Field label="Credit Limit">
             <div className="flex gap-2">
               <select
-                className="w-20 shrink-0 rounded-md border border-[--color-border] bg-white dark:bg-neutral-900 px-2 py-1.5 text-sm outline-none focus:border-[--color-primary] focus:ring-1 focus:ring-[--color-primary]/30 cursor-pointer"
+                className="w-20 shrink-0 rounded-md border border-(--color-border) bg-white dark:bg-neutral-900 px-2 py-1.5 text-sm outline-none focus:border-(--color-primary) focus:ring-1 focus:ring-(--color-primary)/30 cursor-pointer"
                 value={f.creditLimitCurrency ?? "HKD"}
                 onChange={(e) => setField("creditLimitCurrency", e.target.value)}>
                 {CURRENCIES.map((c) => <option key={c} value={c}>{c}</option>)}
@@ -501,13 +501,13 @@ export function SalaryForm({ initial, regions, onSave, onCancel, saving }: {
             value={f.otherExpense} onChange={numericField("otherExpense")} />
         </Field>
       </div>
-      <div className="rounded-md bg-[--color-border]/30 px-3 py-2 text-xs text-[--color-muted]">
+      <div className="rounded-md bg-(--color-border)/30 px-3 py-2 text-xs text-(--color-muted)">
         Total Expense (auto): <span className="font-semibold tabular-nums">
           {new Intl.NumberFormat("en-US", { style: "currency", currency: f.currency, maximumFractionDigits: 2 }).format(computed)}
         </span>
         <span className="ml-1 text-[10px]">(Tax + Living + House Rent + Other)</span>
       </div>
-      <p className="text-[11px] text-[--color-muted]">
+      <p className="text-[11px] text-(--color-muted)">
         House Rent is optional — some months may cover next month&apos;s rent.
       </p>
       <div className="mt-1 flex justify-end gap-2">

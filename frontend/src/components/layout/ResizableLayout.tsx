@@ -124,9 +124,9 @@ export function ResizableLayout({ sidebar, children }: ResizableLayoutProps) {
           onClick={expand}
           title="Expand sidebar"
           className="hidden sm:flex w-8 shrink-0 flex-col items-center justify-center
-                     border-r border-[--color-border] bg-[--color-surface-raised]
-                     text-[--color-muted] transition-colors
-                     hover:bg-[--color-border]/50 hover:text-inherit"
+                     border-r border-(--color-border) bg-(--color-surface-raised)
+                     text-(--color-muted) transition-colors
+                     hover:bg-(--color-border)/50 hover:text-inherit"
         >
           <ChevronRight className="h-4 w-4" />
         </button>
@@ -145,7 +145,7 @@ export function ResizableLayout({ sidebar, children }: ResizableLayoutProps) {
               "absolute inset-y-0 left-1/2 w-0.5 -translate-x-1/2 rounded-full transition-colors duration-150",
               dragging
                 ? "bg-blue-500"
-                : "bg-[--color-border] group-hover:bg-blue-400",
+                : "bg-(--color-border) group-hover:bg-blue-400",
             )}
           />
         </div>

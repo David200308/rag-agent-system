@@ -54,7 +54,7 @@ function CronInput({
 }) {
   return (
     <div className="flex flex-col gap-1">
-      <label className="text-[10px] font-medium uppercase tracking-wider text-[--color-muted]">
+      <label className="text-[10px] font-medium uppercase tracking-wider text-(--color-muted)">
         {label}
       </label>
       <input
@@ -62,7 +62,7 @@ function CronInput({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
-        className="w-full rounded border border-[--color-border] bg-[--color-surface] px-2 py-1 text-sm focus:outline-none focus:ring-1 focus:ring-gray-900 dark:focus:ring-gray-100"
+        className="w-full rounded border border-(--color-border) bg-(--color-surface) px-2 py-1 text-sm focus:outline-none focus:ring-1 focus:ring-gray-900 dark:focus:ring-gray-100"
       />
     </div>
   );
@@ -82,14 +82,14 @@ function RunHistory({ scheduleId }: { scheduleId: string }) {
   });
 
   if (isLoading) return <div className="flex justify-center py-2"><Spinner className="h-4 w-4" /></div>;
-  if (runs.length === 0) return <p className="text-xs text-[--color-muted] py-1">No runs yet.</p>;
+  if (runs.length === 0) return <p className="text-xs text-(--color-muted) py-1">No runs yet.</p>;
 
   return (
     <ul className="space-y-1">
       {runs.map((run) => (
         <li key={run.workflowId} className="flex items-center gap-2 text-xs">
           <RunStatusIcon status={run.status} />
-          <span className="font-mono text-[--color-muted]">
+          <span className="font-mono text-(--color-muted)">
             {run.startTime ? new Date(run.startTime).toLocaleString() : "—"}
           </span>
           <span className={cn(
@@ -186,17 +186,17 @@ export function ScheduleModal({ conversationId, onClose }: ScheduleModalProps) {
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
     >
-      <div className="relative flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-xl border border-[--color-border] bg-white shadow-2xl dark:bg-neutral-900">
+      <div className="relative flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-xl border border-(--color-border) bg-white shadow-2xl dark:bg-neutral-900">
 
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-[--color-border] px-4 py-3">
+        <div className="flex items-center justify-between border-b border-(--color-border) px-4 py-3">
           <div className="flex items-center gap-2">
-            <Clock className="h-4 w-4 text-[--color-muted]" />
+            <Clock className="h-4 w-4 text-(--color-muted)" />
             <h2 className="text-sm font-semibold">Scheduled Messages</h2>
           </div>
           <button
             onClick={onClose}
-            className="rounded p-1 text-[--color-muted] hover:bg-[--color-border]/50"
+            className="rounded p-1 text-(--color-muted) hover:bg-(--color-border)/50"
           >
             <X className="h-4 w-4" />
           </button>
@@ -211,7 +211,7 @@ export function ScheduleModal({ conversationId, onClose }: ScheduleModalProps) {
               <Spinner className="h-5 w-5" />
             </div>
           ) : schedules.length === 0 ? (
-            <p className="py-4 text-center text-sm text-[--color-muted]">
+            <p className="py-4 text-center text-sm text-(--color-muted)">
               No scheduled messages yet.
             </p>
           ) : (
@@ -222,26 +222,26 @@ export function ScheduleModal({ conversationId, onClose }: ScheduleModalProps) {
                   className={cn(
                     "rounded-lg border p-3 text-sm",
                     sc.enabled
-                      ? "border-[--color-border] bg-[--color-surface-raised]"
-                      : "border-[--color-border] bg-[--color-surface] opacity-60",
+                      ? "border-(--color-border) bg-(--color-surface-raised)"
+                      : "border-(--color-border) bg-(--color-surface) opacity-60",
                   )}
                 >
                   <div className="flex items-start gap-3">
                     <div className="flex-1 min-w-0">
                       <p className="truncate font-medium">{sc.message}</p>
                       <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5">
-                        <span className="font-mono text-xs text-[--color-muted]">{sc.cronExpr}</span>
+                        <span className="font-mono text-xs text-(--color-muted)">{sc.cronExpr}</span>
                         {sc.timezone && sc.timezone !== "UTC" && (
-                          <span className="text-xs text-[--color-muted]">{sc.timezone}</span>
+                          <span className="text-xs text-(--color-muted)">{sc.timezone}</span>
                         )}
                       </div>
                       {sc.nextRunAt && (
-                        <p className="mt-0.5 text-[11px] text-[--color-muted]">
+                        <p className="mt-0.5 text-[11px] text-(--color-muted)">
                           Next: {new Date(sc.nextRunAt).toLocaleString()}
                         </p>
                       )}
                       {sc.lastRunAt && (
-                        <p className="text-[11px] text-[--color-muted]">
+                        <p className="text-[11px] text-(--color-muted)">
                           Last: {new Date(sc.lastRunAt).toLocaleString()}
                         </p>
                       )}
@@ -250,7 +250,7 @@ export function ScheduleModal({ conversationId, onClose }: ScheduleModalProps) {
                       <button
                         title={sc.enabled ? "Disable" : "Enable"}
                         onClick={() => toggleMutation.mutate({ id: sc.id, enabled: !sc.enabled })}
-                        className="rounded p-1 text-[--color-muted] hover:bg-[--color-border]/50"
+                        className="rounded p-1 text-(--color-muted) hover:bg-(--color-border)/50"
                       >
                         {sc.enabled ? (
                           <Power className="h-4 w-4 text-emerald-500" />
@@ -261,7 +261,7 @@ export function ScheduleModal({ conversationId, onClose }: ScheduleModalProps) {
                       <button
                         title="Delete"
                         onClick={() => deleteMutation.mutate(sc.id)}
-                        className="rounded p-1 text-[--color-muted] hover:bg-[--color-border]/50"
+                        className="rounded p-1 text-(--color-muted) hover:bg-(--color-border)/50"
                       >
                         <Trash2 className="h-4 w-4 hover:text-red-500" />
                       </button>
@@ -271,7 +271,7 @@ export function ScheduleModal({ conversationId, onClose }: ScheduleModalProps) {
                   {/* Run history toggle */}
                   <button
                     onClick={() => toggleRuns(sc.id)}
-                    className="mt-2 flex items-center gap-1 text-[11px] text-[--color-muted] hover:text-[--color-foreground]"
+                    className="mt-2 flex items-center gap-1 text-[11px] text-(--color-muted) hover:text-(--color-foreground)"
                   >
                     {expandedRuns.has(sc.id)
                       ? <ChevronDown className="h-3 w-3" />
@@ -279,7 +279,7 @@ export function ScheduleModal({ conversationId, onClose }: ScheduleModalProps) {
                     Run history
                   </button>
                   {expandedRuns.has(sc.id) && (
-                    <div className="mt-2 border-t border-[--color-border] pt-2">
+                    <div className="mt-2 border-t border-(--color-border) pt-2">
                       <RunHistory scheduleId={sc.id} />
                     </div>
                   )}
@@ -290,12 +290,12 @@ export function ScheduleModal({ conversationId, onClose }: ScheduleModalProps) {
 
           {/* New schedule form */}
           {showForm && (
-            <div className="rounded-lg border border-[--color-border] bg-[--color-surface-raised] p-3 space-y-3">
-              <p className="text-xs font-medium text-[--color-muted]">New Schedule</p>
+            <div className="rounded-lg border border-(--color-border) bg-(--color-surface-raised) p-3 space-y-3">
+              <p className="text-xs font-medium text-(--color-muted)">New Schedule</p>
 
               {/* Message */}
               <div>
-                <label className="text-[10px] font-medium uppercase tracking-wider text-[--color-muted]">
+                <label className="text-[10px] font-medium uppercase tracking-wider text-(--color-muted)">
                   Message
                 </label>
                 <textarea
@@ -303,13 +303,13 @@ export function ScheduleModal({ conversationId, onClose }: ScheduleModalProps) {
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
                   placeholder="What question should be sent on schedule?"
-                  className="mt-1 w-full resize-none rounded border border-[--color-border] bg-[--color-surface] px-2 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-gray-900 dark:focus:ring-gray-100"
+                  className="mt-1 w-full resize-none rounded border border-(--color-border) bg-(--color-surface) px-2 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-gray-900 dark:focus:ring-gray-100"
                 />
               </div>
 
               {/* Presets */}
               <div>
-                <p className="mb-1.5 text-[10px] font-medium uppercase tracking-wider text-[--color-muted]">
+                <p className="mb-1.5 text-[10px] font-medium uppercase tracking-wider text-(--color-muted)">
                   Quick Presets
                 </p>
                 <div className="flex flex-wrap gap-1.5">
@@ -326,7 +326,7 @@ export function ScheduleModal({ conversationId, onClose }: ScheduleModalProps) {
                           cron.mo === p.cron.mo &&
                           cron.w === p.cron.w
                           ? "border-gray-900 bg-gray-900 text-white dark:border-gray-100 dark:bg-gray-100 dark:text-black"
-                          : "border-[--color-border] text-[--color-muted] hover:border-gray-400",
+                          : "border-(--color-border) text-(--color-muted) hover:border-gray-400",
                       )}
                     >
                       {p.label}
@@ -346,17 +346,17 @@ export function ScheduleModal({ conversationId, onClose }: ScheduleModalProps) {
 
               {/* Cron preview + timezone row */}
               <div className="flex items-center gap-3">
-                <p className="flex-1 rounded bg-[--color-surface] px-2 py-1 font-mono text-xs text-[--color-muted]">
+                <p className="flex-1 rounded bg-(--color-surface) px-2 py-1 font-mono text-xs text-(--color-muted)">
                   {cron.m} {cron.h} {cron.d} {cron.mo} {cron.w}
                 </p>
                 <div className="flex flex-col gap-0.5">
-                  <label className="text-[10px] font-medium uppercase tracking-wider text-[--color-muted]">
+                  <label className="text-[10px] font-medium uppercase tracking-wider text-(--color-muted)">
                     Timezone
                   </label>
                   <select
                     value={timezone}
                     onChange={(e) => setTimezone(e.target.value)}
-                    className="rounded border border-[--color-border] bg-[--color-surface] px-2 py-1 text-xs focus:outline-none focus:ring-1 focus:ring-gray-900 dark:focus:ring-gray-100"
+                    className="rounded border border-(--color-border) bg-(--color-surface) px-2 py-1 text-xs focus:outline-none focus:ring-1 focus:ring-gray-900 dark:focus:ring-gray-100"
                   >
                     {TIMEZONES.map((tz) => (
                       <option key={tz} value={tz}>{tz}</option>
@@ -366,7 +366,7 @@ export function ScheduleModal({ conversationId, onClose }: ScheduleModalProps) {
               </div>
 
               {/* Options row */}
-              <div className="flex flex-wrap items-center gap-3 text-xs text-[--color-muted]">
+              <div className="flex flex-wrap items-center gap-3 text-xs text-(--color-muted)">
                 <label className="flex items-center gap-1.5">
                   Top-K
                   <input
@@ -374,7 +374,7 @@ export function ScheduleModal({ conversationId, onClose }: ScheduleModalProps) {
                     min={1} max={20}
                     value={topK}
                     onChange={(e) => setTopK(Number(e.target.value))}
-                    className="w-14 rounded border border-[--color-border] bg-[--color-surface] px-1.5 py-0.5 text-center focus:outline-none focus:ring-1 focus:ring-gray-900 dark:focus:ring-gray-100"
+                    className="w-14 rounded border border-(--color-border) bg-(--color-surface) px-1.5 py-0.5 text-center focus:outline-none focus:ring-1 focus:ring-gray-900 dark:focus:ring-gray-100"
                   />
                 </label>
                 <label className="flex items-center gap-1.5 cursor-pointer">
@@ -415,7 +415,7 @@ export function ScheduleModal({ conversationId, onClose }: ScheduleModalProps) {
 
         {/* Footer */}
         {!showForm && (
-          <div className="border-t border-[--color-border] px-4 py-3">
+          <div className="border-t border-(--color-border) px-4 py-3">
             <Button
               size="sm"
               className="w-full"

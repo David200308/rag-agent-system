@@ -41,7 +41,7 @@ export default function WorkflowDetailPage() {
 
   if (loading) {
     return (
-      <div className="flex h-full items-center justify-center text-[--color-muted] text-sm">
+      <div className="flex h-full items-center justify-center text-(--color-muted) text-sm">
         Loading…
       </div>
     );
@@ -49,7 +49,7 @@ export default function WorkflowDetailPage() {
 
   if (!workflow) {
     return (
-      <div className="flex h-full flex-col items-center justify-center gap-3 text-[--color-muted]">
+      <div className="flex h-full flex-col items-center justify-center gap-3 text-(--color-muted)">
         <p className="text-sm">Workflow not found.</p>
         <Button size="sm" onClick={() => router.push("/workflow")}>Back to Workflows</Button>
       </div>
@@ -59,10 +59,10 @@ export default function WorkflowDetailPage() {
   return (
     <div className="flex h-full flex-col">
       {/* Header */}
-      <div className="flex items-center gap-3 border-b border-[--color-border] px-4 py-3">
+      <div className="flex items-center gap-3 border-b border-(--color-border) px-4 py-3">
         <button
           onClick={openSidebar}
-          className="rounded-md p-1 text-[--color-muted] hover:bg-[--color-border]/50 sm:hidden"
+          className="rounded-md p-1 text-(--color-muted) hover:bg-(--color-border)/50 sm:hidden"
           aria-label="Open menu"
         >
           <Menu className="h-5 w-5" />
@@ -73,7 +73,7 @@ export default function WorkflowDetailPage() {
         <div className="flex-1 min-w-0">
           <h1 className="text-sm font-semibold">{workflow.name}</h1>
           {workflow.description && (
-            <p className="text-xs text-[--color-muted]">{workflow.description}</p>
+            <p className="text-xs text-(--color-muted)">{workflow.description}</p>
           )}
         </div>
         {models.length > 0 && (
