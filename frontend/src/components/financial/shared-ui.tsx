@@ -8,12 +8,17 @@ import { formatAmount } from "@/types/financial";
 
 // ── Sort header cell ──────────────────────────────────────────────────────────
 
+function SortIcon({ dir }: Readonly<{ dir: SortConfig["dir"] | null }>) {
+  if (dir === "asc") return <ChevronUp className="h-3 w-3 opacity-100" />;
+  if (dir === "desc") return <ChevronDown className="h-3 w-3 opacity-100" />;
+  return <ChevronsUpDown className="h-3 w-3 opacity-30" />;
+}
+
 export function Th({ label, column, sort, onSort, right }: {
   label: string; column: string; sort: SortConfig | null;
   onSort: (c: string) => void; right?: boolean;
 }) {
   const active = sort?.column === column;
-  const Icon = active ? (sort!.dir === "asc" ? ChevronUp : ChevronDown) : ChevronsUpDown;
   return (
     <th
       className={`cursor-pointer select-none px-4 py-2.5 font-medium hover:text-inherit ${right ? "text-right" : "text-left"}`}
@@ -21,7 +26,7 @@ export function Th({ label, column, sort, onSort, right }: {
     >
       <span className={`inline-flex items-center gap-0.5 ${right ? "flex-row-reverse" : ""}`}>
         {label}
-        <Icon className={`h-3 w-3 ${active ? "opacity-100" : "opacity-30"}`} />
+        <SortIcon dir={active ? sort.dir : null} />
       </span>
     </th>
   );
@@ -123,12 +128,14 @@ export function PnlBadge({ percent, amount, currency, hide }: {
   percent: number; amount?: number | null; currency?: string; hide?: boolean;
 }) {
   const isPositive = percent >= 0;
+  const sign = isPositive ? "+" : "";
+  const amountText = hide ? "***" : `${sign}${formatAmount(amount ?? 0, currency ?? "USD")}`;
   return (
     <span className={`text-xs font-medium ${isPositive ? "text-green-500" : "text-red-500"}`}>
-      {isPositive ? "+" : ""}{percent.toFixed(2)}%
+      {sign}{percent.toFixed(2)}%
       {amount != null && currency && (
         <span className="ml-1 opacity-80">
-          ({hide ? "***" : `${isPositive ? "+" : ""}${formatAmount(amount, currency)}`})
+          ({amountText})
         </span>
       )}
     </span>
@@ -193,4 +200,22 @@ export function SwitchRow({ label, checked, onChange }: { label: string; checked
       </button>
     </div>
   );
+}
+
+// ── Loading / empty / content switch ──────────────────────────────────────────
+
+/** Shows "Loading…", the empty message, or the children, in that order of precedence. */
+export function ListState({ loading = false, empty, emptyText, children }: Readonly<{
+  loading?: boolean;
+  empty: boolean;
+  emptyText: string;
+  children: React.ReactNode;
+}>) {
+  if (loading) {
+    return <p className="py-12 text-center text-sm text-[--color-muted]">Loading…</p>;
+  }
+  if (empty) {
+    return <p className="py-12 text-center text-sm text-[--color-muted]">{emptyText}</p>;
+  }
+  return <>{children}</>;
 }

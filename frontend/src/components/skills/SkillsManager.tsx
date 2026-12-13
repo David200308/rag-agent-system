@@ -60,6 +60,113 @@ function buildFileTree(files: ZipFile[]): TreeEntry[] {
   return result;
 }
 
+// ── Preview body pieces ───────────────────────────────────────────────────────
+
+const preCls = "text-[11px] leading-relaxed whitespace-pre-wrap break-words font-mono text-[--color-fg]";
+const indent = (depth: number) => ({ paddingLeft: `${8 + depth * 12}px` });
+
+function FileTreeRow({ entry, active, onSelect }: Readonly<{
+  entry: TreeEntry; active: boolean; onSelect: (path: string) => void;
+}>) {
+  if (entry.kind === "folder") {
+    return (
+      <div
+        className="flex items-center gap-1.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-[--color-muted] select-none"
+        style={indent(entry.depth)}
+      >
+        <Folder className="h-3 w-3 shrink-0" />
+        <span className="truncate" title={entry.label}>{entry.label}</span>
+      </div>
+    );
+  }
+  return (
+    <button
+      onClick={() => onSelect(entry.path)}
+      className={cn(
+        "flex w-full items-center gap-2 py-1.5 pr-3 text-left text-xs transition-colors",
+        active
+          ? "bg-[--color-surface-raised] font-medium"
+          : "hover:bg-[--color-surface-raised] text-[--color-muted]",
+      )}
+      style={indent(entry.depth)}
+    >
+      <File className="h-3 w-3 shrink-0" />
+      <span className="truncate" title={entry.path}>{entry.label}</span>
+      {active && <ChevronRight className="ml-auto h-3 w-3 shrink-0" />}
+    </button>
+  );
+}
+
+function ZipFileContent({ content }: Readonly<{ content: string | null }>) {
+  if (content === null) {
+    return <p className="text-sm text-[--color-muted]">Select a file to preview.</p>;
+  }
+  return (
+    <pre className={preCls}>
+      {content || <span className="text-[--color-muted] italic">(empty file)</span>}
+    </pre>
+  );
+}
+
+/** ZIP: sidebar file tree + content pane. */
+function ZipPreview({ files, activeFile, activeContent, onSelectFile }: Readonly<{
+  files: ZipFile[]; activeFile: string | null; activeContent: string | null; onSelectFile: (path: string) => void;
+}>) {
+  return (
+    <div className="flex flex-1 overflow-hidden">
+      <div className="w-52 shrink-0 overflow-y-auto border-r border-[--color-border] py-2">
+        <p className="px-3 pb-1 text-[10px] font-semibold uppercase tracking-wide text-[--color-muted]">
+          Files ({files.length})
+        </p>
+        {buildFileTree(files).map((entry) => (
+          <FileTreeRow
+            key={`${entry.kind}:${entry.path}`}
+            entry={entry}
+            active={activeFile === entry.path}
+            onSelect={onSelectFile}
+          />
+        ))}
+      </div>
+      <div className="flex-1 overflow-y-auto p-4">
+        <ZipFileContent content={activeContent} />
+      </div>
+    </div>
+  );
+}
+
+/** Plain text / old ZIP (no section markers). */
+function PlainPreview({ content }: Readonly<{ content: string | null }>) {
+  return (
+    <div className="flex-1 overflow-y-auto p-4">
+      <pre className={preCls}>
+        {content || <span className="text-[--color-muted] italic">(empty)</span>}
+      </pre>
+    </div>
+  );
+}
+
+function PreviewBody({ loading, content, zipFiles, activeFile, activeContent, onSelectFile }: Readonly<{
+  loading: boolean;
+  content: string | null;
+  zipFiles: ZipFile[] | null;
+  activeFile: string | null;
+  activeContent: string | null;
+  onSelectFile: (path: string) => void;
+}>) {
+  if (loading) {
+    return (
+      <div className="flex flex-1 items-center justify-center py-16 text-[--color-muted]">
+        <RefreshCw className="h-4 w-4 animate-spin mr-2" />
+        <span className="text-sm">Loading…</span>
+      </div>
+    );
+  }
+  if (zipFiles) {
+    return <ZipPreview files={zipFiles} activeFile={activeFile} activeContent={activeContent} onSelectFile={onSelectFile} />;
+  }
+  return <PlainPreview content={content} />;
+}
+
 // ── Preview modal ─────────────────────────────────────────────────────────────
 
 function PreviewModal({
@@ -116,70 +223,14 @@ function PreviewModal({
           </button>
         </div>
 
-        {loading ? (
-          <div className="flex flex-1 items-center justify-center py-16 text-[--color-muted]">
-            <RefreshCw className="h-4 w-4 animate-spin mr-2" />
-            <span className="text-sm">Loading…</span>
-          </div>
-        ) : zipFiles ? (
-          /* ZIP: sidebar file tree + content pane */
-          <div className="flex flex-1 overflow-hidden">
-            {/* File tree */}
-            <div className="w-52 shrink-0 overflow-y-auto border-r border-[--color-border] py-2">
-              <p className="px-3 pb-1 text-[10px] font-semibold uppercase tracking-wide text-[--color-muted]">
-                Files ({zipFiles.length})
-              </p>
-              {buildFileTree(zipFiles).map(entry =>
-                entry.kind === "folder" ? (
-                  <div
-                    key={`folder:${entry.path}`}
-                    className="flex items-center gap-1.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-[--color-muted] select-none"
-                    style={{ paddingLeft: `${8 + entry.depth * 12}px` }}
-                  >
-                    <Folder className="h-3 w-3 shrink-0" />
-                    <span className="truncate" title={entry.label}>{entry.label}</span>
-                  </div>
-                ) : (
-                  <button
-                    key={entry.path}
-                    onClick={() => setActiveFile(entry.path)}
-                    className={cn(
-                      "flex w-full items-center gap-2 py-1.5 pr-3 text-left text-xs transition-colors",
-                      activeFile === entry.path
-                        ? "bg-[--color-surface-raised] font-medium"
-                        : "hover:bg-[--color-surface-raised] text-[--color-muted]",
-                    )}
-                    style={{ paddingLeft: `${8 + entry.depth * 12}px` }}
-                  >
-                    <File className="h-3 w-3 shrink-0" />
-                    <span className="truncate" title={entry.path}>{entry.label}</span>
-                    {activeFile === entry.path && (
-                      <ChevronRight className="ml-auto h-3 w-3 shrink-0" />
-                    )}
-                  </button>
-                )
-              )}
-            </div>
-
-            {/* Content pane */}
-            <div className="flex-1 overflow-y-auto p-4">
-              {activeContent !== null ? (
-                <pre className="text-[11px] leading-relaxed whitespace-pre-wrap break-words font-mono text-[--color-fg]">
-                  {activeContent || <span className="text-[--color-muted] italic">(empty file)</span>}
-                </pre>
-              ) : (
-                <p className="text-sm text-[--color-muted]">Select a file to preview.</p>
-              )}
-            </div>
-          </div>
-        ) : (
-          /* Plain text / old ZIP (no section markers) */
-          <div className="flex-1 overflow-y-auto p-4">
-            <pre className="text-[11px] leading-relaxed whitespace-pre-wrap break-words font-mono text-[--color-fg]">
-              {content || <span className="text-[--color-muted] italic">(empty)</span>}
-            </pre>
-          </div>
-        )}
+        <PreviewBody
+          loading={loading}
+          content={content}
+          zipFiles={zipFiles}
+          activeFile={activeFile}
+          activeContent={activeContent}
+          onSelectFile={setActiveFile}
+        />
       </div>
     </div>
   );
@@ -253,13 +304,15 @@ function VersionHistoryModal({ skill, onClose }: { skill: Skill; onClose: () => 
 
           {/* Versions list */}
           <div className="flex-1 overflow-y-auto p-2">
-            {loading ? (
+            {loading && (
               <div className="flex items-center justify-center py-10 text-[--color-muted]">
                 <RefreshCw className="h-4 w-4 animate-spin" />
               </div>
-            ) : versions.length === 0 ? (
+            )}
+            {!loading && versions.length === 0 && (
               <p className="py-10 text-center text-sm text-[--color-muted]">No versions yet.</p>
-            ) : (
+            )}
+            {!loading && versions.length > 0 && (
               <div className="space-y-1.5">
                 {versions.map((v) => (
                   <div key={v.id} className="flex items-center gap-3 rounded-md border border-[--color-border] px-3 py-2">
