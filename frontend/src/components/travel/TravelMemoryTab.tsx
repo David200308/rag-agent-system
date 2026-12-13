@@ -517,7 +517,7 @@ export function TravelMemoryTab({ tripId, stops, readOnly = false }: {
       }`}>
         <div className="flex flex-wrap items-center gap-2">
           <button onClick={() => inputRef.current?.click()} disabled={uploading}
-                  className="flex items-center gap-1.5 rounded-md bg-[--color-primary] px-3 py-1.5 text-xs font-medium text-white disabled:opacity-50">
+                  className="flex items-center gap-1.5 rounded-md bg-black px-3 py-1.5 text-xs font-medium text-white hover:bg-gray-800 disabled:opacity-50 dark:bg-white dark:text-black dark:hover:bg-gray-100">
             <ImagePlus className="h-3.5 w-3.5" />
             {uploading ? "Uploading…" : "Add photos"}
           </button>
@@ -540,7 +540,7 @@ export function TravelMemoryTab({ tripId, stops, readOnly = false }: {
         {progress && (
           <div className="mt-2 space-y-1">
             <div className="h-1 overflow-hidden rounded-full bg-[--color-border]">
-              <div className="h-full bg-[--color-primary] transition-all"
+              <div className="h-full bg-black transition-all dark:bg-white"
                    style={{ width: `${(progress.done / progress.total) * 100}%` }} />
             </div>
             <p className="truncate text-[11px] text-[--color-muted]">
