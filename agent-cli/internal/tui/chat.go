@@ -39,7 +39,7 @@ type ChatScreen struct {
 	dirty   bool
 	sentAt  time.Time
 
-	// Per-turn options, sent with every query (same defaults as the web app).
+	// Per-turn options, sent with every query. Both start off, as in the web app.
 	useKB       bool
 	useWeb      bool
 	sandboxID   string
@@ -66,7 +66,7 @@ func newChat(ctx *Ctx, convID, title string) *ChatScreen {
 	vp := viewport.New(80, 20)
 	vp.KeyMap.PageUp.SetKeys("pgup") // free "b" for the knowledge-base toggle
 	return &ChatScreen{base: newBase(), ctx: ctx, convID: convID, title: title, input: ta,
-		vp: vp, focused: true, loading: convID != "", dirty: true, useKB: true}
+		vp: vp, focused: true, loading: convID != "", dirty: true}
 }
 
 func (c *ChatScreen) Title() string   { return c.title }

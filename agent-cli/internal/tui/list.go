@@ -43,7 +43,10 @@ type ListScreen struct {
 	enter   func(l *ListScreen, r *Row) tea.Cmd
 	actions []Action
 	footer  func(rows []Row) string
-	empty   string
+	// header, if set, is drawn above the table; it gets the width and the
+	// height available, and may return "" when there isn't room.
+	header func(rows []Row, w, h int) string
+	empty  string
 	// poll, if set, reloads every interval while it returns true.
 	poll     func(rows []Row) bool
 	interval time.Duration
@@ -231,7 +234,15 @@ func (l *ListScreen) View(w, h int) string {
 		return b.String() + stDim.Render(l.empty)
 	}
 
-	// Column widths: fixed ones first, flexible ones share the rest.
+	if l.header != nil {
+		if hd := l.header(l.rows, w, h); hd != "" {
+			b.WriteString(hd + "\n")
+			h -= strings.Count(hd, "\n") + 1
+		}
+	}
+
+	// Column widths: fixed ones first, flexible ones share the rest (capped,
+	// so on a wide window the columns stay together instead of spreading out).
 	widths := make([]int, len(l.cols))
 	fixed, flex := 2, 0
 	for i, c := range l.cols {
@@ -243,7 +254,7 @@ func (l *ListScreen) View(w, h int) string {
 		}
 	}
 	if flex > 0 {
-		each := max((w-fixed)/flex-2, 8)
+		each := min(max((w-fixed)/flex-2, 8), 40)
 		for i, c := range l.cols {
 			if c.Width == 0 {
 				widths[i] = each

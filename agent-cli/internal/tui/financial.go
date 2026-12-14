@@ -327,9 +327,17 @@ func finList(ctx *Ctx, rs finResource) *ListScreen {
 		}},
 	}
 	if rs.key == "salary" {
-		l.actions = append(l.actions, Action{Key: "c", Desc: "chart", Run: func(l *ListScreen, _ *Row) tea.Cmd {
+		l.actions = append(l.actions, Action{Key: "c", Desc: "full chart", Run: func(l *ListScreen, _ *Row) tea.Cmd {
 			return push(salaryChart(l.rows))
 		}})
+		// Like the web page: the chart sits above the table when there's room.
+		l.header = func(rows []Row, w, h int) string {
+			chartH := min((h-14)/2, 10) // leave the table at least ~8 rows
+			if chartH < 4 || len(rows) == 0 {
+				return ""
+			}
+			return renderSalaryChart(salaryPoints(rows), w, chartH) + "\n"
+		}
 	}
 	if rs.key == "stocks" || rs.key == "crypto" || rs.key == "futures" {
 		l.actions = append(l.actions, refreshPricesAction(ctx))
