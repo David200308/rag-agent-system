@@ -13,8 +13,8 @@ import (
 
 var chatCmd = &cobra.Command{
 	Use:   "chat",
-	Short: "Chat with the RAG agent",
-	Long: `Start an interactive chat session with the RAG agent.
+	Short: "Chat with the agent",
+	Long: `Start an interactive chat session with the agent.
 Press Ctrl+C or type 'exit' to quit.`,
 	RunE: func(cmd *cobra.Command, args []string) error {
 		return runREPL()
@@ -38,7 +38,7 @@ func runREPL() error {
 	reader := bufio.NewReader(os.Stdin)
 	var conversationID string
 
-	fmt.Println(style.Bold("RAG Agent") + style.Dim(" — type 'exit' to quit, 'new' to start a new conversation."))
+	fmt.Println(style.Bold("Agent") + style.Dim(" — type 'exit' to quit, 'new' to start a new conversation."))
 	if conversationID != "" {
 		fmt.Println(style.Dim("Conversation: " + conversationID))
 	}

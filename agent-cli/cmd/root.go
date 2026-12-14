@@ -22,8 +22,8 @@ var (
 
 var rootCmd = &cobra.Command{
 	Use:   "agent-cli",
-	Short: "CLI for the RAG Agent System",
-	Long: `agent-cli — interact with your RAG Agent System from the terminal.
+	Short: "CLI for the Agent System",
+	Long: `agent-cli — interact with your Agent System from the terminal.
 
 Start here:
   ui           Full-screen app — arrow keys, no IDs needed

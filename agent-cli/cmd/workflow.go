@@ -104,10 +104,14 @@ var wfRunsCmd = &cobra.Command{
 			return err
 		}
 		c := newClient()
-		var runs []map[string]any
-		if err := c.JSON("GET", "/api/v1/workflow/"+id+"/runs", nil, &runs); err != nil {
+		// The endpoint returns a Spring Page, not a bare array.
+		var page struct {
+			Content []map[string]any `json:"content"`
+		}
+		if err := c.JSON("GET", "/api/v1/workflow/"+id+"/runs?size=50", nil, &page); err != nil {
 			return err
 		}
+		runs := page.Content
 		if len(runs) == 0 {
 			fmt.Println("No runs found.")
 			return nil

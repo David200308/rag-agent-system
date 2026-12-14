@@ -326,6 +326,11 @@ func finList(ctx *Ctx, rs finResource) *ListScreen {
 			}))
 		}},
 	}
+	if rs.key == "salary" {
+		l.actions = append(l.actions, Action{Key: "c", Desc: "chart", Run: func(l *ListScreen, _ *Row) tea.Cmd {
+			return push(salaryChart(l.rows))
+		}})
+	}
 	if rs.key == "stocks" || rs.key == "crypto" || rs.key == "futures" {
 		l.actions = append(l.actions, refreshPricesAction(ctx))
 	}

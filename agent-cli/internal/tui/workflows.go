@@ -61,14 +61,24 @@ func workflowDetail(ctx *Ctx, r *Row) *ViewerScreen {
 	})
 }
 
+// fetchRuns returns a workflow's most recent runs. The endpoint answers with a
+// Spring Page ({"content": [...], ...}), not a bare array.
+func fetchRuns(ctx *Ctx, wfID string) ([]map[string]any, error) {
+	var page struct {
+		Content []map[string]any `json:"content"`
+	}
+	err := ctx.C.JSON("GET", "/api/v1/workflow/"+wfID+"/runs?size=50", nil, &page)
+	return page.Content, err
+}
+
 func activeRun(status string) bool {
 	return status == "RUNNING" || status == "PENDING" || status == "IN_PROGRESS"
 }
 
 func runsList(ctx *Ctx, wfID, wfName string) *ListScreen {
 	l := newList(wfName, []Column{{"STATUS", 11}, {"STARTED", 16}, {"INPUT", 0}}, func() ([]Row, error) {
-		var items []map[string]any
-		if err := ctx.C.JSON("GET", "/api/v1/workflow/"+wfID+"/runs", nil, &items); err != nil {
+		items, err := fetchRuns(ctx, wfID)
+		if err != nil {
 			return nil, err
 		}
 		rows := make([]Row, 0, len(items))
@@ -122,8 +132,7 @@ func runLogs(ctx *Ctx, wfID string, r *Row) *ViewerScreen {
 		d := runLogData{logs: logs, status: status}
 		// Refresh the run's status so polling stops when it finishes.
 		if wfID != "" && activeRun(status) {
-			var runs []map[string]any
-			if ctx.C.JSON("GET", "/api/v1/workflow/"+wfID+"/runs", nil, &runs) == nil {
+			if runs, err := fetchRuns(ctx, wfID); err == nil {
 				for _, run := range runs {
 					if str(run, "id") == runID {
 						status = str(run, "status")
