@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"strings"
+	"sync/atomic"
 	"time"
 
 	tea "github.com/charmbracelet/bubbletea"
@@ -23,7 +24,7 @@ func newWorkflowsScreen(ctx *Ctx) Screen {
 		return rows, nil
 	})
 	l.empty = "No workflows yet. Create them in the web app."
-	l.enter = func(_ *ListScreen, r *Row) tea.Cmd { return push(runsList(ctx, r.ID, ansiStrip(r.Cells[0]))) }
+	l.enter = func(_ *ListScreen, r *Row) tea.Cmd { return push(runsList(ctx, r)) }
 	l.actions = []Action{
 		{Key: "i", Desc: "details", NeedsRow: true, Run: func(_ *ListScreen, r *Row) tea.Cmd {
 			return push(workflowDetail(ctx, r))
@@ -75,11 +76,44 @@ func activeRun(status string) bool {
 	return status == "RUNNING" || status == "PENDING" || status == "IN_PROGRESS"
 }
 
-func runsList(ctx *Ctx, wfID, wfName string) *ListScreen {
+func fetchGraph(ctx *Ctx, wf map[string]any) (*wfGraph, error) {
+	path := "/api/v1/workflow/" + str(wf, "id")
+	var agents, edges []map[string]any
+	if err := ctx.C.JSON("GET", path+"/agents", nil, &agents); err != nil {
+		return nil, err
+	}
+	if str(wf, "agentPattern") == "GRAPH" {
+		if err := ctx.C.JSON("GET", path+"/edges", nil, &edges); err != nil {
+			return nil, err
+		}
+	}
+	return buildGraph(wf, agents, edges), nil
+}
+
+func graphViewer(ctx *Ctx, wf map[string]any) *ViewerScreen {
+	return newViewer("Graph", func() (any, error) { return fetchGraph(ctx, wf) },
+		func(data any, w int) string { return data.(*wfGraph).render(w, 1<<20) })
+}
+
+// runsList shows a workflow's graph with its run history underneath.
+func runsList(ctx *Ctx, wf *Row) *ListScreen {
+	wfID, wfName, wfData := wf.ID, ansiStrip(wf.Cells[0]), wf.Data
+	// Written by the loader goroutine, read by View.
+	type graphState struct {
+		g   *wfGraph
+		err error
+		at  time.Time
+	}
+	var graph atomic.Pointer[graphState]
 	l := newList(wfName, []Column{{"STATUS", 11}, {"STARTED", 16}, {"INPUT", 0}}, func() ([]Row, error) {
 		items, err := fetchRuns(ctx, wfID)
 		if err != nil {
 			return nil, err
+		}
+		// Polling reloads every few seconds; the graph rarely changes.
+		if s := graph.Load(); s == nil || s.err != nil || time.Since(s.at) > 30*time.Second {
+			g, err := fetchGraph(ctx, wfData)
+			graph.Store(&graphState{g, err, time.Now()})
 		}
 		rows := make([]Row, 0, len(items))
 		for _, r := range items {
@@ -90,6 +124,17 @@ func runsList(ctx *Ctx, wfID, wfName string) *ListScreen {
 		return rows, nil
 	})
 	l.empty = "This workflow hasn't run yet."
+	l.header = func(_ []Row, w, h int) string {
+		s := graph.Load()
+		room := min(h-9, h*3/5) // keep the run history usable
+		if s == nil || room < 3 {
+			return ""
+		}
+		if s.err != nil {
+			return stDim.Render("Couldn't load the graph: "+s.err.Error()) + "\n"
+		}
+		return s.g.render(w, room) + "\n"
+	}
 	l.poll = func(rows []Row) bool {
 		for _, r := range rows {
 			if activeRun(str(r.Data, "status")) {
@@ -102,6 +147,7 @@ func runsList(ctx *Ctx, wfID, wfName string) *ListScreen {
 	l.enter = func(_ *ListScreen, r *Row) tea.Cmd { return push(runLogs(ctx, wfID, r)) }
 	isActive := func(r *Row) bool { return activeRun(str(r.Data, "status")) }
 	l.actions = []Action{
+		{Key: "v", Desc: "full graph", Run: func(*ListScreen, *Row) tea.Cmd { return push(graphViewer(ctx, wfData)) }},
 		{Key: "s", Desc: "stop", NeedsRow: true, When: isActive, Run: func(l *ListScreen, r *Row) tea.Cmd {
 			return confirm("Stop this run?", actThenReload(l, "Run stopped.", func() error {
 				return ctx.C.JSON("POST", "/api/v1/workflow/runs/"+r.ID+"/stop", nil, nil)

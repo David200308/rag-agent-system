@@ -62,6 +62,7 @@ struct FinanceSalaryView: View {
         }
         .background(Theme.background)
         .tabBarSafeArea()
+        .refreshable { await store.refresh() }
         .navigationTitle("Salary & Expense")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

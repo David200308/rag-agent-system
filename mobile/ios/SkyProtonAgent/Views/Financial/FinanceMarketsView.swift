@@ -143,6 +143,7 @@ struct FinanceMarketsView: View {
                 .padding(.bottom, 12)
             }
             .tabBarSafeArea()
+            .refreshable { await store.refresh() }
         }
         .background(Theme.background)
         .navigationTitle("Markets")

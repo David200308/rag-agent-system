@@ -11,6 +11,7 @@ import (
 	"github.com/spf13/cobra"
 
 	"agent-cli/internal/style"
+	"agent-cli/internal/tui"
 )
 
 // ── Shared with me ────────────────────────────────────────────────────────────
@@ -209,18 +210,14 @@ func printExpenses(items []any) {
 	if v2 := expenseV2(items); v2 != nil {
 		fmt.Fprintln(w, style.Header("DATE\tITEM\tAMOUNTS\tCASHBACK\tCARDS"))
 		rows := 0
+		cards := tui.CardNames(newClient())
 		row := func(date string, e map[string]any) {
-			cards, _ := e["creditCards"].([]any)
-			cs := make([]string, 0, len(cards))
-			for _, c := range cards {
-				cs = append(cs, fmt.Sprint(c))
-			}
 			cashback := "—"
 			if v, _ := e["cashback"].(float64); v != 0 {
 				cashback = num(v)
 			}
 			fmt.Fprintf(w, "%s\t%s\t%s\t%s\t%s\n", date, str(e, "name"),
-				amountsString(e["amounts"]), cashback, orDash(strings.Join(cs, ", ")))
+				amountsString(e["amounts"]), cashback, orDash(tui.CardLabel(e["creditCards"], cards)))
 			rows++
 		}
 		for _, e := range asMaps(v2["itemExpenses"]) {

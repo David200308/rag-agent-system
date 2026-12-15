@@ -46,6 +46,7 @@ struct FinanceFuturesView: View {
         }
         .background(Theme.background)
         .tabBarSafeArea()
+        .refreshable { await store.refresh() }
         .navigationTitle("Futures")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

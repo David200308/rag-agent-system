@@ -230,8 +230,6 @@ func (l *ListScreen) View(w, h int) string {
 		return b.String() + stRed.Render("Couldn't load: "+l.err.Error()) + "\n" + stDim.Render("Press r to retry.")
 	case !l.loaded:
 		return b.String() + stDim.Render("Loading…")
-	case len(l.rows) == 0:
-		return b.String() + stDim.Render(l.empty)
 	}
 
 	if l.header != nil {
@@ -239,6 +237,9 @@ func (l *ListScreen) View(w, h int) string {
 			b.WriteString(hd + "\n")
 			h -= strings.Count(hd, "\n") + 1
 		}
+	}
+	if len(l.rows) == 0 {
+		return b.String() + stDim.Render(l.empty)
 	}
 
 	// Column widths: fixed ones first, flexible ones share the rest (capped,

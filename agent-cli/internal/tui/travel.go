@@ -9,6 +9,8 @@ import (
 	"time"
 
 	tea "github.com/charmbracelet/bubbletea"
+
+	"agent-cli/internal/client"
 )
 
 // trip wraps a trip row with the caller's access to it.
@@ -214,17 +216,58 @@ func tripOverview(t trip, w int, dark bool) string {
 
 // ── Expenses ──────────────────────────────────────────────────────────────────
 
+// CardNames maps payment card ids to names. Expenses only store the ids, so the
+// names come from the user's own cards. Best effort: empty if the lookup fails.
+func CardNames(c *client.Client) map[string]string {
+	var cards []map[string]any
+	_ = c.JSON("GET", "/api/v1/financial/cards", nil, &cards)
+	names := make(map[string]string, len(cards))
+	for _, card := range cards {
+		names[str(card, "id")] = str(card, "cardName")
+	}
+	return names
+}
+
+// CardLabel renders an expense's creditCards ids as names. Ids that can't be
+// resolved (deleted card, or another user's on a shared trip) collapse into one
+// "unknown card" rather than showing raw UUIDs.
+func CardLabel(ids any, names map[string]string) string {
+	list, _ := ids.([]any)
+	var out []string
+	unknown := false
+	for _, id := range list {
+		if n := names[valStr(id)]; n != "" {
+			out = append(out, n)
+		} else {
+			unknown = true
+		}
+	}
+	if unknown {
+		out = append(out, "unknown card")
+	}
+	return strings.Join(out, ", ")
+}
+
 func expensesViewer(ctx *Ctx, t trip) *ViewerScreen {
+	type expenseData struct {
+		items []any
+		cards map[string]string // nil on shared trips: the owner's cards are never shown
+	}
 	return newViewer("Expenses", func() (any, error) {
-		var items []any
-		err := ctx.C.JSON("GET", "/api/v1/travel/"+t.id()+"/expenses", nil, &items)
-		return items, err
+		var d expenseData
+		err := ctx.C.JSON("GET", "/api/v1/travel/"+t.id()+"/expenses", nil, &d.items)
+		if err == nil && t.owner() {
+			d.cards = CardNames(ctx.C)
+		}
+		return d, err
 	}, func(data any, w int) string {
-		return expensesText(data.([]any))
+		d := data.(expenseData)
+		return expensesText(d.items, d.cards)
 	})
 }
 
-func expensesText(items []any) string {
+// expensesText renders expenses; a nil cards map hides the payment cards.
+func expensesText(items []any, cards map[string]string) string {
 	if len(items) == 0 {
 		return stDim.Render("No expenses recorded.")
 	}
@@ -252,8 +295,8 @@ func expensesText(items []any) string {
 			if cb != 0 {
 				extra = stGreen.Render(fmt.Sprintf("  cashback %s", num(cb)))
 			}
-			if cards, ok := e["creditCards"].([]any); ok && len(cards) > 0 {
-				extra += stDim.Render("  " + valStr(cards))
+			if label := CardLabel(e["creditCards"], cards); cards != nil && label != "" {
+				extra += stDim.Render("  " + label)
 			}
 			fmt.Fprintf(&b, "  %s  %s  %s%s\n", stDim.Render(fit(date, 10)), fit(str(e, "name"), 28), strings.Join(parts, ", "), extra)
 		}

@@ -15,6 +15,7 @@ final class FinancialStore: ObservableObject {
 
     private let service = AgentService.shared
     private var didLoadOnce = false
+    private var refreshTask: Task<Void, Never>?
     // cards/salary don't feed the summary totals on the main Financial screen, so they're
     // fetched lazily the first time their own screen appears, not bundled into loadAll().
     private var didLoadCards = false
@@ -70,7 +71,24 @@ final class FinancialStore: ObservableObject {
         isLoadingSalary = false
     }
 
+    /// Pull-to-refresh entry point. SwiftUI cancels the `.refreshable` task when the view
+    /// re-renders, which our own @Published changes trigger mid-refresh; that aborted the
+    /// requests and left stale data on screen. An unstructured task isn't cancelled with its
+    /// caller, and awaiting it keeps the spinner up until the new data is in.
     func refresh() async {
+        if let refreshTask {
+            await refreshTask.value
+            return
+        }
+        let task = Task {
+            await performRefresh()
+            refreshTask = nil
+        }
+        refreshTask = task
+        await task.value
+    }
+
+    private func performRefresh() async {
         // Run the price refresh first so loadAll() picks up fresh prices, but don't let a
         // failure here silently disappear — surface it unless loadAll() already reports
         // something more specific (that's the more actionable error to show).
@@ -160,7 +178,6 @@ final class FinancialStore: ObservableObject {
 struct FinancialView: View {
     var onProfileTap: () -> Void = {}
     @StateObject private var store = FinancialStore()
-    @State private var isRefreshing = false
     @AppStorage(balanceHiddenKey) private var isBalanceHidden = false
 
     var body: some View {
@@ -185,11 +202,7 @@ struct FinancialView: View {
                     }
                     .background(Theme.background)
                     .tabBarSafeArea()
-                    .refreshable {
-                        isRefreshing = true
-                        await store.refresh()
-                        isRefreshing = false
-                    }
+                    .refreshable { await store.refresh() }
                 }
             }
             .navigationBarTitleDisplayMode(.inline)

@@ -40,16 +40,23 @@ func TestLocalName(t *testing.T) {
 func TestExpensesTextV2Totals(t *testing.T) {
 	data := []any{map[string]any{
 		"__v": 2.0, "defaultCurrency": "HKD",
-		"itemExpenses": []any{map[string]any{"name": "Flight", "amounts": map[string]any{"HKD": 3000.0}, "cashback": 30.0}},
+		"itemExpenses": []any{map[string]any{"name": "Flight", "amounts": map[string]any{"HKD": 3000.0}, "cashback": 30.0,
+			"creditCards": []any{"id-1", "id-gone"}}},
 		"dateExpenses": []any{map[string]any{"date": "2026-04-01", "entries": []any{
 			map[string]any{"name": "Ramen", "amounts": map[string]any{"JPY": 1200.0, "HKD": 5.0}},
 		}}},
 	}}
-	out := expensesText(data)
-	for _, want := range []string{"3005.00 HKD", "1200.00 JPY", "Ramen", "2026-04-01"} {
+	out := expensesText(data, map[string]string{"id-1": "Sapphire"})
+	for _, want := range []string{"3005.00 HKD", "1200.00 JPY", "Ramen", "2026-04-01", "Sapphire, unknown card"} {
 		if !strings.Contains(out, want) {
 			t.Errorf("missing %q in:\n%s", want, out)
 		}
+	}
+	if strings.Contains(out, "id-") {
+		t.Errorf("raw card id shown:\n%s", out)
+	}
+	if shared := expensesText(data, nil); strings.Contains(shared, "card") || strings.Contains(shared, "id-") {
+		t.Errorf("cards shown on a shared trip:\n%s", shared)
 	}
 }
 

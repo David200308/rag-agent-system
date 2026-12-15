@@ -67,6 +67,7 @@ struct FinanceDepositsView: View {
         }
         .background(Theme.background)
         .tabBarSafeArea()
+        .refreshable { await store.refresh() }
         .navigationTitle("Deposits")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
