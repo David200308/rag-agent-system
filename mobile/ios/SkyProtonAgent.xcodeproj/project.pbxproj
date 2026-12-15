@@ -42,6 +42,8 @@
 		AA0001000000000000000036 /* TripShareSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0002000000000000000036 /* TripShareSheet.swift */; };
 		AA0001000000000000000034 /* TripMemoriesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0002000000000000000034 /* TripMemoriesView.swift */; };
 		AA0001000000000000000035 /* TravelMediaPreview.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0002000000000000000035 /* TravelMediaPreview.swift */; };
+		AA0001000000000000000038 /* TravelSegments.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0002000000000000000038 /* TravelSegments.swift */; };
+		AA0001000000000000000037 /* MapPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0002000000000000000037 /* MapPanel.swift */; };
 		AA000100000000000000002B /* AlertModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000200000000000000002B /* AlertModels.swift */; };
 		AA000100000000000000002C /* PriceAlertSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000200000000000000002C /* PriceAlertSheet.swift */; };
 		AA000100000000000000002D /* TravelAnalysisView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000200000000000000002D /* TravelAnalysisView.swift */; };
@@ -86,6 +88,8 @@
 		AA0002000000000000000036 /* TripShareSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TripShareSheet.swift; sourceTree = "<group>"; };
 		AA0002000000000000000034 /* TripMemoriesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TripMemoriesView.swift; sourceTree = "<group>"; };
 		AA0002000000000000000035 /* TravelMediaPreview.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TravelMediaPreview.swift; sourceTree = "<group>"; };
+		AA0002000000000000000038 /* TravelSegments.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TravelSegments.swift; sourceTree = "<group>"; };
+		AA0002000000000000000037 /* MapPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MapPanel.swift; sourceTree = "<group>"; };
 		AA000200000000000000002B /* AlertModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlertModels.swift; sourceTree = "<group>"; };
 		AA000200000000000000002C /* PriceAlertSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PriceAlertSheet.swift; sourceTree = "<group>"; };
 		AA000200000000000000002D /* TravelAnalysisView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TravelAnalysisView.swift; sourceTree = "<group>"; };
@@ -220,6 +224,8 @@
 				AA0002000000000000000036 /* TripShareSheet.swift */,
 				AA0002000000000000000034 /* TripMemoriesView.swift */,
 				AA0002000000000000000035 /* TravelMediaPreview.swift */,
+				AA0002000000000000000038 /* TravelSegments.swift */,
+				AA0002000000000000000037 /* MapPanel.swift */,
 				AA000200000000000000002D /* TravelAnalysisView.swift */,
 			);
 			path = Travel;
@@ -338,6 +344,8 @@
 				AA0001000000000000000036 /* TripShareSheet.swift in Sources */,
 				AA0001000000000000000034 /* TripMemoriesView.swift in Sources */,
 				AA0001000000000000000035 /* TravelMediaPreview.swift in Sources */,
+				AA0001000000000000000038 /* TravelSegments.swift in Sources */,
+				AA0001000000000000000037 /* MapPanel.swift in Sources */,
 				AA000100000000000000002B /* AlertModels.swift in Sources */,
 				AA000100000000000000002C /* PriceAlertSheet.swift in Sources */,
 				AA000100000000000000002D /* TravelAnalysisView.swift in Sources */,

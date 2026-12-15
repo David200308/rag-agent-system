@@ -11,9 +11,15 @@ struct TravelDetailView: View {
     @State private var flights: [TripFlight] = []
     @State private var flightNotes: [String: String] = [:]
     @State private var flightPoll: Task<Void, Never>?
+    @State private var isFull = false
+    /// Section a chip asked for; cleared once the panel has scrolled there.
+    @State private var jumpTarget: Section?
+    @State private var camera: MapCameraPosition
+    @AppStorage(travelSatelliteKey) private var satellite = true
 
     init(trip: TravelRecord) {
         self.trip = trip
+        _camera = State(initialValue: fitRegion(for: [trip]))
         let readOnly = trip.shared.map { $0.permission != .write } ?? false
         _expenses = StateObject(wrappedValue: TripExpensesStore(trip: trip))
         _files = StateObject(wrappedValue: TripFilesStore(tripId: trip.id, readOnly: readOnly))
@@ -29,50 +35,35 @@ struct TravelDetailView: View {
         showsExpenses && !expenses.readOnly && expenses.state == .ready && !expenses.data.isEmpty
     }
 
+    private enum Section: String { case itinerary = "Itinerary", memories = "Memories", files = "Files", expenses = "Expenses" }
+
+    private var sections: [Section] {
+        (trip.stops.isEmpty ? [] : [.itinerary]) + (showsMemories ? [.memories] : [])
+            + (showsFiles ? [.files] : []) + (showsExpenses ? [.expenses] : [])
+    }
+
+    private var hasMap: Bool { trip.stops.contains(where: \.hasCoords) }
+
     var body: some View {
-        ScrollViewReader { proxy in
-            ScrollView {
-                VStack(alignment: .leading, spacing: 20) {
-
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(trip.title).font(Theme.serif(24, weight: .semibold)).foregroundStyle(Theme.ink)
-                        Text(trip.dateRangeLabel).font(.subheadline).foregroundStyle(Theme.inkFaint)
-                    }
-
-                    if let shared = trip.shared { sharedBanner(shared) }
-
-                    if trip.stops.contains(where: \.hasCoords) {
-                        RouteMapView(stops: trip.stops, trip: trip)
-                            .frame(height: 190)
-                            .background(Theme.chipFill)
-                            .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
-                    }
-
-                    if !trip.stops.isEmpty {
-                        SectionLabel(text: "Itinerary")
-                        itineraryCard
-                    }
-
-                    if showsMemories { TripMemoriesSection(store: memories, trip: trip) }
-                    if showsFiles { TripFilesSection(store: files) }
-
-                    if showsExpenses {
-                        TripExpensesSection(
-                            store: expenses,
-                            scrollTo: { id in withAnimation(.easeInOut) { proxy.scrollTo(id, anchor: .top) } },
-                            editorTarget: $editorTarget
-                        )
-                    }
+        GeometryReader { geo in
+            // With no mapped stops there's nothing to show behind the panel, so it stays tall.
+            let peekHeight = (geo.size.height + geo.safeAreaInsets.bottom) * (hasMap ? 0.68 : 1)
+            ZStack {
+                if hasMap {
+                    RouteMapView(stops: trip.stops, satellite: satellite, camera: $camera)
+                        .mapAbovePanel(peekHeight: peekHeight)
+                    MapTopFade()
                 }
-                .padding(20)
-                // Room for the floating add button above the tab bar.
-                .padding(.bottom, showsAddExpense ? 56 : 0)
+                MapPanel(isFull: $isFull, peekHeight: peekHeight) {
+                    panelHeader
+                } content: {
+                    panelContent
+                }
             }
         }
         .background(Theme.background)
-        .tabBarSafeArea()
         .overlay(alignment: .bottomTrailing) {
-            if showsAddExpense {
+            if showsAddExpense && isFull {
                 AddExpenseButton {
                     editorTarget = ExpenseEditorTarget(entry: nil, date: expenses.suggestedDate)
                 }
@@ -86,10 +77,21 @@ struct TravelDetailView: View {
         }
         .navigationTitle("Trip")
         .navigationBarTitleDisplayMode(.inline)
+        .toolbarBackground(.hidden, for: .navigationBar)
         .toolbar {
+            // The panel shows the trip's name, so the bar over the map stays clear.
+            ToolbarItem(placement: .principal) { Color.clear.frame(width: 1, height: 1).accessibilityHidden(true) }
+            if hasMap {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button { satellite.toggle() } label: { Image(systemName: satellite ? "map" : "globe.asia.australia") }
+                        .tint(Theme.ink)
+                        .accessibilityLabel(satellite ? "Show plain map" : "Show satellite map")
+                }
+            }
             if trip.shared == nil {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button { showShare = true } label: { Image(systemName: "person.crop.circle.badge.plus") }
+                        .tint(Theme.ink)
                         .accessibilityLabel("Share trip")
                 }
             }
@@ -103,9 +105,82 @@ struct TravelDetailView: View {
             flights = (try? await AgentService.shared.getTripFlights(id: trip.id)) ?? []
             if flights.contains(where: \.refreshing) { pollFlights() }
         }
+        .task { await TransferPlaces.shared.resolve([trip]) }
         .onDisappear { flightPoll?.cancel() }
         .task { if showsMemories { await memories.load() } }
         .task { if showsFiles { await files.load() } }
+    }
+
+    // MARK: – Panel
+
+    private var panelHeader: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 12) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(trip.title).font(Theme.serif(26, weight: .semibold)).foregroundStyle(Theme.ink)
+                        .lineLimit(2).minimumScaleFactor(0.8)
+                        .accessibilityAddTraits(.isHeader)
+                    Text("\(trip.dateRangeLabel) · \(trip.dayCount) \(trip.dayCount == 1 ? "day" : "days")")
+                        .font(.subheadline).foregroundStyle(Theme.inkSoft)
+                        .lineLimit(1).minimumScaleFactor(0.8)
+                }
+                Spacer(minLength: 0)
+                if let days = TripDay.daysFromToday(trip.startDate), days > 0 {
+                    VStack(spacing: 0) {
+                        Text("\(days)").font(Theme.serif(34, weight: .semibold)).foregroundStyle(Theme.travel)
+                        Text(days == 1 ? "DAY TO GO" : "DAYS TO GO")
+                            .font(.system(size: 11)).kerning(0.5).foregroundStyle(Theme.inkSoft)
+                    }
+                    .fixedSize()
+                    .accessibilityElement(children: .combine)
+                }
+            }
+            if sections.count > 1 {
+                ThemeChipRow {
+                    ForEach(sections, id: \.self) { section in
+                        ThemeChip(label: section.rawValue, isActive: false) {
+                            isFull = true
+                            jumpTarget = section
+                        }
+                    }
+                }
+            }
+        }
+        .padding(.horizontal, 20).padding(.bottom, 12)
+    }
+
+    private var panelContent: some View {
+        // Has to sit inside the panel: from outside it, the reader can't find the scroll view.
+        ScrollViewReader { proxy in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 24) {
+                    if let shared = trip.shared { sharedBanner(shared) }
+
+                    if !trip.stops.isEmpty { itinerary.id(Section.itinerary) }
+                    if showsMemories { TripMemoriesSection(store: memories, trip: trip).id(Section.memories) }
+                    if showsFiles { TripFilesSection(store: files).id(Section.files) }
+                    if showsExpenses {
+                        TripExpensesSection(
+                            store: expenses,
+                            scrollTo: { id in withAnimation(.easeInOut) { proxy.scrollTo(id, anchor: .top) } },
+                            editorTarget: $editorTarget
+                        )
+                        .id(Section.expenses)
+                    }
+                }
+                .padding(.horizontal, 20).padding(.top, 8)
+                // Clears the tab bar, plus the floating add button above it.
+                .padding(.bottom, showsAddExpense ? 170 : 110)
+                .id("top")
+            }
+            // The resting panel doesn't scroll, so it always shows the start of the trip.
+            .onChange(of: isFull) { _, full in if !full { proxy.scrollTo("top", anchor: .top) } }
+            .onChange(of: jumpTarget) { _, target in
+                guard let target else { return }
+                withAnimation(.easeInOut) { proxy.scrollTo(target, anchor: .top) }
+                jumpTarget = nil
+            }
+        }
     }
 
     private func sharedBanner(_ shared: SharedAccess) -> some View {
@@ -125,41 +200,41 @@ struct TravelDetailView: View {
         .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
     }
 
-    private var itineraryCard: some View {
-        ThemeCard {
-            VStack(alignment: .leading, spacing: 0) {
-                ForEach(Array(trip.stops.enumerated()), id: \.offset) { index, stop in
-                    HStack(alignment: .top, spacing: 10) {
-                        Circle().fill(Theme.travel).frame(width: 9, height: 9).padding(.top, 5)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("\(stop.city), \(stop.country)").font(.subheadline.weight(.semibold)).foregroundStyle(Theme.ink)
-                            if let notes = stop.notes, !notes.isEmpty {
-                                Text(notes).font(.caption).foregroundStyle(Theme.inkFaint)
-                            }
-                        }
-                    }
-                    .padding(.vertical, 8)
+    // MARK: – Itinerary
 
-                    if index < trip.stops.count - 1 {
-                        let next = trip.stops[index + 1]
-                        Rectangle().fill(Theme.hairline).frame(width: 1, height: 14).padding(.leading, 4)
-                        HStack(spacing: 6) {
-                            if let t = next.transport {
-                                Image(systemName: t.sfSymbol).font(.caption)
-                            }
-                            Text(connectorLabel(for: next)).font(.caption)
-                        }
-                        .foregroundStyle(Theme.inkSoft)
-                        .padding(.leading, 20)
-                        ForEach(Array(legFlights(for: next).enumerated()), id: \.offset) { _, item in
-                            FlightDetailCard(flight: item.flight, remindHours: item.remind, note: flightNotes[item.flight.id],
-                                             onRefresh: canRefresh(item.flight) ? { refresh(item.flight) } : nil)
-                                .padding(.leading, 20).padding(.top, 8)
-                        }
-                        Rectangle().fill(Theme.hairline).frame(width: 1, height: 14).padding(.leading, 4)
+    private var itinerary: some View {
+        let segments = trip.segments(flights: flights)
+        return VStack(alignment: .leading, spacing: 0) {
+            ForEach(Array(trip.stops.enumerated()), id: \.offset) { index, stop in
+                let rides = segments.filter { $0.leg == index }
+                TimelineNode(title: "\(stop.city), \(stop.country)", notes: stop.notes, trailing: nil,
+                             isConnection: false, isLast: rides.isEmpty) {
+                    if let ride = rides.first { rideView(ride) }
+                }
+                ForEach(Array(rides.dropFirst().enumerated()), id: \.element.id) { i, ride in
+                    TimelineNode(title: ride.from, notes: nil,
+                                 trailing: connectionTime(from: rides[i], to: ride).map { "\($0) connection" } ?? "Connection",
+                                 isConnection: true, isLast: false) {
+                        rideView(ride)
                     }
                 }
             }
+        }
+    }
+
+    @ViewBuilder private func rideView(_ ride: TripSegment) -> some View {
+        if let flight = ride.flight, flight.details != nil || canRefresh(flight) {
+            FlightDetailCard(flight: flight, seat: ride.seat, remindHours: ride.remindHours,
+                             arrivalDayOffset: ride.arrivalDayOffset, note: flightNotes[flight.id],
+                             onRefresh: canRefresh(flight) ? { refresh(flight) } : nil)
+        } else {
+            HStack(spacing: 6) {
+                if let t = ride.transport { Image(systemName: t.sfSymbol).font(.caption) }
+                Text([ride.transport?.label ?? "Travel", ride.flightNumber.map(TripFlight.display), ride.seat.map { "Seat \($0)" }]
+                    .compactMap { $0 }.joined(separator: " · "))
+                    .font(.footnote)
+            }
+            .foregroundStyle(Theme.inkSoft)
         }
     }
 
@@ -203,43 +278,51 @@ struct TravelDetailView: View {
         }
     }
 
-    /// Looked-up flights for one leg, in travel order.
-    private func legFlights(for stop: TravelStop) -> [(flight: TripFlight, remind: Int?)] {
-        guard stop.transport == .plane else { return [] }
-        let segments = [(stop.flightNumber, stop.flightDate, stop.flightRemindHours)]
-            + (stop.transfers ?? []).map { ($0.flightNumber, $0.flightDate, $0.flightRemindHours) }
-        return segments.compactMap { (number, date, remind) -> (flight: TripFlight, remind: Int?)? in
-            guard let number, !number.isEmpty else { return nil }
-            let key = TripFlight.normalize(number)
-            let match = flights.first { f in
-                guard f.flightNumber == key, f.details != nil || canRefresh(f) else { return false }
-                if let date, !date.isEmpty { return f.flightDate == date }
-                return f.dateAssumed
-            }
-            return match.map { (flight: $0, remind: remind) }
-        }
-    }
+}
 
-    private func connectorLabel(for stop: TravelStop) -> String {
-        var parts: [String] = [stop.transport?.label ?? "Travel"]
-        let transfers = stop.transfers ?? []
-        if transfers.isEmpty {
-            if let flight = stop.flightNumber, !flight.isEmpty { parts.append(flight) }
-            if let seat = stop.seatNumber, !seat.isEmpty { parts.append("Seat \(seat)") }
-        } else {
-            // e.g. "Plane · via Doha · QR819 / QR115"
-            parts.append("via " + transfers.map(\.city).joined(separator: ", "))
-            let flights = ([stop.flightNumber] + transfers.map(\.flightNumber))
-                .compactMap { $0 }.filter { !$0.isEmpty }
-            if !flights.isEmpty { parts.append(flights.joined(separator: " / ")) }
+/// A city on the itinerary's vertical line, with the ride that leaves it underneath.
+private struct TimelineNode<Ride: View>: View {
+    let title: String
+    let notes: String?
+    let trailing: String?
+    let isConnection: Bool
+    let isLast: Bool
+    @ViewBuilder var ride: Ride
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(title).font(.system(size: 17, weight: .semibold)).foregroundStyle(Theme.ink)
+                Spacer(minLength: 8)
+                if let trailing { Text(trailing).font(.footnote).foregroundStyle(Theme.inkSoft) }
+            }
+            if let notes, !notes.isEmpty {
+                Text(notes).font(.footnote).foregroundStyle(Theme.inkSoft)
+            }
+            ride
         }
-        return parts.joined(separator: " · ")
+        .padding(.bottom, isLast ? 0 : 16)
+        .padding(.leading, 26)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(alignment: .topLeading) {
+            ZStack(alignment: .top) {
+                if !isLast {
+                    Theme.travel.opacity(0.35).frame(width: 2).padding(.top, 20).padding(.bottom, -3)
+                }
+                Circle().fill(isConnection ? Theme.background : Theme.travel)
+                    .overlay(Circle().strokeBorder(Theme.travel, lineWidth: 2.5))
+                    .frame(width: 12, height: 12)
+                    .padding(.top, 5)
+            }
+        }
     }
 }
 
 private struct FlightDetailCard: View {
     let flight: TripFlight
+    let seat: String?
     let remindHours: Int?
+    let arrivalDayOffset: Int
     let note: String?
     /// nil when this flight can't be refreshed.
     let onRefresh: (() -> Void)?
@@ -247,7 +330,9 @@ private struct FlightDetailCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
-                Text("\(flight.flightNumber) · \(flight.flightDate)").font(.caption.weight(.semibold)).foregroundStyle(Theme.ink)
+                (Text(TripFlight.display(flight.flightNumber)).fontWeight(.semibold).foregroundStyle(Theme.ink)
+                    + Text("  \(TripDay.label(flight.flightDate))").foregroundStyle(Theme.inkSoft))
+                    .font(.footnote)
                 Spacer()
                 if let s = statusLabel(flight.details?.status) {
                     Text(s.text).font(.caption.weight(.medium)).foregroundStyle(s.bad ? Color.red : Theme.inkSoft)
@@ -256,12 +341,13 @@ private struct FlightDetailCard: View {
             if let d = flight.details {
                 HStack(alignment: .top, spacing: 12) {
                     endpoint("Departs", d.departure)
-                    endpoint("Arrives", d.arrival)
+                    endpoint("Arrives", d.arrival, dayOffset: arrivalDayOffset)
                 }
                 if !summary(d).isEmpty { Text(summary(d)).font(.caption).foregroundStyle(Theme.inkSoft) }
             } else {
                 Text("No current flight details").font(.caption).foregroundStyle(Theme.inkSoft)
             }
+            if let seat { Label("Seat \(seat)", systemImage: "carseat.right").font(.caption).foregroundStyle(Theme.inkSoft) }
             if let remindHours {
                 Label("Reminder \(remindHours)h before departure", systemImage: "bell").font(.caption).foregroundStyle(Theme.inkSoft)
             }
@@ -281,18 +367,22 @@ private struct FlightDetailCard: View {
                     .font(.caption2).tint(Theme.inkFaint)
             }
         }
-        .padding(12)
-        .background(Theme.chipFill)
-        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .padding(14)
+        .background(Theme.surface)
+        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
     }
 
-    private func endpoint(_ label: String, _ m: TripFlight.Movement) -> some View {
+    private func endpoint(_ label: String, _ m: TripFlight.Movement, dayOffset: Int = 0) -> some View {
         let facts = [m.terminal.map { "Terminal \($0)" }, m.gate.map { "Gate \($0)" },
                      m.checkInDesk.map { "Check-in \($0)" }, m.baggageBelt.map { "Belt \($0)" }].compactMap { $0 }
         return VStack(alignment: .leading, spacing: 2) {
-            Text(label).font(.caption2).foregroundStyle(Theme.inkSoft)
-            Text([m.iata ?? m.city, m.time].compactMap { $0 }.joined(separator: " · "))
-                .font(.subheadline.weight(.semibold)).foregroundStyle(Theme.ink)
+            Text([label, m.iata ?? m.city].compactMap { $0 }.joined(separator: " ")).font(.caption).foregroundStyle(Theme.inkSoft)
+            HStack(alignment: .top, spacing: 2) {
+                Text(m.time ?? "–").font(Theme.serif(24, weight: .semibold)).foregroundStyle(Theme.ink)
+                if dayOffset != 0 {
+                    Text(dayOffset > 0 ? "+\(dayOffset)" : "\(dayOffset)").font(.caption2.weight(.semibold)).foregroundStyle(Theme.ink)
+                }
+            }
             if let was = m.changedFrom { Text("Scheduled \(was)").font(.caption2).foregroundStyle(.orange) }
             if let airport = m.airport { Text(airport).font(.caption2).foregroundStyle(Theme.inkSoft).lineLimit(2) }
             ForEach(facts, id: \.self) { Text($0).font(.caption).foregroundStyle(Theme.ink) }
@@ -304,7 +394,7 @@ private struct FlightDetailCard: View {
         var parts: [String] = []
         if let a = d.airline { parts.append(d.codeshare == "IsCodeshared" ? "\(a) (codeshare)" : a) }
         if let m = d.aircraftModel { parts.append(m) }
-        if let t = d.durationMinutes { parts.append("\(t / 60)h \(t % 60)m") }
+        if let t = d.durationMinutes { parts.append(durationLabel(t)) }
         if let km = d.distanceKm { parts.append("\(km.formatted()) km") }
         return parts.joined(separator: " · ")
     }
@@ -326,7 +416,7 @@ private struct FlightDetailCard: View {
     }
 }
 
-private extension TransportType {
+extension TransportType {
     var sfSymbol: String {
         switch self {
         case .plane: return "airplane"
@@ -339,38 +429,25 @@ private extension TransportType {
     }
 }
 
-/// A real MapKit route: a marker per stop, a polyline connecting them in order, dashed to
-/// match each leg's transport (mirrors the web app's Leaflet map's `dashArray` convention —
-/// plane legs dashed, ferry legs finely dashed, everything else solid).
+/// The trip's route with a labelled dot per stop.
 private struct RouteMapView: View {
     let stops: [TravelStop]
-    let trip: TravelRecord
+    let satellite: Bool
+    @Binding var camera: MapCameraPosition
+    @ObservedObject private var places = TransferPlaces.shared
 
     var body: some View {
-        Map(initialPosition: fitRegion(for: [trip])) {
-            ForEach(Array(legs(for: stops).enumerated()), id: \.offset) { _, leg in
-                MapPolyline(coordinates: [leg.from.coordinate, leg.to.coordinate], contourStyle: .geodesic)
-                .stroke(Theme.travel, style: StrokeStyle(lineWidth: 2.5, lineCap: .round, dash: mapDashPattern(for: leg.to.transport)))
-            }
-            ForEach(Array(mappableStops(stops).enumerated()), id: \.offset) { _, stop in
-                Annotation(stop.city, coordinate: stop.coordinate) {
-                    VStack(spacing: 3) {
-                        Circle()
-                            .fill(Theme.surface)
-                            .overlay(Circle().stroke(Theme.travel, lineWidth: 2))
-                            .frame(width: 10, height: 10)
-                        Text(stop.city)
-                            .font(.caption2.weight(.medium))
-                            .foregroundStyle(Theme.inkSoft)
-                            .padding(.horizontal, 5).padding(.vertical, 2)
-                            .background(Theme.surface.opacity(0.9))
-                            .clipShape(Capsule())
-                    }
-                }
-                .annotationTitles(.hidden)
+        // Round trips visit their home city twice; one dot is enough.
+        var seen: Set<String> = []
+        let cities = mappableStops(stops).filter { seen.insert($0.id).inserted }
+        return Map(position: $camera) {
+            routeContent(routeLines(for: stops, places: places), color: Color(hex: 0xf59e0b))
+            ForEach(cities) { stop in
+                Annotation(stop.city, coordinate: stop.coordinate) { RouteDot(color: Color(hex: 0xf59e0b)) }
             }
         }
-        .mapStyle(travelMapStyle)
+        .mapStyle(travelMapStyle(satellite: satellite))
+        .mapControlVisibility(.hidden)
     }
 }
 

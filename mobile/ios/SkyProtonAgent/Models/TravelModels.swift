@@ -333,7 +333,8 @@ struct TravelRecord: Codable, Identifiable {
         guard let s = Self.dayFormatter.date(from: startDate),
               let e = Self.dayFormatter.date(from: endDate) else { return "\(startDate) – \(endDate)" }
         let f = DateFormatter()
-        f.dateFormat = "MMM d, yyyy"
+        f.timeZone = TimeZone(identifier: "UTC") // the dates are parsed as UTC days
+        f.setLocalizedDateFormatFromTemplate("dMMMy")
         return "\(f.string(from: s)) – \(f.string(from: e))"
     }
 
