@@ -1,5 +1,6 @@
 package com.agentsystem.sandbox.service;
 
+import java.util.List;
 import java.util.function.Consumer;
 
 public interface SandboxService {
@@ -16,6 +17,55 @@ public interface SandboxService {
      *         to fail the workflow run.
      */
     String exec(String containerId, String command);
+
+    /** {@link #exec(String, String)} that also reports output while the command is still running. */
+    String exec(String containerId, String command, ExecListener listener);
+
+    interface ExecListener {
+        ExecListener NONE = new ExecListener() {};
+
+        /** A piece of combined stdout/stderr, as produced. Called from the reader thread. */
+        default void onOutput(String chunk) {}
+
+        /** The command completed. Not called if it timed out or could not be started. */
+        default void onExit(int code) {}
+    }
+
+    /**
+     * Lists a directory inside a running container, directories first.
+     *
+     * @throws SandboxFileException if the path is missing, not a directory or not readable
+     */
+    DirectoryListing listDirectory(String containerId, String path);
+
+    /**
+     * Reads a regular file inside a running container.
+     *
+     * @throws SandboxFileException if it is missing, not a regular file, not readable, or
+     *         larger than {@code maxBytes}
+     */
+    byte[] readFile(String containerId, String path, int maxBytes);
+
+    enum EntryType { DIRECTORY, FILE, OTHER }
+
+    /** {@code type} is the link's target type when {@code symlink}; size in bytes, time in epoch millis. */
+    record FileEntry(String name, EntryType type, boolean symlink, long size, long modifiedAt) {}
+
+    /** {@code truncated} when the directory had more entries than are returned. */
+    record DirectoryListing(String path, List<FileEntry> entries, boolean truncated) {}
+
+    class SandboxFileException extends RuntimeException {
+        public enum Reason { INVALID_PATH, NOT_FOUND, WRONG_TYPE, DENIED, TOO_LARGE, UNAVAILABLE }
+
+        private final Reason reason;
+
+        public SandboxFileException(Reason reason, String msg) {
+            super(msg);
+            this.reason = reason;
+        }
+
+        public Reason reason() { return reason; }
+    }
 
     /**
      * Writes bytes to a file at the given absolute path inside the container,

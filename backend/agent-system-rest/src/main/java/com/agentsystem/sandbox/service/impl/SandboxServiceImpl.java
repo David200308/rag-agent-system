@@ -12,13 +12,18 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 
-import java.io.BufferedReader;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.io.Reader;
 import java.lang.management.ManagementFactory;
 import java.lang.management.OperatingSystemMXBean;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.*;
@@ -222,6 +227,11 @@ public class SandboxServiceImpl implements SandboxService {
      */
     @Override
     public String exec(String containerId, String command) {
+        return exec(containerId, command, ExecListener.NONE);
+    }
+
+    @Override
+    public String exec(String containerId, String command, ExecListener listener) {
         if (containerId == null || containerId.isBlank()) {
             return "[Sandbox unavailable — Docker not running or sandbox disabled]";
         }
@@ -234,7 +244,7 @@ public class SandboxServiceImpl implements SandboxService {
 
         try {
             String output = runProcess(List.of("docker", "exec", containerId, "sh", "-c", command),
-                    execTimeoutSeconds);
+                    execTimeoutSeconds, listener);
             log.debug("[Sandbox] exec in {}: cmd='{}' output_len={}",
                     shortId(containerId), truncate(command, 80), output.length());
             return output.isBlank() ? "(no output)" : output;
@@ -271,6 +281,154 @@ public class SandboxServiceImpl implements SandboxService {
                 try { Files.deleteIfExists(tmp); } catch (IOException ignored) {}
             }
         }
+    }
+
+    // ── File browsing ─────────────────────────────────────────────────────────
+
+    private static final int FILE_OP_TIMEOUT_SECONDS = 15;
+    private static final int MAX_LISTING_ENTRIES     = 1_000;
+    private static final int MAX_LISTING_BYTES       = 1024 * 1024;
+    private static final int MAX_PATH_CHARS          = 4_096;
+
+    // Exit codes used by the scripts below to say why they refused a path.
+    private static final int EXIT_NOT_FOUND  = 44;
+    private static final int EXIT_WRONG_TYPE = 45;
+    private static final int EXIT_DENIED     = 46;
+
+    // The path is always passed as a positional argument ($1), never spliced into the script.
+    private static final String LIST_SCRIPT = """
+            [ -e "$1" ] || exit 44
+            [ -d "$1" ] || exit 45
+            { [ -r "$1" ] && [ -x "$1" ]; } || exit 46
+            exec find -H "$1" -mindepth 1 -maxdepth 1 -printf '%y\\t%Y\\t%s\\t%T@\\t%f\\0'
+            """;
+
+    private static final String READ_SCRIPT = """
+            [ -e "$1" ] || exit 44
+            [ -f "$1" ] || exit 45
+            [ -r "$1" ] || exit 46
+            exec head -c "$2" "$1"
+            """;
+
+    @Override
+    public DirectoryListing listDirectory(String containerId, String path) {
+        requireValidPath(path);
+        Captured out = runFileScript(containerId, MAX_LISTING_BYTES, "Not a directory", LIST_SCRIPT, path);
+
+        String text = new String(out.stdout(), StandardCharsets.UTF_8);
+        // Entries are NUL-terminated since a file name may contain newlines. Anything after the
+        // last NUL is an entry cut off by the size cap.
+        List<FileEntry> entries = new ArrayList<>();
+        int from = 0;
+        for (int nul; (nul = text.indexOf('\0', from)) >= 0; from = nul + 1) {
+            FileEntry entry = parseEntry(text.substring(from, nul));
+            if (entry != null) entries.add(entry);
+        }
+        entries.sort(Comparator.comparing((FileEntry e) -> e.type() != EntryType.DIRECTORY)
+                .thenComparing(FileEntry::name, String.CASE_INSENSITIVE_ORDER));
+        boolean truncated = out.overflow() || entries.size() > MAX_LISTING_ENTRIES;
+        return new DirectoryListing(path,
+                List.copyOf(entries.subList(0, Math.min(entries.size(), MAX_LISTING_ENTRIES))), truncated);
+    }
+
+    @Override
+    public byte[] readFile(String containerId, String path, int maxBytes) {
+        requireValidPath(path);
+        Captured out = runFileScript(containerId, maxBytes, "Not a regular file", READ_SCRIPT,
+                path, String.valueOf(maxBytes + 1L));
+        if (out.overflow()) {
+            throw new SandboxFileException(SandboxFileException.Reason.TOO_LARGE,
+                    "File is larger than " + (maxBytes / (1024 * 1024)) + " MB");
+        }
+        return out.stdout();
+    }
+
+    private static void requireValidPath(String path) {
+        if (path == null || !path.startsWith("/") || path.length() > MAX_PATH_CHARS || path.indexOf('\0') >= 0) {
+            throw new SandboxFileException(SandboxFileException.Reason.INVALID_PATH, "Path must be absolute");
+        }
+    }
+
+    /** Parses "type\ttargetType\tsize\tmtime\tname"; the name comes last as it may contain tabs. */
+    static FileEntry parseEntry(String line) {
+        String[] f = line.split("\t", 5);
+        if (f.length < 5) return null;
+        try {
+            EntryType type = switch (f[1]) {
+                case "d" -> EntryType.DIRECTORY;
+                case "f" -> EntryType.FILE;
+                default  -> EntryType.OTHER;
+            };
+            return new FileEntry(f[4], type, "l".equals(f[0]), Long.parseLong(f[2]),
+                    (long) (Double.parseDouble(f[3]) * 1000));
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
+
+    private Captured runFileScript(String containerId, int maxBytes, String wrongTypeMessage,
+                                   String script, String... args) {
+        if (containerId == null || containerId.isBlank()) {
+            throw new SandboxFileException(SandboxFileException.Reason.UNAVAILABLE, "Sandbox has no container");
+        }
+        List<String> cmd = new ArrayList<>(List.of("docker", "exec", containerId, "sh", "-c", script, "sh"));
+        cmd.addAll(List.of(args));
+
+        Captured out;
+        try {
+            out = capture(cmd, maxBytes, FILE_OP_TIMEOUT_SECONDS);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new SandboxFileException(SandboxFileException.Reason.UNAVAILABLE, "Interrupted");
+        } catch (Exception e) {
+            log.warn("[Sandbox] File access in {} failed: {}", shortId(containerId), e.getMessage());
+            throw new SandboxFileException(SandboxFileException.Reason.UNAVAILABLE, "Could not read from the sandbox");
+        }
+        if (out.overflow() || out.exitCode() == 0) return out;
+
+        throw switch (out.exitCode()) {
+            case EXIT_NOT_FOUND  -> new SandboxFileException(SandboxFileException.Reason.NOT_FOUND, "No such file or directory");
+            case EXIT_WRONG_TYPE -> new SandboxFileException(SandboxFileException.Reason.WRONG_TYPE, wrongTypeMessage);
+            case EXIT_DENIED     -> new SandboxFileException(SandboxFileException.Reason.DENIED, "Permission denied");
+            default -> {
+                log.warn("[Sandbox] File access in {} exited {}: {}", shortId(containerId), out.exitCode(),
+                        truncate(out.stderr().strip(), 300));
+                yield new SandboxFileException(SandboxFileException.Reason.UNAVAILABLE, "Could not read from the sandbox");
+            }
+        };
+    }
+
+    private record Captured(int exitCode, byte[] stdout, String stderr, boolean overflow) {}
+
+    /** Runs a process keeping stdout as raw bytes, apart from stderr, and stopping it past {@code maxBytes}. */
+    private Captured capture(List<String> cmd, int maxBytes, int timeoutSeconds) throws Exception {
+        Process process = new ProcessBuilder(cmd).start();
+        try {
+            FutureTask<byte[]> stdout = new FutureTask<>(() -> {
+                byte[] bytes = process.getInputStream().readNBytes(maxBytes + 1);
+                if (bytes.length > maxBytes) process.destroyForcibly();
+                return bytes;
+            });
+            FutureTask<String> stderr = new FutureTask<>(() -> readAndDiscardRest(process.getErrorStream(), 4_096));
+            Thread.ofVirtual().start(stdout);
+            Thread.ofVirtual().start(stderr);
+
+            if (!process.waitFor(timeoutSeconds, TimeUnit.SECONDS)) {
+                throw new TimeoutException("Timed out after " + timeoutSeconds + "s");
+            }
+            byte[] bytes = stdout.get(2, TimeUnit.SECONDS);
+            boolean overflow = bytes.length > maxBytes;
+            return new Captured(process.exitValue(), bytes, overflow ? "" : stderr.get(2, TimeUnit.SECONDS), overflow);
+        } finally {
+            process.destroyForcibly();
+        }
+    }
+
+    private static String readAndDiscardRest(InputStream in, int keep) throws IOException {
+        ByteArrayOutputStream kept = new ByteArrayOutputStream();
+        kept.write(in.readNBytes(keep));
+        in.transferTo(java.io.OutputStream.nullOutputStream());
+        return kept.toString(StandardCharsets.UTF_8);
     }
 
     /**
@@ -574,19 +732,30 @@ public class SandboxServiceImpl implements SandboxService {
     }
 
     private String runProcess(List<String> cmd, int timeoutSeconds) throws IOException, InterruptedException {
+        return runProcess(cmd, timeoutSeconds, ExecListener.NONE);
+    }
+
+    private String runProcess(List<String> cmd, int timeoutSeconds, ExecListener listener)
+            throws IOException, InterruptedException {
         Process process = new ProcessBuilder(cmd)
                 .redirectErrorStream(true)
                 .start();
 
-        // Read output on a virtual thread so the readLine() loop cannot block
+        // Read output on a virtual thread so the read() loop cannot block
         // the caller forever if the subprocess stalls without closing stdout
         // (e.g., docker hanging while trying to reach an inaccessible daemon).
         // destroyForcibly() closes the stream and unblocks the reader.
         StringBuilder output = new StringBuilder();
         Thread readerThread = Thread.ofVirtual().start(() -> {
-            try (BufferedReader r = new BufferedReader(new InputStreamReader(process.getInputStream()))) {
-                String line;
-                while ((line = r.readLine()) != null) output.append(line).append("\n");
+            // Chunks rather than lines, so the listener sees a partial line (a prompt, a
+            // progress dot) as soon as it is written.
+            try (Reader r = new InputStreamReader(process.getInputStream(), StandardCharsets.UTF_8)) {
+                char[] buf = new char[8192];
+                int n;
+                while ((n = r.read(buf)) != -1) {
+                    output.append(buf, 0, n);
+                    listener.onOutput(new String(buf, 0, n));
+                }
             } catch (IOException ignored) {}
         });
 
@@ -598,7 +767,8 @@ public class SandboxServiceImpl implements SandboxService {
         }
 
         readerThread.join(2000); // drain any remaining buffered output
-        return output.toString();
+        listener.onExit(process.exitValue());
+        return output.toString().replace("\r\n", "\n").replace('\r', '\n');
     }
 
     private double parsePercent(String s) {

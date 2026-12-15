@@ -24,7 +24,6 @@ import org.springframework.stereotype.Component;
 public class SandboxAgentTool {
 
     private final PersistentSandboxService persistentSandboxService;
-    private final SandboxService           sandboxService;
     private final ToolCallBudget           toolCallBudget;
 
     private static final ThreadLocal<String> CURRENT_SANDBOX_ID = new ThreadLocal<>();
@@ -56,7 +55,7 @@ public class SandboxAgentTool {
         try {
             PersistentSandbox sandbox = persistentSandboxService.acquireForRun(
                     sandboxId, userUuid, msg -> log.debug("[SandboxAgentTool] {}", msg));
-            return sandboxService.exec(sandbox.getContainerId(), command);
+            return persistentSandboxService.exec(sandbox.getContainerId(), "Chat", command);
         } catch (SecurityException e) {
             return "You don't have access to this sandbox.";
         } catch (IllegalArgumentException e) {

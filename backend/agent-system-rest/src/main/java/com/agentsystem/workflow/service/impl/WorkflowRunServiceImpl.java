@@ -853,6 +853,9 @@ public class WorkflowRunServiceImpl implements WorkflowRunService {
                     toolResult = handleAskUser(run, containerId, command);
                 } else if (CONNECTOR_TOOL_NAMES.contains(toolName.toUpperCase())) {
                     toolResult = dispatchConnectorTool(toolName.toUpperCase(), command, run.getOwnerUuid(), run.getOrgId());
+                } else if (run.isSandboxPersistent()) {
+                    toolResult = persistentSandboxService.exec(
+                            containerId, "Workflow · " + agent.getName(), command);
                 } else {
                     toolResult = sandboxService.exec(containerId, command);
                 }

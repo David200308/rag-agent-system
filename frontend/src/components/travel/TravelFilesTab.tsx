@@ -2,12 +2,11 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import ReactMarkdown from "react-markdown";
-import remarkGfm from "remark-gfm";
 import {
   ArrowLeft, ChevronDown, ChevronRight, Download, Eye, Folder, LayoutGrid, List, Maximize2, Minimize2, Search, Tag,
   Trash2, Upload, X,
 } from "lucide-react";
+import { UntrustedHtml, UntrustedMarkdown } from "@/components/ui/UntrustedPreview";
 
 // ── Types & API ────────────────────────────────────────────────────────────────
 
@@ -54,20 +53,6 @@ function extOf(name: string) {
 }
 
 // ── Preview content ────────────────────────────────────────────────────────────
-
-/**
- * Uploaded HTML is untrusted. It's rendered in an iframe with an empty `sandbox` (opaque
- * origin, no scripts, forms, popups or top navigation), and a CSP <meta> is injected first
- * so the document can't load remote resources either (no tracking pixels / IP leaks).
- * Extra CSP policies in the file itself can only tighten this, never loosen it.
- */
-const HTML_PREVIEW_CSP =
-  "default-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src data:; media-src data:";
-
-function htmlSrcDoc(html: string) {
-  return `<meta http-equiv="Content-Security-Policy" content="${HTML_PREVIEW_CSP}">` +
-         `<meta name="referrer" content="no-referrer">` + html;
-}
 
 type Loaded =
   | { kind: "pdf"; url: string; blob: Blob }
@@ -158,32 +143,8 @@ function PreviewModal({ tripId, file, onClose }: {
           {loaded?.kind === "pdf" && (
             <iframe src={loaded.url} title={file.filename} className="h-full w-full border-0" />
           )}
-          {loaded?.kind === "html" && (
-            <iframe
-              sandbox=""
-              srcDoc={htmlSrcDoc(loaded.text)}
-              referrerPolicy="no-referrer"
-              title={file.filename}
-              className="h-full w-full border-0 bg-white"
-            />
-          )}
-          {loaded?.kind === "markdown" && (
-            // No rehype-raw: raw HTML inside the markdown is shown as text, never rendered.
-            <div className="prose prose-sm dark:prose-invert max-w-none p-6">
-              <ReactMarkdown
-                remarkPlugins={[remarkGfm]}
-                components={{
-                  a: ({ href, children }) => (
-                    <a href={href} target="_blank" rel="noopener noreferrer nofollow">{children}</a>
-                  ),
-                  // Don't fetch remote images from an uploaded doc; show the alt text instead.
-                  img: ({ alt }) => <span className="text-[--color-muted]">[image{alt ? `: ${alt}` : ""}]</span>,
-                }}
-              >
-                {loaded.text}
-              </ReactMarkdown>
-            </div>
-          )}
+          {loaded?.kind === "html" && <UntrustedHtml html={loaded.text} title={file.filename} />}
+          {loaded?.kind === "markdown" && <UntrustedMarkdown text={loaded.text} />}
           {loaded?.kind === "text" && (
             <pre className="whitespace-pre-wrap break-words p-6 font-mono text-xs">{loaded.text}</pre>
           )}

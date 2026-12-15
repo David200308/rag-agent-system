@@ -16,6 +16,7 @@ import { ShareModal } from "./ShareModal";
 import { ScheduleModal } from "./ScheduleModal";
 import { ModelSelector } from "@/components/ui/ModelSelector";
 import { SandboxSelector } from "@/components/ui/SandboxSelector";
+import { ChatSandboxLive } from "@/components/sandbox/SandboxTerminal";
 import { Spinner } from "@/components/ui/Spinner";
 import { Button } from "@/components/ui/Button";
 import type { AgentRequest, AgentPattern, ModelConfig, PersistentSandbox, TeamExecMode } from "@/types/agent";
@@ -329,6 +330,9 @@ export function ChatInterface({ conversationId, onMenuOpen }: ChatInterfaceProps
                 <Spinner className="h-4 w-4" />
                 Thinking…
               </div>
+            )}
+            {isPendingHere && mutation.variables?.convSandbox && (
+              <ChatSandboxLive sandboxId={mutation.variables.convSandbox} />
             )}
           </div>
         )}

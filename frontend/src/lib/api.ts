@@ -24,6 +24,7 @@ import type {
   KnowledgeSourceEntry,
   ModelConfig,
   PersistentSandbox,
+  SandboxDirectory,
   SandboxQuota,
   SandboxPoolStatus,
   ActiveEphemeralSandbox,
@@ -607,6 +608,25 @@ export async function clearSandbox(id: string): Promise<void> {
 export async function removeSandbox(id: string): Promise<void> {
   const res = await fetch(`/api/sandboxes/${id}`, { method: "DELETE" });
   if (!res.ok) throw new Error(`${res.status}: ${await res.text()}`);
+}
+
+async function sandboxFileError(res: Response): Promise<Error> {
+  const body = await res.json().catch(() => null) as { error?: string } | null;
+  return new Error(body?.error ?? `Request failed (${res.status})`);
+}
+
+/** Lists a folder inside a running sandbox. */
+export async function fetchSandboxDirectory(id: string, path: string): Promise<SandboxDirectory> {
+  const res = await fetch(`/api/sandboxes/${id}/files?path=${encodeURIComponent(path)}`);
+  if (!res.ok) throw await sandboxFileError(res);
+  return res.json() as Promise<SandboxDirectory>;
+}
+
+/** Contents of a file inside a running sandbox (the backend refuses files over 10 MB). */
+export async function fetchSandboxFile(id: string, path: string): Promise<Blob> {
+  const res = await fetch(`/api/sandboxes/${id}/files/content?path=${encodeURIComponent(path)}`);
+  if (!res.ok) throw await sandboxFileError(res);
+  return res.blob();
 }
 
 /** Global concurrency pool (ephemeral + persistent sandboxes share it) — distinct from fetchSandboxQuota's per-user limit. */

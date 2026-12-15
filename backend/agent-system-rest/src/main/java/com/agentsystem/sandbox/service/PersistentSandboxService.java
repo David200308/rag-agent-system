@@ -27,6 +27,20 @@ public interface PersistentSandboxService {
      */
     PersistentSandbox create(String ownerUuid, String name, boolean network);
 
+    /**
+     * The caller's sandbox.
+     *
+     * @throws IllegalArgumentException if it doesn't exist
+     * @throws SecurityException if {@code ownerUuid} doesn't own it
+     */
+    PersistentSandbox get(String id, String ownerUuid);
+
+    /** Lists a directory in the sandbox. Only valid while it is RUNNING. */
+    SandboxService.DirectoryListing listDirectory(String id, String ownerUuid, String path);
+
+    /** Reads a file (size-capped) from the sandbox. Only valid while it is RUNNING. */
+    byte[] readFile(String id, String ownerUuid, String path);
+
     /** Docker-stops the container, releasing its concurrency slot. */
     PersistentSandbox stop(String id, String ownerUuid);
 
@@ -47,4 +61,12 @@ public interface PersistentSandboxService {
      * @throws IllegalArgumentException if the sandbox no longer exists
      */
     PersistentSandbox acquireForRun(String id, String ownerUuid, Consumer<String> logger);
+
+    /**
+     * Runs an agent's command in a persistent sandbox previously returned by
+     * {@link #acquireForRun}, broadcasting it to the owner's live view.
+     *
+     * @param source who is running it, shown in the live view
+     */
+    String exec(String containerId, String source, String command);
 }

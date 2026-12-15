@@ -3,6 +3,7 @@ package com.agentsystem.sandbox.service.impl;
 import com.agentsystem.sandbox.entity.PersistentSandbox;
 import com.agentsystem.sandbox.repository.PersistentSandboxRepository;
 import com.agentsystem.sandbox.service.PersistentSandboxService;
+import com.agentsystem.sandbox.service.SandboxLiveService;
 import com.agentsystem.sandbox.service.SandboxService;
 
 import lombok.RequiredArgsConstructor;
@@ -22,6 +23,10 @@ public class PersistentSandboxServiceImpl implements PersistentSandboxService {
 
     private final PersistentSandboxRepository sandboxRepo;
     private final SandboxService              sandboxService;
+    private final SandboxLiveService          liveService;
+
+    /** Largest file the file browser will open or download. */
+    private static final int MAX_FILE_BYTES = 10 * 1024 * 1024;
 
     @Value("${sandbox.persistent.max-per-user:1}")
     private int maxPerUser;
@@ -70,6 +75,30 @@ public class PersistentSandboxServiceImpl implements PersistentSandboxService {
         return sandboxRepo.save(sandbox);
     }
 
+    @Override
+    public PersistentSandbox get(String id, String ownerUuid) {
+        return require(id, ownerUuid);
+    }
+
+    @Override
+    public SandboxService.DirectoryListing listDirectory(String id, String ownerUuid, String path) {
+        return sandboxService.listDirectory(requireRunning(id, ownerUuid).getContainerId(), path);
+    }
+
+    @Override
+    public byte[] readFile(String id, String ownerUuid, String path) {
+        return sandboxService.readFile(requireRunning(id, ownerUuid).getContainerId(), path, MAX_FILE_BYTES);
+    }
+
+    @Override
+    public String exec(String containerId, String source, String command) {
+        // Sandboxing disabled: there is no container, and a null lookup would match every row without one.
+        if (containerId == null || containerId.isBlank()) return sandboxService.exec(containerId, command);
+        return sandboxRepo.findFirstByContainerId(containerId)
+                .map(sandbox -> liveService.exec(sandbox.getId(), containerId, source, command))
+                .orElseGet(() -> sandboxService.exec(containerId, command));
+    }
+
     @Transactional
     @Override
     public PersistentSandbox stop(String id, String ownerUuid) {
@@ -111,6 +140,7 @@ public class PersistentSandboxServiceImpl implements PersistentSandboxService {
         PersistentSandbox sandbox = require(id, ownerUuid);
         sandboxService.destroySandbox(sandbox.getContainerId());
         sandboxRepo.delete(sandbox);
+        liveService.forget(id);
     }
 
     @Transactional
@@ -151,6 +181,14 @@ public class PersistentSandboxServiceImpl implements PersistentSandboxService {
                 : sandboxService.createSandbox(id, logger);
         sandbox.setContainerId(containerId);
         sandbox.setStatus(PersistentSandbox.Status.RUNNING);
+    }
+
+    private PersistentSandbox requireRunning(String id, String ownerUuid) {
+        PersistentSandbox sandbox = require(id, ownerUuid);
+        if (sandbox.getStatus() != PersistentSandbox.Status.RUNNING) {
+            throw new IllegalStateException("Start the sandbox to browse its files.");
+        }
+        return sandbox;
     }
 
     private PersistentSandbox require(String id, String ownerUuid) {

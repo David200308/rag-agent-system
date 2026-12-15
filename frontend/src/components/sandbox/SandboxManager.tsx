@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import {
   Box, Play, Square, RotateCcw, Eraser, Trash2, RefreshCw, Network, ShieldOff,
-  Workflow as WorkflowIcon, ExternalLink,
+  Workflow as WorkflowIcon, ExternalLink, ChevronDown,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
@@ -13,6 +13,7 @@ import {
   fetchSandboxPoolStatus, fetchActiveEphemeralSandboxes,
 } from "@/lib/api";
 import { Button } from "@/components/ui/Button";
+import { SandboxInspector } from "./SandboxInspector";
 import type {
   PersistentSandbox, SandboxQuota, SandboxPoolStatus, ActiveEphemeralSandbox, RunStatus,
 } from "@/types/agent";
@@ -101,6 +102,7 @@ function LaunchForm({ disabled, onLaunched }: { disabled: boolean; onLaunched: (
 function SandboxCard({ sandbox, onChanged }: { sandbox: PersistentSandbox; onChanged: () => void }) {
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [expanded, setExpanded] = useState(false);
   const running = sandbox.status === "RUNNING";
 
   async function run(action: string, fn: () => Promise<unknown>) {
@@ -140,6 +142,15 @@ function SandboxCard({ sandbox, onChanged }: { sandbox: PersistentSandbox; onCha
           </p>
         </div>
 
+        <Button
+          size="sm" variant="ghost" className="h-7 shrink-0 gap-1 px-2 text-xs"
+          onClick={() => setExpanded((v) => !v)}
+          aria-expanded={expanded}
+          title="Live activity and files"
+        >
+          <span className="hidden sm:inline">Live &amp; files</span>
+          <ChevronDown className={cn("h-3.5 w-3.5 transition-transform", expanded && "rotate-180")} />
+        </Button>
         {running ? (
           <Button
             size="icon" variant="ghost" className="h-7 w-7 shrink-0"
@@ -189,6 +200,7 @@ function SandboxCard({ sandbox, onChanged }: { sandbox: PersistentSandbox; onCha
         </Button>
       </div>
       {error && <p className="mt-2 text-xs text-red-500">{error}</p>}
+      {expanded && <SandboxInspector sandboxId={sandbox.id} running={running} />}
     </div>
   );
 }
@@ -248,7 +260,7 @@ export function SandboxManager() {
   const atQuota = quota.used >= quota.max;
 
   return (
-    <div className="mx-auto max-w-2xl px-6 py-8">
+    <div className="mx-auto max-w-3xl px-6 py-8">
       <div className="mb-6">
         <div className="mb-1 flex items-center gap-2">
           <Box className="h-5 w-5 text-amber-500" />
@@ -289,7 +301,7 @@ export function SandboxManager() {
         )}
       </div>
 
-      {loading ? (
+      {loading && sandboxes.length === 0 ? (
         <div className="flex items-center justify-center py-12 text-[--color-muted]">
           <RefreshCw className="h-4 w-4 animate-spin" />
         </div>

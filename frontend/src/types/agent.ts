@@ -280,6 +280,34 @@ export interface PersistentSandbox {
   updatedAt: string;
 }
 
+/** One event of a sandbox's live activity stream. START carries source/command, OUTPUT data, END exitCode or error. */
+export interface SandboxLiveEvent {
+  id: string;
+  execId: string;
+  type: "START" | "OUTPUT" | "END";
+  at: number;
+  source?: string;
+  command?: string;
+  data?: string;
+  exitCode?: number;
+  error?: string;
+}
+
+export interface SandboxFileEntry {
+  name: string;
+  /** For a symlink, the type of its target. */
+  type: "DIRECTORY" | "FILE" | "OTHER";
+  symlink: boolean;
+  size: number;
+  modifiedAt: number;
+}
+
+export interface SandboxDirectory {
+  path: string;
+  entries: SandboxFileEntry[];
+  truncated: boolean;
+}
+
 export interface SandboxQuota {
   used: number;
   max: number;

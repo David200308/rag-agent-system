@@ -384,4 +384,34 @@ class SandboxServiceTest {
         m.setAccessible(true);
         return (String) m.invoke(sandboxService, s, max);
     }
+
+    // ── file browsing ──────────────────────────────────────────────────────────
+
+    @Test
+    void parseEntry_readsTypeSizeTimeAndNameWithTabs() {
+        var e = SandboxServiceImpl.parseEntry("f\tf\t42\t1700000000.5000000000\todd\tname\n.txt");
+
+        assertThat(e).isEqualTo(new SandboxService.FileEntry(
+                "odd\tname\n.txt", SandboxService.EntryType.FILE, false, 42, 1700000000500L));
+    }
+
+    @Test
+    void parseEntry_symlinkTakesTargetType_brokenLinkIsOther() {
+        assertThat(SandboxServiceImpl.parseEntry("l\td\t7\t1.0\tlink"))
+                .returns(SandboxService.EntryType.DIRECTORY, SandboxService.FileEntry::type)
+                .returns(true, SandboxService.FileEntry::symlink);
+        assertThat(SandboxServiceImpl.parseEntry("l\tN\t7\t1.0\tbroken"))
+                .returns(SandboxService.EntryType.OTHER, SandboxService.FileEntry::type);
+    }
+
+    @Test
+    void fileAccess_rejectsRelativeAndNulPathsBeforeTouchingDocker() {
+        for (String bad : new String[] {"etc/passwd", "", "-rf", "/a\0b"}) {
+            assertThatThrownBy(() -> sandboxService.readFile("cid", bad, 10))
+                    .isInstanceOfSatisfying(SandboxService.SandboxFileException.class, e ->
+                            assertThat(e.reason()).isEqualTo(SandboxService.SandboxFileException.Reason.INVALID_PATH));
+            assertThatThrownBy(() -> sandboxService.listDirectory("cid", bad))
+                    .isInstanceOf(SandboxService.SandboxFileException.class);
+        }
+    }
 }
