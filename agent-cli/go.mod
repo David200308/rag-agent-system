@@ -12,6 +12,7 @@ require (
 	github.com/charmbracelet/x/ansi v0.12.0
 	github.com/muesli/termenv v0.16.0
 	github.com/spf13/cobra v1.8.0
+	golang.org/x/sys v0.51.0
 	golang.org/x/term v0.49.0
 )
 
@@ -44,6 +45,5 @@ require (
 	github.com/yuin/goldmark v1.8.7 // indirect
 	github.com/yuin/goldmark-emoji v1.0.6 // indirect
 	golang.org/x/net v0.65.0 // indirect
-	golang.org/x/sys v0.51.0 // indirect
 	golang.org/x/text v0.45.0 // indirect
 )

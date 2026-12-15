@@ -43,7 +43,7 @@ function reducer(state: LiveCommand[], action: Action): LiveCommand[] {
   switch (action.type) {
     case "reset":    return [];
     // Sent on every (re)connect and complete on its own, so it replaces rather than merges.
-    case "snapshot": return action.events.reduce(apply, []);
+    case "snapshot": return action.events.reduce<LiveCommand[]>((commands, event) => apply(commands, event), []);
     case "activity": return apply(state, action.event);
   }
 }

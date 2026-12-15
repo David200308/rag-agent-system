@@ -6,8 +6,29 @@ import (
 	"errors"
 	"os"
 	"os/exec"
+	"path/filepath"
 	"runtime"
 )
+
+// Launchers are run by absolute path, never looked up in $PATH: a directory
+// the user (or a project they're in) can write to could otherwise shadow them.
+const macOpen = "/usr/bin/open"
+
+// unixBinDirs are the root-owned directories searched on Linux and the BSDs.
+var unixBinDirs = []string{"/usr/bin", "/bin", "/usr/local/bin", "/snap/bin", "/run/current-system/sw/bin"}
+
+// findBin returns the first of names that is an executable file in dirs.
+func findBin(dirs []string, names ...string) (string, bool) {
+	for _, name := range names {
+		for _, dir := range dirs {
+			p := filepath.Join(dir, name)
+			if info, err := os.Stat(p); err == nil && info.Mode().IsRegular() && info.Mode()&0o111 != 0 {
+				return p, true
+			}
+		}
+	}
+	return "", false
+}
 
 // ErrRemote is returned when the CLI runs over SSH: an external app would
 // open on the remote machine, where the user can't see it.
@@ -26,11 +47,19 @@ func Default(path string) error {
 	var cmd *exec.Cmd
 	switch runtime.GOOS {
 	case "darwin":
-		cmd = exec.Command("open", path)
+		cmd = exec.Command(macOpen, path)
 	case "windows":
-		cmd = exec.Command("rundll32", "url.dll,FileProtocolHandler", path)
+		dir, err := systemDir()
+		if err != nil {
+			return err
+		}
+		cmd = exec.Command(filepath.Join(dir, "rundll32.exe"), "url.dll,FileProtocolHandler", path)
 	default:
-		cmd = exec.Command("xdg-open", path)
+		bin, ok := findBin(unixBinDirs, "xdg-open")
+		if !ok {
+			return errors.New("xdg-open isn't installed, so the file can't be opened; save it instead")
+		}
+		cmd = exec.Command(bin, path)
 	}
 	return start(cmd)
 }
@@ -43,16 +72,18 @@ func Browser(path string) error {
 	}
 	switch runtime.GOOS {
 	case "darwin":
-		if err := exec.Command("open", "-Ra", "Google Chrome").Run(); err == nil {
-			return start(exec.Command("open", "-a", "Google Chrome", path))
+		if err := exec.Command(macOpen, "-Ra", "Google Chrome").Run(); err == nil {
+			return start(exec.Command(macOpen, "-a", "Google Chrome", path))
 		}
 	case "windows":
-		return start(exec.Command("cmd", "/c", "start", "", "chrome", path))
+		dir, err := systemDir()
+		if err != nil {
+			return err
+		}
+		return start(exec.Command(filepath.Join(dir, "cmd.exe"), "/c", "start", "", "chrome", path))
 	default:
-		for _, bin := range []string{"google-chrome", "google-chrome-stable", "chromium", "chromium-browser"} {
-			if p, err := exec.LookPath(bin); err == nil {
-				return start(exec.Command(p, path))
-			}
+		if bin, ok := findBin(unixBinDirs, "google-chrome", "google-chrome-stable", "chromium", "chromium-browser"); ok {
+			return start(exec.Command(bin, path))
 		}
 	}
 	return Default(path)
